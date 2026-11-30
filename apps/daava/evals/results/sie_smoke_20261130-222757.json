@@ -1,0 +1,16 @@
+{
+ "when": "2026-11-30T16:57:47.080716+00:00",
+ "base_url": "http://127.0.0.1:8090",
+ "host": "Darwin arm64",
+ "sie_sdk": "0.11.1",
+ "spend_usd": 0,
+ "checks": {
+  "transcribe": {
+   "model": "openai/whisper-large-v3-turbo",
+   "status": "FAIL",
+   "after_s": 10.1,
+   "error": "ServerError: internal error during extraction",
+   "trace_tail": "ain\n    detail = CHECKS[name](c, Item)\n             ^^^^^^^^^^^^^^^^^^^^^\n  File \"~/Developer/inferathon/apps/daava/scripts/sie_smoke.py\", line 73, in check_transcribe\n    r = c.extract(MODELS[\"transcribe\"], Item(audio={\"data\": AUDIO.read_bytes(), \"format\": \"wav\"}))\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"~/Developer/inferathon/apps/daava/.venv/lib/python3.12/site-packages/sie_sdk/client/sync.py\", line 3876, in extract\n    handle_error(response)\n  File \"~/Developer/inferathon/apps/daava/.venv/lib/python3.12/site-packages/sie_sdk/client/_shared.py\", line 1569, in handle_error\n    raise ServerError(\nsie_sdk.client.errors.ServerError: internal error during extraction\n"
+  }
+ }
+}

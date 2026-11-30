@@ -1,0 +1,99 @@
+{
+ "when": "2026-11-30T16:57:16.929754+00:00",
+ "base_url": "http://127.0.0.1:8090",
+ "host": "Darwin arm64",
+ "sie_sdk": "0.11.1",
+ "spend_usd": 0,
+ "checks": {
+  "score": {
+   "model": "Qwen/Qwen3-Reranker-0.6B",
+   "status": "FAIL",
+   "after_s": 5.0,
+   "error": "ModelLoadFailedError: Model 'Qwen/Qwen3-Reranker-0.6B' failed to load (UNKNOWN, attempts=1): AttributeError: 'NoneType' object has no attribute 'endswith'",
+   "trace_tail": "inferathon/apps/daava/scripts/sie_smoke.py\", line 61, in check_score\n    r = c.score(MODELS[\"score\"], query=Item(text=\"crunchy bites ka bada pack\"),\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"~/Developer/inferathon/apps/daava/.venv/lib/python3.12/site-packages/sie_sdk/client/sync.py\", line 2454, in score\n    raise_if_model_load_failed(response, model=model)\n  File \"~/Developer/inferathon/apps/daava/.venv/lib/python3.12/site-packages/sie_sdk/client/_shared.py\", line 1422, in raise_if_model_load_failed\n    raise ModelLoadFailedError(\nsie_sdk.client.errors.ModelLoadFailedError: Model 'Qwen/Qwen3-Reranker-0.6B' failed to load (UNKNOWN, attempts=1): AttributeError: 'NoneType' object has no attribute 'endswith'\n"
+  },
+  "extract": {
+   "model": "urchade/gliner_multi_pii-v1",
+   "status": "OK",
+   "first_call_s": 9.5,
+   "warm_call_s": 0.197,
+   "shape": {
+    "entities": [
+     4,
+     {
+      "text": "str",
+      "label": "str",
+      "score": "float",
+      "start": "int",
+      "end": "int",
+      "bbox": "NoneType"
+     }
+    ],
+    "relations": [
+     0
+    ],
+    "classifications": [
+     0
+    ],
+    "objects": [
+     0
+    ],
+    "id": "str",
+    "model": "str",
+    "request": {
+     "usage": {
+      "input_tokens": "int"
+     },
+     "served_by": "str"
+    }
+   },
+   "raw": {
+    "entities": [
+     {
+      "text": "Ramesh Kumar",
+      "label": "person",
+      "score": 0.9995280504226685,
+      "start": 0,
+      "end": 12,
+      "bbox": null
+     },
+     {
+      "text": "mobile 9876543210",
+      "label": "phone number",
+      "score": 0.8178172707557678,
+      "start": 14,
+      "end": 31,
+      "bbox": null
+     },
+     {
+      "text": "Sharma Traders",
+      "label": "organization",
+      "score": 0.7187888622283936,
+      "start": 33,
+      "end": 47,
+      "bbox": null
+     },
+     {
+      "text": "Indore",
+      "label": "city",
+      "score": 0.6530607342720032,
+      "start": 48,
+      "end": 54,
+      "bbox": null
+     }
+    ],
+    "relations": [],
+    "classifications": [],
+    "objects": [],
+    "id": "item-0",
+    "model": "urchade/gliner_multi_pii-v1",
+    "request": {
+     "usage": {
+      "input_tokens": 20
+     },
+     "served_by": "local"
+    }
+   }
+  }
+ }
+}
