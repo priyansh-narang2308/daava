@@ -1,18 +1,18 @@
 # Next task
 
-**DAAVA-008: Write the scheme rules specification.** Waiting for "Execute DAAVA-008".
+**DAAVA-009: Money and quantity value types.** Waiting for "Execute DAAVA-009".
 
-Last done: DAAVA-007 (2026-12-01). DAAVA-030 (SIE smoke) also done, out of order. See IMPLEMENTATION_PROGRESS.md.
+Last done: DAAVA-008 (2026-12-01). DAAVA-030 (SIE smoke) also done, out of order. See IMPLEMENTATION_PROGRESS.md.
 
 ## Open user actions
 - Set `SIE_BASE_URL=http://127.0.0.1:8090` in `apps/daava/backend/.env`. The backend refuses to start until then (DAAVA-001 working as intended).
 - APPROVAL-D (local audio) in RISK_AND_BLOCKER_REGISTER.md.
 - DECISION-01, 02, 04, 05 in RISK_AND_BLOCKER_REGISTER.md (DECISION-03 resolved).
 
-## DAAVA-008 summary (full fields in TASK_BACKLOG.md)
-- **Change:** write `docs/implementation/RULES_SPEC.md` defining R-101 validity window, R-102 slab, R-103 duplicate, R-104 eligibility, R-105 ledger reconciliation and R-106 approval threshold: inputs, Decimal rounding (ROUND_HALF_UP to paise), IST dates, inclusive/exclusive boundaries, reason-code strings, 2+ worked examples each.
-- **Must agree with** DEMO_CASES_SPEC.md (flat slab payout, window 1–30 Nov inclusive, `R-101_DATE_EXPIRED`) and settle GST (not added unless the circular states it) and the high-value threshold for senior approval.
-- **Done when:** every rule has formula, boundaries, worked examples and reason code; the examples become parametrised tests in DAAVA-022…027.
+## DAAVA-009 summary (full fields in TASK_BACKLOG.md)
+- **Change:** `apps/daava/backend/models/money.py` with `Money` (Decimal, INR, paise-exact) and `Quantity` (Decimal + unit case/piece). Parse via `kit.india.parse_amount`, format via `kit.india.fmt_inr`.
+- **Rules from RULES_SPEC.md §0:** floats rejected at construction; rounding ROUND_HALF_UP to 0.01 through one helper only; case quantities are whole numbers (a fractional case count is invalid input, not rounded).
+- **Done when:** `Money("12 hazaar") == Money("12000")`; float input raises; `fmt_inr` gives `₹12,000.00`; `test_money.py` covers parsing, rounding, float rejection, Devanagari digits.
 
 ## Execution protocol (every task)
 1. Re-verify the task's "Current state" against the code.
