@@ -1,0 +1,110 @@
+{
+  "files": {
+    "README.md": "89ad5ab341b971e3d5c102f7916437bcf819ed66abe4454895e5ecc154497d0c",
+    "catalogs/parties.csv": "c2dcd681db5d24aeeb3cfaa2c8ba50be8edbd648fea7cc9343ad5ad3f4872d1d",
+    "catalogs/skus.csv": "b4769071dfaf74cc0c724076750b943478e77122fc545506ea1409c8aeb79d01",
+    "circulars/SCH-KF-2026-11.pdf": "af73c11c87d6a77c01275b1d71d16071775987a8e361d73bbc87697b45818f13",
+    "circulars/SCH-KF-2026-11.truth.json": "963ef43123ba54fe42aad246f8e66aa92d51d6009c5fb85ccdaaf10c9647dbe5",
+    "circulars/SCH-KF-2026-11.txt": "d3e614610cf151fdc617bda9caeb7ff3a075e233e3a84c8b86c0b1b95550eaa5",
+    "invoices/NTL-26-27-1290.pdf": "223bf89b3579715485d96886fe730ed09a4420be4e074ce86b87231d8cb429c7",
+    "ledgers/ledger_2026-11.csv": "2c1415d7f9b193fe3546a963db29c6e00675b82fa65bb93b6444e7709323ce71",
+    "messages/README.md": "188a4ae74d58fa5c92b6947808687021aee2d2ff2f0d0553738d4e941684468d",
+    "messages/messages.jsonl": "40ce3468eef696ba73135f67f7bd3d4bbeaca1b5203d79a4e7a5dd6b9d82fd10"
+  },
+  "messages": {
+    "n": 54,
+    "splits": {
+      "dev": [
+        "MSG-003",
+        "MSG-004",
+        "MSG-008",
+        "MSG-009",
+        "MSG-010",
+        "MSG-012",
+        "MSG-014",
+        "MSG-016",
+        "MSG-017",
+        "MSG-018",
+        "MSG-021",
+        "MSG-027",
+        "MSG-028",
+        "MSG-029",
+        "MSG-031",
+        "MSG-032",
+        "MSG-033",
+        "MSG-034",
+        "MSG-035",
+        "MSG-036",
+        "MSG-038",
+        "MSG-040",
+        "MSG-044",
+        "MSG-046",
+        "MSG-053"
+      ],
+      "test": [
+        "MSG-001",
+        "MSG-002",
+        "MSG-005",
+        "MSG-006",
+        "MSG-007",
+        "MSG-011",
+        "MSG-013",
+        "MSG-015",
+        "MSG-019",
+        "MSG-020",
+        "MSG-022",
+        "MSG-023",
+        "MSG-024",
+        "MSG-025",
+        "MSG-026",
+        "MSG-030",
+        "MSG-037",
+        "MSG-039",
+        "MSG-041",
+        "MSG-042",
+        "MSG-043",
+        "MSG-045",
+        "MSG-047",
+        "MSG-048",
+        "MSG-049",
+        "MSG-050",
+        "MSG-051",
+        "MSG-052",
+        "MSG-054"
+      ]
+    },
+    "stats": {
+      "dev": {
+        "languages": {
+          "en": 8,
+          "hi-Deva": 9,
+          "hi-Latn": 8
+        },
+        "must_abstain_or_ask": 6,
+        "n": 25,
+        "statuses": {
+          "NEEDS_CLARIFICATION": 5,
+          "NO_ENTITLEMENT": 4,
+          "ON_HOLD": 4,
+          "PENDING_APPROVAL": 12
+        }
+      },
+      "test": {
+        "languages": {
+          "en": 10,
+          "hi-Deva": 9,
+          "hi-Latn": 10
+        },
+        "must_abstain_or_ask": 8,
+        "n": 29,
+        "statuses": {
+          "NEEDS_CLARIFICATION": 6,
+          "NO_ENTITLEMENT": 2,
+          "ON_HOLD": 5,
+          "PENDING_APPROVAL": 16
+        }
+      }
+    }
+  },
+  "note": "Fictional data only. Tune on dev; test is frozen and reported once. Small n: results on this set are indicative, not general accuracy."
+}
