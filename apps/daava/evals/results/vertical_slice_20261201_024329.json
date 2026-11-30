@@ -1,0 +1,1426 @@
+{
+  "note": "5 fictional demo cases; a smoke run of the pipeline, not an accuracy measurement",
+  "backend": "local SIE 127.0.0.1:8090",
+  "index_build_ms": 485.0,
+  "total_s": 2.8,
+  "cases": [
+    {
+      "case": "1 Hinglish text",
+      "message_id": "wa:wamid.DEMO001",
+      "status": "PENDING_APPROVAL",
+      "claim_id": "C-0001",
+      "reply": "Namaste! Sharma Kirana Store ka Kurkuri Winter Volume Scheme claim taiyaar hai: Crunchy Bites Biscuit 200 g, 60 peti, ₹1,200.00. Ise approval ke liye bhej diya gaya hai; approval ke baad hi credit note banega.",
+      "reply_status": "SENT",
+      "ms": 737,
+      "amount": "1200.00",
+      "held": "0",
+      "approval_level": "STANDARD"
+    },
+    {
+      "case": "2 Hindi voice (Kapso transcript)",
+      "message_id": "wa:wamid.DEMO002",
+      "status": "PENDING_APPROVAL",
+      "claim_id": "C-0002",
+      "reply": "नमस्ते! Gupta General Store का Kurkuri Winter Volume Scheme क्लेम तैयार है: Crunchy Bites Biscuit 200 g, 35 पेटी, ₹525.00। इसे मंज़ूरी के लिए भेज दिया गया है; मंज़ूरी के बाद ही क्रेडिट नोट बनेगा।",
+      "reply_status": "SENT",
+      "ms": 788,
+      "amount": "525.00",
+      "held": "0",
+      "approval_level": "STANDARD"
+    },
+    {
+      "case": "3 Hinglish, unclear",
+      "message_id": "wa:wamid.DEMO003",
+      "status": "NEEDS_CLARIFICATION",
+      "claim_id": null,
+      "reply": "crunchy bites ke 2 options hain: Crunchy Bites Biscuit 200 g / Crunchy Bites Biscuit 75 g. Kaunsa wala? (jaise \"200 wala\")",
+      "reply_status": "SENT",
+      "ms": 382,
+      "amount": null,
+      "held": null,
+      "approval_level": null
+    },
+    {
+      "case": "3 follow-up answer",
+      "message_id": "wa:wamid.DEMO004",
+      "status": "PENDING_APPROVAL",
+      "claim_id": "C-0003",
+      "reply": "Namaste! Verma Provision Store ka Kurkuri Winter Volume Scheme claim taiyaar hai: Crunchy Bites Biscuit 200 g, 40 peti, ₹600.00. Ise approval ke liye bhej diya gaya hai; approval ke baad hi credit note banega.",
+      "reply_status": "SENT",
+      "ms": 3,
+      "amount": "600.00",
+      "held": "0",
+      "approval_level": "STANDARD"
+    },
+    {
+      "case": "4 English + invoice PDF",
+      "message_id": "wa:wamid.DEMO005",
+      "status": "ON_HOLD",
+      "claim_id": "C-0004",
+      "reply": "Your claim for 50 cases of Crunchy Bites Biscuit 75 g is on hold: invoice NTL/26/27/1290 is dated 01 Dec 2026, after the scheme ended on 30 Nov 2026 (circular: \"to 30 Nov 2026, both days inclusive\"). Our team will review it.",
+      "reply_status": "SENT",
+      "ms": 387,
+      "amount": "0",
+      "held": "1000.00",
+      "approval_level": null
+    },
+    {
+      "case": "5 ERP ledger run",
+      "status": "PENDING_APPROVAL",
+      "claim_id": "C-0005",
+      "reply": "(held until approval)",
+      "reply_status": null,
+      "ms": 2,
+      "amount": "45000.00",
+      "held": "0",
+      "approval_level": "SENIOR"
+    },
+    {
+      "case": "5 after senior approval",
+      "status": "APPROVED",
+      "claim_id": "C-0005",
+      "reply": "Your Kurkuri Winter Volume Scheme credit of ₹45,000.00 for 1800 cases has been approved (ref APR-0001). The credit note will follow.",
+      "reply_status": "SENT",
+      "ms": null,
+      "amount": "45000.00",
+      "held": "0",
+      "approval_level": "SENIOR"
+    }
+  ],
+  "kapso_retry_deduplicated": true,
+  "dossiers": {
+    "C-0001": {
+      "claim_id": "C-0001",
+      "version": 1,
+      "status": "PENDING_APPROVAL",
+      "approval_level": "STANDARD",
+      "party": {
+        "id": "R-01",
+        "name": "Sharma Kirana Store",
+        "matched_by": "sender phone"
+      },
+      "scheme": {
+        "id": "SCH-KF-2026-11",
+        "title": "Kurkuri Winter Volume Scheme"
+      },
+      "sku": {
+        "code": "KF-CB-200",
+        "name": "Crunchy Bites Biscuit 200 g",
+        "match": {
+          "outcome": "MATCH",
+          "reason": "exact alias 'crunchy bites bada pack'",
+          "candidates": [
+            {
+              "sku": "KF-CB-200",
+              "exact_alias": "crunchy bites bada pack",
+              "phrase": "crunchy bites bada pack",
+              "alias": "crunchy bites bada pack",
+              "bge_m3_cosine": 1.0,
+              "cosine_on_phrase": 1.0,
+              "reranker_logit": 9.164,
+              "ranks": {
+                "bm25": 1,
+                "dense": 1,
+                "rerank": 2,
+                "exact": 1
+              }
+            },
+            {
+              "sku": "KF-CB-075",
+              "exact_alias": null,
+              "phrase": "crunchy bites bada pack",
+              "alias": "crunchy bites chhota pack",
+              "bge_m3_cosine": 0.8641,
+              "cosine_on_phrase": 0.8641,
+              "reranker_logit": 9.211,
+              "ranks": {
+                "bm25": 2,
+                "dense": 2,
+                "rerank": 1
+              }
+            },
+            {
+              "sku": "KF-CW-120",
+              "exact_alias": null,
+              "phrase": "bites bada",
+              "alias": "bada choco wafer",
+              "bge_m3_cosine": 0.5935,
+              "cosine_on_phrase": 0.5587,
+              "reranker_logit": -1.203,
+              "ranks": {
+                "bm25": 4,
+                "dense": 4,
+                "rerank": 3
+              }
+            }
+          ]
+        }
+      },
+      "clarification": null,
+      "quantity": {
+        "claimed": 60,
+        "eligible": 60,
+        "excess": 0
+      },
+      "amount": "1200.00",
+      "held_amount": "0",
+      "rules": [
+        {
+          "rule": "R-104",
+          "outcome": "PASS",
+          "code": "R-104_PASS",
+          "params": {
+            "sku": "KF-CB-200"
+          },
+          "evidence": [
+            {
+              "doc": "circular:SCH-KF-2026-11.pdf",
+              "quote": "Eligible SKUs: KF-CB-200, KF-CB-075, KF-CW-060.",
+              "page": 1,
+              "source": "document"
+            }
+          ]
+        },
+        {
+          "rule": "R-101",
+          "outcome": "PASS",
+          "code": "R-101_PASS",
+          "params": {
+            "valid_from": "2026-11-01",
+            "valid_to": "2026-11-30"
+          },
+          "evidence": [
+            {
+              "doc": "circular:SCH-KF-2026-11.pdf",
+              "quote": "Validity: 01 Nov 2026",
+              "page": 1,
+              "source": "document"
+            },
+            {
+              "doc": "circular:SCH-KF-2026-11.pdf",
+              "quote": "to 30 Nov 2026, both days inclusive",
+              "page": 1,
+              "source": "document"
+            }
+          ]
+        },
+        {
+          "rule": "R-103",
+          "outcome": "PASS",
+          "code": "R-103_PASS",
+          "params": {
+            "checked": []
+          },
+          "evidence": []
+        },
+        {
+          "rule": "R-105",
+          "outcome": "PASS",
+          "code": "R-105_PASS",
+          "params": {
+            "claimed": 60,
+            "invoiced": 60,
+            "credited": 0,
+            "already_claimed": 0,
+            "available": 60,
+            "eligible": 60,
+            "excess": 0
+          },
+          "evidence": [
+            {
+              "doc": "ledger:ledger_2026-11.csv",
+              "quote": "invoice,NTL/26-27/1142,1,2026-11-12,R-01,KF-CB-200,60,28800,,",
+              "page": null,
+              "source": "document"
+            }
+          ]
+        },
+        {
+          "rule": "R-102",
+          "outcome": "PASS",
+          "code": "R-102_PASS",
+          "params": {
+            "qty": 60,
+            "cumulative_qty": 60,
+            "rate": "20",
+            "basis": "flat",
+            "already_entitled": "0",
+            "amount": "1200.00",
+            "first_slab_min": 20
+          },
+          "evidence": [
+            {
+              "doc": "circular:SCH-KF-2026-11.pdf",
+              "quote": "20-49 cases: Rs 15 per case",
+              "page": 1,
+              "source": "document"
+            },
+            {
+              "doc": "circular:SCH-KF-2026-11.pdf",
+              "quote": "All cases are paid at the rate of the slab reached.",
+              "page": 1,
+              "source": "document"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "doc": "kapso:wamid.DEMO001:text",
+          "quote": "crunchy bites bada pack",
+          "page": null,
+          "source": "document"
+        },
+        {
+          "doc": "kapso:wamid.DEMO001:text",
+          "quote": "60 peti",
+          "page": null,
+          "source": "document"
+        },
+        {
+          "doc": "ledger:ledger_2026-11.csv",
+          "quote": "invoice,NTL/26-27/1142,1,2026-11-12,R-01,KF-CB-200,60,28800,,",
+          "page": null,
+          "source": "document"
+        }
+      ],
+      "invoice_lines": [
+        "NTL/26/27/1142#1"
+      ]
+    },
+    "C-0002": {
+      "claim_id": "C-0002",
+      "version": 1,
+      "status": "PENDING_APPROVAL",
+      "approval_level": "STANDARD",
+      "party": {
+        "id": "R-02",
+        "name": "Gupta General Store",
+        "matched_by": "sender phone"
+      },
+      "scheme": {
+        "id": "SCH-KF-2026-11",
+        "title": "Kurkuri Winter Volume Scheme"
+      },
+      "sku": {
+        "code": "KF-CB-200",
+        "name": "Crunchy Bites Biscuit 200 g",
+        "match": {
+          "outcome": "MATCH",
+          "reason": "'बड़े वाले क्रंची बाइट्स' ≈ 'क्रंची बाइट्स बड़ा पैक' (margin 0.098)",
+          "candidates": [
+            {
+              "sku": "KF-CB-200",
+              "exact_alias": null,
+              "phrase": "बड़े वाले क्रंची बाइट्स",
+              "alias": "क्रंची बाइट्स बड़ा पैक",
+              "bge_m3_cosine": 0.8342,
+              "cosine_on_phrase": 0.8342,
+              "reranker_logit": 7.727,
+              "ranks": {
+                "bm25": 1,
+                "dense": 1,
+                "rerank": 1
+              }
+            },
+            {
+              "sku": "KF-CB-075",
+              "exact_alias": null,
+              "phrase": "क्रंची बाइट्स",
+              "alias": "क्रंची बाइट्स छोटा पैक",
+              "bge_m3_cosine": 0.8005,
+              "cosine_on_phrase": 0.7359,
+              "reranker_logit": 6.586,
+              "ranks": {
+                "bm25": 2,
+                "dense": 2,
+                "rerank": 2
+              }
+            },
+            {
+              "sku": "KF-MM-150",
+              "exact_alias": null,
+              "phrase": "दुकान",
+              "alias": "namkeen",
+              "bge_m3_cosine": 0.4693,
+              "cosine_on_phrase": 0.3354,
+              "reranker_logit": -9.344,
+              "ranks": {
+                "bm25": 4,
+                "dense": 3,
+                "rerank": 4
+              }
+            }
+          ]
+        }
+      },
+      "clarification": null,
+      "quantity": {
+        "claimed": 35,
+        "eligible": 35,
+        "excess": 0
+      },
+      "amount": "525.00",
+      "held_amount": "0",
+      "rules": [
+        {
+          "rule": "R-104",
+          "outcome": "PASS",
+          "code": "R-104_PASS",
+          "params": {
+            "sku": "KF-CB-200"
+          },
+          "evidence": [
+            {
+              "doc": "circular:SCH-KF-2026-11.pdf",
+              "quote": "Eligible SKUs: KF-CB-200, KF-CB-075, KF-CW-060.",
+              "page": 1,
+              "source": "document"
+            }
+          ]
+        },
+        {
+          "rule": "R-101",
+          "outcome": "PASS",
+          "code": "R-101_PASS",
+          "params": {
+            "valid_from": "2026-11-01",
+            "valid_to": "2026-11-30"
+          },
+          "evidence": [
+            {
+              "doc": "circular:SCH-KF-2026-11.pdf",
+              "quote": "Validity: 01 Nov 2026",
+              "page": 1,
+              "source": "document"
+            },
+            {
+              "doc": "circular:SCH-KF-2026-11.pdf",
+              "quote": "to 30 Nov 2026, both days inclusive",
+              "page": 1,
+              "source": "document"
+            }
+          ]
+        },
+        {
+          "rule": "R-103",
+          "outcome": "PASS",
+          "code": "R-103_PASS",
+          "params": {
+            "checked": []
+          },
+          "evidence": []
+        },
+        {
+          "rule": "R-105",
+          "outcome": "PASS",
+          "code": "R-105_PASS",
+          "params": {
+            "claimed": 35,
+            "invoiced": 35,
+            "credited": 0,
+            "already_claimed": 0,
+            "available": 35,
+            "eligible": 35,
+            "excess": 0
+          },
+          "evidence": [
+            {
+              "doc": "ledger:ledger_2026-11.csv",
+              "quote": "invoice,NTL/26-27/1167,1,2026-11-16,R-02,KF-CB-200,35,16800,,",
+              "page": null,
+              "source": "document"
+            }
+          ]
+        },
+        {
+          "rule": "R-102",
+          "outcome": "PASS",
+          "code": "R-102_PASS",
+          "params": {
+            "qty": 35,
+            "cumulative_qty": 35,
+            "rate": "15",
+            "basis": "flat",
+            "already_entitled": "0",
+            "amount": "525.00",
+            "first_slab_min": 20
+          },
+          "evidence": [
+            {
+              "doc": "circular:SCH-KF-2026-11.pdf",
+              "quote": "20-49 cases: Rs 15 per case",
+              "page": 1,
+              "source": "document"
+            },
+            {
+              "doc": "circular:SCH-KF-2026-11.pdf",
+              "quote": "All cases are paid at the rate of the slab reached.",
+              "page": 1,
+              "source": "document"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "doc": "kapso:wamid.DEMO002:text",
+          "quote": "बड़े वाले क्रंची बाइट्स",
+          "page": null,
+          "source": "sie_model",
+          "model": "BAAI/bge-m3",
+          "served_by": "local",
+          "score": 0.8342
+        },
+        {
+          "doc": "kapso:wamid.DEMO002:text",
+          "quote": "पैंतीस पेटी",
+          "page": null,
+          "source": "kapso"
+        },
+        {
+          "doc": "ledger:ledger_2026-11.csv",
+          "quote": "invoice,NTL/26-27/1167,1,2026-11-16,R-02,KF-CB-200,35,16800,,",
+          "page": null,
+          "source": "document"
+        }
+      ],
+      "invoice_lines": [
+        "NTL/26/27/1167#1"
+      ]
+    },
+    "C-0003": {
+      "claim_id": "C-0003",
+      "version": 1,
+      "status": "PENDING_APPROVAL",
+      "approval_level": "STANDARD",
+      "party": {
+        "id": "R-03",
+        "name": "Verma Provision Store",
+        "matched_by": "sender phone"
+      },
+      "scheme": {
+        "id": "SCH-KF-2026-11",
+        "title": "Kurkuri Winter Volume Scheme"
+      },
+      "sku": {
+        "code": "KF-CB-200",
+        "name": "Crunchy Bites Biscuit 200 g",
+        "match": null
+      },
+      "clarification": {
+        "question_for": "wa:wamid.DEMO003",
+        "answer": "200 wala"
+      },
+      "quantity": {
+        "claimed": 40,
+        "eligible": 40,
+        "excess": 0
+      },
+      "amount": "600.00",
+      "held_amount": "0",
+      "rules": [
+        {
+          "rule": "R-104",
+          "outcome": "PASS",
+          "code": "R-104_PASS",
+          "params": {
+            "sku": "KF-CB-200"
+          },
+          "evidence": [
+            {
+              "doc": "circular:SCH-KF-2026-11.pdf",
+              "quote": "Eligible SKUs: KF-CB-200, KF-CB-075, KF-CW-060.",
+              "page": 1,
+              "source": "document"
+            }
+          ]
+        },
+        {
+          "rule": "R-101",
+          "outcome": "PASS",
+          "code": "R-101_PASS",
+          "params": {
+            "valid_from": "2026-11-01",
+            "valid_to": "2026-11-30"
+          },
+          "evidence": [
+            {
+              "doc": "circular:SCH-KF-2026-11.pdf",
+              "quote": "Validity: 01 Nov 2026",
+              "page": 1,
+              "source": "document"
+            },
+            {
+              "doc": "circular:SCH-KF-2026-11.pdf",
+              "quote": "to 30 Nov 2026, both days inclusive",
+              "page": 1,
+              "source": "document"
+            }
+          ]
+        },
+        {
+          "rule": "R-103",
+          "outcome": "PASS",
+          "code": "R-103_PASS",
+          "params": {
+            "checked": []
+          },
+          "evidence": []
+        },
+        {
+          "rule": "R-105",
+          "outcome": "PASS",
+          "code": "R-105_PASS",
+          "params": {
+            "claimed": 40,
+            "invoiced": 40,
+            "credited": 0,
+            "already_claimed": 0,
+            "available": 40,
+            "eligible": 40,
+            "excess": 0
+          },
+          "evidence": [
+            {
+              "doc": "ledger:ledger_2026-11.csv",
+              "quote": "invoice,NTL/26-27/1171,1,2026-11-17,R-03,KF-CB-200,40,19200,,",
+              "page": null,
+              "source": "document"
+            }
+          ]
+        },
+        {
+          "rule": "R-102",
+          "outcome": "PASS",
+          "code": "R-102_PASS",
+          "params": {
+            "qty": 40,
+            "cumulative_qty": 40,
+            "rate": "15",
+            "basis": "flat",
+            "already_entitled": "0",
+            "amount": "600.00",
+            "first_slab_min": 20
+          },
+          "evidence": [
+            {
+              "doc": "circular:SCH-KF-2026-11.pdf",
+              "quote": "20-49 cases: Rs 15 per case",
+              "page": 1,
+              "source": "document"
+            },
+            {
+              "doc": "circular:SCH-KF-2026-11.pdf",
+              "quote": "All cases are paid at the rate of the slab reached.",
+              "page": 1,
+              "source": "document"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "doc": "kapso:wamid.DEMO004:text",
+          "quote": "40 peti",
+          "page": null,
+          "source": "document"
+        },
+        {
+          "doc": "ledger:ledger_2026-11.csv",
+          "quote": "invoice,NTL/26-27/1171,1,2026-11-17,R-03,KF-CB-200,40,19200,,",
+          "page": null,
+          "source": "document"
+        }
+      ],
+      "invoice_lines": [
+        "NTL/26/27/1171#1"
+      ]
+    },
+    "C-0004": {
+      "claim_id": "C-0004",
+      "version": 1,
+      "status": "ON_HOLD",
+      "approval_level": null,
+      "party": {
+        "id": "R-04",
+        "name": "Agarwal Traders",
+        "matched_by": "sender phone"
+      },
+      "scheme": {
+        "id": "SCH-KF-2026-11",
+        "title": "Kurkuri Winter Volume Scheme"
+      },
+      "sku": {
+        "code": "KF-CB-075",
+        "name": "Crunchy Bites Biscuit 75 g",
+        "match": {
+          "outcome": "MATCH",
+          "reason": "exact alias 'crunchy bites 75g'",
+          "candidates": [
+            {
+              "sku": "KF-CB-075",
+              "exact_alias": "crunchy bites 75g",
+              "phrase": "Crunchy Bites 75g",
+              "alias": "crunchy bites 75g",
+              "bge_m3_cosine": 0.9801,
+              "cosine_on_phrase": 0.9801,
+              "reranker_logit": 9.766,
+              "ranks": {
+                "bm25": 1,
+                "dense": 1,
+                "rerank": 1,
+                "exact": 1
+              }
+            },
+            {
+              "sku": "KF-CB-200",
+              "exact_alias": null,
+              "phrase": "Crunchy Bites 75g",
+              "alias": "crunchy bites 200g",
+              "bge_m3_cosine": 0.8194,
+              "cosine_on_phrase": 0.8194,
+              "reranker_logit": 7.586,
+              "ranks": {
+                "bm25": 2,
+                "dense": 2,
+                "rerank": 2
+              }
+            },
+            {
+              "sku": "KF-MM-150",
+              "exact_alias": null,
+              "phrase": "75g",
+              "alias": "masala munch namkeen 150 g",
+              "bge_m3_cosine": 0.5664,
+              "cosine_on_phrase": 0.5396,
+              "reranker_logit": -5.414,
+              "ranks": {
+                "dense": 3,
+                "rerank": 4
+              }
+            }
+          ]
+        }
+      },
+      "clarification": null,
+      "quantity": {
+        "claimed": 50,
+        "eligible": 50,
+        "excess": 0
+      },
+      "amount": "0",
+      "held_amount": "1000.00",
+      "rules": [
+        {
+          "rule": "R-104",
+          "outcome": "PASS",
+          "code": "R-104_PASS",
+          "params": {
+            "sku": "KF-CB-075"
+          },
+          "evidence": [
+            {
+              "doc": "circular:SCH-KF-2026-11.pdf",
+              "quote": "Eligible SKUs: KF-CB-200, KF-CB-075, KF-CW-060.",
+              "page": 1,
+              "source": "document"
+            }
+          ]
+        },
+        {
+          "rule": "R-101",
+          "outcome": "HOLD",
+          "code": "R-101_DATE_EXPIRED",
+          "params": {
+            "invoice": "NTL/26/27/1290",
+            "invoice_date": "2026-12-01",
+            "valid_from": "2026-11-01",
+            "valid_to": "2026-11-30"
+          },
+          "evidence": [
+            {
+              "doc": "circular:SCH-KF-2026-11.pdf",
+              "quote": "Validity: 01 Nov 2026",
+              "page": 1,
+              "source": "document"
+            },
+            {
+              "doc": "circular:SCH-KF-2026-11.pdf",
+              "quote": "to 30 Nov 2026, both days inclusive",
+              "page": 1,
+              "source": "document"
+            }
+          ]
+        },
+        {
+          "rule": "R-103",
+          "outcome": "PASS",
+          "code": "R-103_PASS",
+          "params": {
+            "checked": [
+              "NTL/26/27/1290"
+            ]
+          },
+          "evidence": [
+            {
+              "doc": "ledger:ledger_2026-11.csv",
+              "quote": "invoice,NTL/26-27/1290,1,2026-12-01,R-04,KF-CB-075,50,21600,,",
+              "page": null,
+              "source": "document"
+            }
+          ]
+        },
+        {
+          "rule": "R-105",
+          "outcome": "PASS",
+          "code": "R-105_PASS",
+          "params": {
+            "claimed": 50,
+            "invoiced": 50,
+            "credited": 0,
+            "already_claimed": 0,
+            "available": 50,
+            "eligible": 50,
+            "excess": 0
+          },
+          "evidence": [
+            {
+              "doc": "ledger:ledger_2026-11.csv",
+              "quote": "invoice,NTL/26-27/1290,1,2026-12-01,R-04,KF-CB-075,50,21600,,",
+              "page": null,
+              "source": "document"
+            }
+          ]
+        },
+        {
+          "rule": "R-102",
+          "outcome": "PASS",
+          "code": "R-102_PASS",
+          "params": {
+            "qty": 50,
+            "cumulative_qty": 50,
+            "rate": "20",
+            "basis": "flat",
+            "already_entitled": "0",
+            "amount": "1000.00",
+            "first_slab_min": 20
+          },
+          "evidence": [
+            {
+              "doc": "circular:SCH-KF-2026-11.pdf",
+              "quote": "20-49 cases: Rs 15 per case",
+              "page": 1,
+              "source": "document"
+            },
+            {
+              "doc": "circular:SCH-KF-2026-11.pdf",
+              "quote": "All cases are paid at the rate of the slab reached.",
+              "page": 1,
+              "source": "document"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "doc": "kapso:wamid.DEMO005:text",
+          "quote": "Crunchy Bites 75g",
+          "page": null,
+          "source": "document"
+        },
+        {
+          "doc": "kapso:wamid.DEMO005:text",
+          "quote": "50 cases",
+          "page": null,
+          "source": "document"
+        },
+        {
+          "doc": "kapso:wamid.DEMO005.pdf",
+          "quote": "Invoice No: NTL/26-27/1290",
+          "page": 1,
+          "source": "document"
+        },
+        {
+          "doc": "ledger:ledger_2026-11.csv",
+          "quote": "invoice,NTL/26-27/1290,1,2026-12-01,R-04,KF-CB-075,50,21600,,",
+          "page": null,
+          "source": "document"
+        }
+      ],
+      "invoice_lines": [
+        "NTL/26/27/1290#1"
+      ]
+    },
+    "C-0005": {
+      "claim_id": "C-0005",
+      "version": 1,
+      "status": "APPROVED",
+      "approval_level": "SENIOR",
+      "party": {
+        "id": "R-05",
+        "name": "Jain Super Bazaar",
+        "matched_by": "distributor run"
+      },
+      "scheme": {
+        "id": "SCH-KF-2026-11",
+        "title": "Kurkuri Winter Volume Scheme"
+      },
+      "sku": {
+        "code": "KF-CB-200",
+        "name": "Crunchy Bites Biscuit 200 g",
+        "match": null
+      },
+      "clarification": null,
+      "quantity": {
+        "claimed": null,
+        "eligible": 1800,
+        "excess": 0
+      },
+      "amount": "45000.00",
+      "held_amount": "0",
+      "rules": [
+        {
+          "rule": "R-104",
+          "outcome": "PASS",
+          "code": "R-104_PASS",
+          "params": {
+            "sku": "KF-CB-200"
+          },
+          "evidence": [
+            {
+              "doc": "circular:SCH-KF-2026-11.pdf",
+              "quote": "Eligible SKUs: KF-CB-200, KF-CB-075, KF-CW-060.",
+              "page": 1,
+              "source": "document"
+            }
+          ]
+        },
+        {
+          "rule": "R-101",
+          "outcome": "PASS",
+          "code": "R-101_PASS",
+          "params": {
+            "valid_from": "2026-11-01",
+            "valid_to": "2026-11-30"
+          },
+          "evidence": [
+            {
+              "doc": "circular:SCH-KF-2026-11.pdf",
+              "quote": "Validity: 01 Nov 2026",
+              "page": 1,
+              "source": "document"
+            },
+            {
+              "doc": "circular:SCH-KF-2026-11.pdf",
+              "quote": "to 30 Nov 2026, both days inclusive",
+              "page": 1,
+              "source": "document"
+            }
+          ]
+        },
+        {
+          "rule": "R-103",
+          "outcome": "PASS",
+          "code": "R-103_PASS",
+          "params": {
+            "checked": []
+          },
+          "evidence": []
+        },
+        {
+          "rule": "R-105",
+          "outcome": "PASS",
+          "code": "R-105_PASS",
+          "params": {
+            "claimed": 1800,
+            "invoiced": 1800,
+            "credited": 0,
+            "already_claimed": 0,
+            "available": 1800,
+            "eligible": 1800,
+            "excess": 0
+          },
+          "evidence": [
+            {
+              "doc": "ledger:ledger_2026-11.csv",
+              "quote": "invoice,NTL/26-27/1201,1,2026-11-03,R-05,KF-CB-200,150,72000,,",
+              "page": null,
+              "source": "document"
+            },
+            {
+              "doc": "ledger:ledger_2026-11.csv",
+              "quote": "invoice,NTL/26-27/1202,1,2026-11-05,R-05,KF-CB-200,150,72000,,",
+              "page": null,
+              "source": "document"
+            },
+            {
+              "doc": "ledger:ledger_2026-11.csv",
+              "quote": "invoice,NTL/26-27/1203,1,2026-11-07,R-05,KF-CB-200,150,72000,,",
+              "page": null,
+              "source": "document"
+            },
+            {
+              "doc": "ledger:ledger_2026-11.csv",
+              "quote": "invoice,NTL/26-27/1204,1,2026-11-09,R-05,KF-CB-200,150,72000,,",
+              "page": null,
+              "source": "document"
+            },
+            {
+              "doc": "ledger:ledger_2026-11.csv",
+              "quote": "invoice,NTL/26-27/1205,1,2026-11-11,R-05,KF-CB-200,150,72000,,",
+              "page": null,
+              "source": "document"
+            },
+            {
+              "doc": "ledger:ledger_2026-11.csv",
+              "quote": "invoice,NTL/26-27/1206,1,2026-11-13,R-05,KF-CB-200,150,72000,,",
+              "page": null,
+              "source": "document"
+            },
+            {
+              "doc": "ledger:ledger_2026-11.csv",
+              "quote": "invoice,NTL/26-27/1207,1,2026-11-15,R-05,KF-CB-200,150,72000,,",
+              "page": null,
+              "source": "document"
+            },
+            {
+              "doc": "ledger:ledger_2026-11.csv",
+              "quote": "invoice,NTL/26-27/1208,1,2026-11-18,R-05,KF-CB-200,150,72000,,",
+              "page": null,
+              "source": "document"
+            },
+            {
+              "doc": "ledger:ledger_2026-11.csv",
+              "quote": "invoice,NTL/26-27/1209,1,2026-11-20,R-05,KF-CB-200,150,72000,,",
+              "page": null,
+              "source": "document"
+            },
+            {
+              "doc": "ledger:ledger_2026-11.csv",
+              "quote": "invoice,NTL/26-27/1210,1,2026-11-22,R-05,KF-CB-200,150,72000,,",
+              "page": null,
+              "source": "document"
+            },
+            {
+              "doc": "ledger:ledger_2026-11.csv",
+              "quote": "invoice,NTL/26-27/1211,1,2026-11-25,R-05,KF-CB-200,150,72000,,",
+              "page": null,
+              "source": "document"
+            },
+            {
+              "doc": "ledger:ledger_2026-11.csv",
+              "quote": "invoice,NTL/26-27/1212,1,2026-11-28,R-05,KF-CB-200,150,72000,,",
+              "page": null,
+              "source": "document"
+            }
+          ]
+        },
+        {
+          "rule": "R-102",
+          "outcome": "PASS",
+          "code": "R-102_PASS",
+          "params": {
+            "qty": 1800,
+            "cumulative_qty": 1800,
+            "rate": "25",
+            "basis": "flat",
+            "already_entitled": "0",
+            "amount": "45000.00",
+            "first_slab_min": 20
+          },
+          "evidence": [
+            {
+              "doc": "circular:SCH-KF-2026-11.pdf",
+              "quote": "20-49 cases: Rs 15 per case",
+              "page": 1,
+              "source": "document"
+            },
+            {
+              "doc": "circular:SCH-KF-2026-11.pdf",
+              "quote": "All cases are paid at the rate of the slab reached.",
+              "page": 1,
+              "source": "document"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "doc": "ledger:ledger_2026-11.csv",
+          "quote": "invoice,NTL/26-27/1201,1,2026-11-03,R-05,KF-CB-200,150,72000,,",
+          "page": null,
+          "source": "document"
+        },
+        {
+          "doc": "ledger:ledger_2026-11.csv",
+          "quote": "invoice,NTL/26-27/1202,1,2026-11-05,R-05,KF-CB-200,150,72000,,",
+          "page": null,
+          "source": "document"
+        },
+        {
+          "doc": "ledger:ledger_2026-11.csv",
+          "quote": "invoice,NTL/26-27/1203,1,2026-11-07,R-05,KF-CB-200,150,72000,,",
+          "page": null,
+          "source": "document"
+        },
+        {
+          "doc": "ledger:ledger_2026-11.csv",
+          "quote": "invoice,NTL/26-27/1204,1,2026-11-09,R-05,KF-CB-200,150,72000,,",
+          "page": null,
+          "source": "document"
+        },
+        {
+          "doc": "ledger:ledger_2026-11.csv",
+          "quote": "invoice,NTL/26-27/1205,1,2026-11-11,R-05,KF-CB-200,150,72000,,",
+          "page": null,
+          "source": "document"
+        },
+        {
+          "doc": "ledger:ledger_2026-11.csv",
+          "quote": "invoice,NTL/26-27/1206,1,2026-11-13,R-05,KF-CB-200,150,72000,,",
+          "page": null,
+          "source": "document"
+        },
+        {
+          "doc": "ledger:ledger_2026-11.csv",
+          "quote": "invoice,NTL/26-27/1207,1,2026-11-15,R-05,KF-CB-200,150,72000,,",
+          "page": null,
+          "source": "document"
+        },
+        {
+          "doc": "ledger:ledger_2026-11.csv",
+          "quote": "invoice,NTL/26-27/1208,1,2026-11-18,R-05,KF-CB-200,150,72000,,",
+          "page": null,
+          "source": "document"
+        },
+        {
+          "doc": "ledger:ledger_2026-11.csv",
+          "quote": "invoice,NTL/26-27/1209,1,2026-11-20,R-05,KF-CB-200,150,72000,,",
+          "page": null,
+          "source": "document"
+        },
+        {
+          "doc": "ledger:ledger_2026-11.csv",
+          "quote": "invoice,NTL/26-27/1210,1,2026-11-22,R-05,KF-CB-200,150,72000,,",
+          "page": null,
+          "source": "document"
+        },
+        {
+          "doc": "ledger:ledger_2026-11.csv",
+          "quote": "invoice,NTL/26-27/1211,1,2026-11-25,R-05,KF-CB-200,150,72000,,",
+          "page": null,
+          "source": "document"
+        },
+        {
+          "doc": "ledger:ledger_2026-11.csv",
+          "quote": "invoice,NTL/26-27/1212,1,2026-11-28,R-05,KF-CB-200,150,72000,,",
+          "page": null,
+          "source": "document"
+        }
+      ],
+      "invoice_lines": [
+        "NTL/26/27/1201#1",
+        "NTL/26/27/1202#1",
+        "NTL/26/27/1203#1",
+        "NTL/26/27/1204#1",
+        "NTL/26/27/1205#1",
+        "NTL/26/27/1206#1",
+        "NTL/26/27/1207#1",
+        "NTL/26/27/1208#1",
+        "NTL/26/27/1209#1",
+        "NTL/26/27/1210#1",
+        "NTL/26/27/1211#1",
+        "NTL/26/27/1212#1"
+      ],
+      "approval": {
+        "approval_id": "APR-0001",
+        "approver": "senior-approver-1",
+        "dossier_version": 1
+      }
+    }
+  },
+  "outbox": {
+    "sent_dry_run": [
+      {
+        "id": "out-0001",
+        "channel": "whatsapp",
+        "to": {
+          "phone": "919800000101",
+          "party_id": null,
+          "display_name": null
+        },
+        "language": "hi-Latn",
+        "text": "Namaste! Sharma Kirana Store ka Kurkuri Winter Volume Scheme claim taiyaar hai: Crunchy Bites Biscuit 200 g, 60 peti, ₹1,200.00. Ise approval ke liye bhej diya gaya hai; approval ke baad hi credit note banega.",
+        "payload": {},
+        "in_reply_to": "wa:wamid.DEMO001",
+        "claim_id": "C-0001",
+        "commits_money": false,
+        "approval_id": null,
+        "guard": {
+          "label": "SAFE",
+          "checked_sha256": "14f458640d267f802d25dcd8174822ec4b84f12411c65023141bf73ae4963e15",
+          "model": "daava-guard-deterministic-v1",
+          "served_by": null,
+          "categories": [],
+          "checked_at": "2026-11-30T21:13:27.472526Z"
+        },
+        "status": "SENT"
+      },
+      {
+        "id": "out-0002",
+        "channel": "whatsapp",
+        "to": {
+          "phone": "919800000102",
+          "party_id": null,
+          "display_name": null
+        },
+        "language": "hi-Deva",
+        "text": "नमस्ते! Gupta General Store का Kurkuri Winter Volume Scheme क्लेम तैयार है: Crunchy Bites Biscuit 200 g, 35 पेटी, ₹525.00। इसे मंज़ूरी के लिए भेज दिया गया है; मंज़ूरी के बाद ही क्रेडिट नोट बनेगा।",
+        "payload": {},
+        "in_reply_to": "wa:wamid.DEMO002",
+        "claim_id": "C-0002",
+        "commits_money": false,
+        "approval_id": null,
+        "guard": {
+          "label": "SAFE",
+          "checked_sha256": "d7f1e02cb6d3dcafdab89ce640faf5f2b7247aae7c11988674bd21570c48890b",
+          "model": "daava-guard-deterministic-v1",
+          "served_by": null,
+          "categories": [],
+          "checked_at": "2026-11-30T21:13:28.251343Z"
+        },
+        "status": "SENT"
+      },
+      {
+        "id": "out-0003",
+        "channel": "whatsapp",
+        "to": {
+          "phone": "919800000103",
+          "party_id": null,
+          "display_name": null
+        },
+        "language": "hi-Latn",
+        "text": "crunchy bites ke 2 options hain: Crunchy Bites Biscuit 200 g / Crunchy Bites Biscuit 75 g. Kaunsa wala? (jaise \"200 wala\")",
+        "payload": {},
+        "in_reply_to": "wa:wamid.DEMO003",
+        "claim_id": null,
+        "commits_money": false,
+        "approval_id": null,
+        "guard": {
+          "label": "SAFE",
+          "checked_sha256": "f94a140e446156a86c1843f1aa9a8b15d36e91966b9c0dfb96c8692ce758e5af",
+          "model": "daava-guard-deterministic-v1",
+          "served_by": null,
+          "categories": [],
+          "checked_at": "2026-11-30T21:13:28.641976Z"
+        },
+        "status": "SENT"
+      },
+      {
+        "id": "out-0004",
+        "channel": "whatsapp",
+        "to": {
+          "phone": "919800000103",
+          "party_id": null,
+          "display_name": null
+        },
+        "language": "hi-Latn",
+        "text": "Namaste! Verma Provision Store ka Kurkuri Winter Volume Scheme claim taiyaar hai: Crunchy Bites Biscuit 200 g, 40 peti, ₹600.00. Ise approval ke liye bhej diya gaya hai; approval ke baad hi credit note banega.",
+        "payload": {},
+        "in_reply_to": "wa:wamid.DEMO004",
+        "claim_id": "C-0003",
+        "commits_money": false,
+        "approval_id": null,
+        "guard": {
+          "label": "SAFE",
+          "checked_sha256": "4d031ae13f3da0893fb07ef964596683177f5f736f3e156e744d146826b7aa59",
+          "model": "daava-guard-deterministic-v1",
+          "served_by": null,
+          "categories": [],
+          "checked_at": "2026-11-30T21:13:28.644617Z"
+        },
+        "status": "SENT"
+      },
+      {
+        "id": "out-0005",
+        "channel": "whatsapp",
+        "to": {
+          "phone": "919800000104",
+          "party_id": null,
+          "display_name": null
+        },
+        "language": "en",
+        "text": "Your claim for 50 cases of Crunchy Bites Biscuit 75 g is on hold: invoice NTL/26/27/1290 is dated 01 Dec 2026, after the scheme ended on 30 Nov 2026 (circular: \"to 30 Nov 2026, both days inclusive\"). Our team will review it.",
+        "payload": {},
+        "in_reply_to": "wa:wamid.DEMO005",
+        "claim_id": "C-0004",
+        "commits_money": false,
+        "approval_id": null,
+        "guard": {
+          "label": "SAFE",
+          "checked_sha256": "b6f9e06557b02d2e9082c6ac54e6e3141e2d32014f1b5984c42d8cd2a1e356f4",
+          "model": "daava-guard-deterministic-v1",
+          "served_by": null,
+          "categories": [],
+          "checked_at": "2026-11-30T21:13:29.031329Z"
+        },
+        "status": "SENT"
+      },
+      {
+        "id": "out-0006",
+        "channel": "whatsapp",
+        "to": {
+          "phone": "919800000105",
+          "party_id": "R-05",
+          "display_name": null
+        },
+        "language": "en",
+        "text": "Your Kurkuri Winter Volume Scheme credit of ₹45,000.00 for 1800 cases has been approved (ref APR-0001). The credit note will follow.",
+        "payload": {},
+        "in_reply_to": null,
+        "claim_id": "C-0005",
+        "commits_money": true,
+        "approval_id": "APR-0001",
+        "guard": {
+          "label": "SAFE",
+          "checked_sha256": "278ce3adb3c9f51444caa2439cd03884a260d9ed5dd868027ed997e273276376",
+          "model": "daava-guard-deterministic-v1",
+          "served_by": null,
+          "categories": [],
+          "checked_at": "2026-12-02T05:00:00Z"
+        },
+        "status": "SENT"
+      }
+    ],
+    "held": []
+  },
+  "sie_calls": [
+    {
+      "job": "encode",
+      "model": "BAAI/bge-m3",
+      "served_by": "local",
+      "ms": 293.7,
+      "items": 24
+    },
+    {
+      "job": "encode",
+      "model": "BAAI/bge-m3",
+      "served_by": "local",
+      "ms": 52.8,
+      "items": 14
+    },
+    {
+      "job": "extract",
+      "model": "urchade/gliner_multi_pii-v1",
+      "served_by": "local",
+      "ms": 340.6,
+      "items": 1
+    },
+    {
+      "job": "encode",
+      "model": "BAAI/bge-m3",
+      "served_by": "local",
+      "ms": 70.4,
+      "items": 16
+    },
+    {
+      "job": "encode",
+      "model": "BAAI/bge-m3",
+      "served_by": "local",
+      "ms": 61.1,
+      "items": 16
+    },
+    {
+      "job": "score",
+      "model": "Qwen/Qwen3-Reranker-0.6B",
+      "served_by": "local",
+      "ms": 239.1,
+      "items": 4
+    },
+    {
+      "job": "extract",
+      "model": "urchade/gliner_multi_pii-v1",
+      "served_by": "local",
+      "ms": 283.3,
+      "items": 1
+    },
+    {
+      "job": "encode",
+      "model": "BAAI/bge-m3",
+      "served_by": "local",
+      "ms": 87.0,
+      "items": 24
+    },
+    {
+      "job": "encode",
+      "model": "BAAI/bge-m3",
+      "served_by": "local",
+      "ms": 87.6,
+      "items": 24
+    },
+    {
+      "job": "score",
+      "model": "Qwen/Qwen3-Reranker-0.6B",
+      "served_by": "local",
+      "ms": 315.0,
+      "items": 4
+    },
+    {
+      "job": "extract",
+      "model": "urchade/gliner_multi_pii-v1",
+      "served_by": "local",
+      "ms": 61.8,
+      "items": 1
+    },
+    {
+      "job": "encode",
+      "model": "BAAI/bge-m3",
+      "served_by": "local",
+      "ms": 46.6,
+      "items": 9
+    },
+    {
+      "job": "encode",
+      "model": "BAAI/bge-m3",
+      "served_by": "local",
+      "ms": 44.3,
+      "items": 9
+    },
+    {
+      "job": "score",
+      "model": "Qwen/Qwen3-Reranker-0.6B",
+      "served_by": "local",
+      "ms": 225.1,
+      "items": 4
+    },
+    {
+      "job": "extract",
+      "model": "urchade/gliner_multi_pii-v1",
+      "served_by": "local",
+      "ms": 60.4,
+      "items": 1
+    },
+    {
+      "job": "encode",
+      "model": "BAAI/bge-m3",
+      "served_by": "local",
+      "ms": 43.3,
+      "items": 8
+    },
+    {
+      "job": "encode",
+      "model": "BAAI/bge-m3",
+      "served_by": "local",
+      "ms": 40.1,
+      "items": 8
+    },
+    {
+      "job": "score",
+      "model": "Qwen/Qwen3-Reranker-0.6B",
+      "served_by": "local",
+      "ms": 238.0,
+      "items": 4
+    }
+  ]
+}
