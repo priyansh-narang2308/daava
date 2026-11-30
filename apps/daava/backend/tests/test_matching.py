@@ -44,7 +44,8 @@ def test_dense_match_on_decisive_phrase(idx):
 
 
 def test_ambiguous_when_phrase_fits_two(idx):
-    d = decide(idx, "Verma ji ka crunchy bites wala claim, 40 peti")
+    # scripted vectors (similarity 0.72) test the tie logic, so thresholds are pinned here
+    d = decide(idx, "Verma ji ka crunchy bites wala claim, 40 peti", Policy(min_sim=0.60, margin=0.06))
     assert d.outcome is Outcome.AMBIGUOUS and set(d.options) == {"CB-200", "CB-075"}
 
 

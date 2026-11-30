@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from apps.daava.backend.evals.dataset import TestSplitLocked, load_messages
+from apps.daava.backend.evals.dataset import HeldOutSplitLocked, load_messages
 
 APP = Path(__file__).resolve().parents[2]
 SCRIPT = APP / "scripts" / "make_manifest.py"
@@ -37,7 +37,7 @@ def test_split_is_disjoint_complete_and_keeps_groups_together():
 
 
 def test_test_split_locked_for_tuning():
-    with pytest.raises(TestSplitLocked):
+    with pytest.raises(HeldOutSplitLocked):
         load_messages("test")
 
 

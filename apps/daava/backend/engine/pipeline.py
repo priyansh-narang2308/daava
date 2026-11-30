@@ -146,7 +146,8 @@ class Daava:
         qty = qtys[0].cases if len(qtys) == 1 else None
         steps.append({"step": "quantity", "found": [(q.cases, q.quote) for q in qtys]})
 
-        sku_decision = decide(self.sku_index, text, self.policy, extra_windows=product_windows)
+        sku_decision = decide(self.sku_index, text, self.policy, extra_windows=product_windows,
+                              names={c: k.name for c, k in self.world.skus.items()})
         steps.append(_decision_step("sku_match", sku_decision))
         sku = sku_decision.owner
         if sku_decision.outcome is Outcome.AMBIGUOUS:
