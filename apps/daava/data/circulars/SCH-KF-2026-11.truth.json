@@ -1,0 +1,45 @@
+{
+  "id": "SCH-KF-2026-11",
+  "brand": "Kurkuri Foods",
+  "title": "Kurkuri Winter Volume Scheme",
+  "valid_from": "2026-11-01",
+  "valid_to": "2026-11-30",
+  "regions": [
+    "Madhya Pradesh"
+  ],
+  "retailer_classes": [
+    "general trade"
+  ],
+  "eligible_skus": [
+    "KF-CB-200",
+    "KF-CB-075",
+    "KF-CW-060"
+  ],
+  "slabs": [
+    {
+      "min_qty": 20,
+      "max_qty": 49,
+      "payout_per_unit": "15"
+    },
+    {
+      "min_qty": 50,
+      "max_qty": 99,
+      "payout_per_unit": "20"
+    },
+    {
+      "min_qty": 100,
+      "max_qty": null,
+      "payout_per_unit": "25"
+    }
+  ],
+  "payout_basis": "flat",
+  "evidence_quotes": {
+    "valid_from": "Validity: 01 Nov 2026",
+    "valid_to": "to 30 Nov 2026, both days inclusive",
+    "regions": "retailers in Madhya Pradesh",
+    "retailer_classes": "general trade retailers",
+    "eligible_skus": "Eligible SKUs: KF-CB-200, KF-CB-075, KF-CW-060.",
+    "slabs": "20-49 cases: Rs 15 per case",
+    "payout_basis": "All cases are paid at the rate of the slab reached."
+  }
+}

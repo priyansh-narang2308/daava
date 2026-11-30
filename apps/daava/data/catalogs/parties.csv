@@ -1,0 +1,6 @@
+id,name,region,retailer_class,city,gstin,phone,aliases
+R-01,Sharma Kirana Store,Madhya Pradesh,general trade,Indore,23AAAPS1201K1Z7,919800000101,sharma kirana|sharma ji ki dukaan
+R-02,Gupta General Store,Madhya Pradesh,general trade,Indore,23AAAPG1202K1ZI,919800000102,gupta ji ki dukaan|गुप्ता जी की दुकान|gupta general
+R-03,Verma Provision Store,Madhya Pradesh,general trade,Indore,23AAAPV1203K1Z2,919800000103,verma ji|verma provision
+R-04,Agarwal Traders,Madhya Pradesh,general trade,Indore,23AAAPA1204K1ZM,919800000104,agarwal traders|agarwal ji
+R-05,Jain Super Bazaar,Madhya Pradesh,general trade,Indore,23AAAPJ1205K1ZC,919800000105,jain super bazaar|jain bazaar

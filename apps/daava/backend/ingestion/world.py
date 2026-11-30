@@ -1,0 +1,81 @@
+"""Load the distributor's data (catalogue, parties, ledger, scheme) into typed models.
+
+Minimal DAAVA-016/017/018/043 for the vertical slice. The scheme's fields come
+from a hand-checked truth file; every field's evidence quote is located in the
+text extracted from the circular PDF, so a wrong quote fails loudly.
+Automated circular extraction is DAAVA-044.
+"""
+from __future__ import annotations
+
+import csv
+import json
+from dataclasses import dataclass, field
+from pathlib import Path
+
+from ..models.erp import InvoiceLine, LedgerEntry, LedgerKind, Party, Sku
+from ..models.evidence import EvidenceRef
+from ..models.scheme import Scheme
+from .pdf import pdf_pages
+
+
+def _rows(path: Path) -> list[dict]:
+    with path.open(encoding="utf-8", newline="") as f:
+        return list(csv.DictReader(f))
+
+
+def _split(v: str) -> list[str]:
+    return [a for a in (v or "").split("|") if a.strip()]
+
+
+@dataclass
+class World:
+    skus: dict[str, Sku]
+    parties: dict[str, Party]
+    invoice_lines: list[InvoiceLine]
+    ledger: list[LedgerEntry]
+    schemes: dict[str, Scheme]
+    documents: dict[str, str] = field(default_factory=dict)   # doc_id -> text (for evidence checks)
+
+    def party_by_phone(self, phone: str | None) -> Party | None:
+        return next((p for p in self.parties.values() if phone and p.phone == phone), None)
+
+    def lines_for(self, party_id: str, sku_code: str | None = None) -> list[InvoiceLine]:
+        return [ln for ln in self.invoice_lines
+                if ln.party_id == party_id and (sku_code is None or ln.sku_code == sku_code)]
+
+    def credited_keys(self) -> set[str]:
+        return {k for e in self.ledger if e.kind is LedgerKind.CREDIT_NOTE for k in e.settles}
+
+
+def load_scheme(pdf_path: Path, truth_path: Path) -> tuple[Scheme, str, str]:
+    text = "\n".join(pdf_pages(pdf_path.read_bytes()))
+    truth = json.loads(truth_path.read_text(encoding="utf-8"))
+    quotes = truth.pop("evidence_quotes")
+    doc_id = f"circular:{pdf_path.name}"
+    evidence = {f: (EvidenceRef.from_text(doc_id, text, q, page=1),) for f, q in quotes.items()}
+    return Scheme(**truth, field_evidence=evidence), doc_id, text
+
+
+def load_world(data_dir: Path) -> World:
+    cat = data_dir / "catalogs"
+    skus = {r["code"]: Sku(code=r["code"], name=r["name"], brand=r["brand"], pack_size=int(r["pack_size"]),
+                           aliases=_split(r["aliases"])) for r in _rows(cat / "skus.csv")}
+    parties = {r["id"]: Party(id=r["id"], name=r["name"], region=r["region"], retailer_class=r["retailer_class"],
+                              city=r["city"], gstin=r["gstin"] or None, phone=r["phone"] or None,
+                              aliases=_split(r["aliases"])) for r in _rows(cat / "parties.csv")}
+    lines, ledger = [], []
+    for path in sorted((data_dir / "ledgers").glob("*.csv")):
+        for r in _rows(path):
+            if r["kind"] == "invoice":
+                lines.append(InvoiceLine(invoice_no=r["ref"], line_no=int(r["line_no"]), invoice_date=r["date"],
+                                         party_id=r["party_id"], sku_code=r["sku_code"], qty=int(r["qty_cases"]),
+                                         unit_price=str(int(r["amount"]) // int(r["qty_cases"]))))
+            ledger.append(LedgerEntry(ref=r["ref"], kind=r["kind"], date=r["date"], party_id=r["party_id"],
+                                      amount=r["amount"], sku_code=r["sku_code"] or None,
+                                      qty=int(r["qty_cases"]) if r["qty_cases"] else None,
+                                      settles=_split(r["settles"]), scheme_id=r["scheme_id"] or None))
+    schemes, docs = {}, {}
+    for truth in sorted((data_dir / "circulars").glob("*.truth.json")):
+        scheme, doc_id, text = load_scheme(truth.with_name(truth.name.replace(".truth.json", ".pdf")), truth)
+        schemes[scheme.id], docs[doc_id] = scheme, text
+    return World(skus, parties, lines, ledger, schemes, docs)
