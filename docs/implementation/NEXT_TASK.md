@@ -1,16 +1,18 @@
 # Next task
 
-**DAAVA-019 + DAAVA-021 → DAAVA-051: build a held-out message set, then calibrate the matching thresholds on its dev split.** Waiting for "Execute DAAVA-019".
+**DAAVA-051 + DAAVA-052: calibrate the matching thresholds on `dev`, then report baseline vs SIE (ablation) once on `test`.** Waiting for "Execute DAAVA-051".
 
-Why this order: the vertical slice works end to end on local SIE (see IMPLEMENTATION_PROGRESS.md, 2026-12-01), but its abstention thresholds (min_sim 0.60, margin 0.06, option band 0.10) were set by hand on 4 fictional messages. Until they are tuned on a dev split and reported on a separate test split (with the reranker ablation, DAAVA-052), we cannot claim the SIE matcher is better than the BM25 + exact-alias baseline. That number is what judges will ask for.
+- Data is ready: `data/messages/messages.jsonl` (54 labelled, fictional), split frozen in `data/MANIFEST.json` (dev 25 / test 29). Load with `backend/evals/dataset.py`; `test` needs `final_report=True`.
+- Calibrate min_sim / margin / option_band on dev against `expect.sku_text` (and `options` for asks). Optimise for **no wrong confident match** first, then fewest unnecessary questions.
+- Ablation on test (once): exact+BM25 baseline vs +bge-m3 vs +Qwen3 reranker, per language, with abstention precision/recall and SIE latency. If a model does not beat the baseline, remove it (CLAUDE.md rule).
+- Needs local SIE running (`./start_sie_local.sh`); $0.
 
-Last done: the vertical slice (user's reorder, 2026-12-01): DAAVA-016/017/018, 022–028, 032–035, 037, 045, 047, 048, 050, 057–061, 063, slim 056/064. Commits `27daebb` … `1aa64b6`.
+Last done: DAAVA-019 and DAAVA-021 (2026-12-01). Also fixed a rules-engine status bug the labels exposed (ineligible SKU with no invoices is NO_ENTITLEMENT, not ON_HOLD).
 
 ## After that (suggested)
-1. DAAVA-052: ablation (exact+BM25 vs +bge-m3 vs +reranker), per language.
-2. DAAVA-015: SQLite store + append-only audit log (claims are in memory today).
-3. Move webhook processing to a background task before any real Kapso number (Kapso retries at +0/+10/+40 s).
-4. DAAVA-014: JSON Schemas (moved after the slice).
+1. DAAVA-015: SQLite store + append-only audit log (claims are in memory today).
+2. Move webhook processing to a background task before any real Kapso number (Kapso retries at +0/+10/+40 s).
+3. DAAVA-014: JSON Schemas (moved after the slice).
 
 ## Open user actions
 - Set `SIE_BASE_URL=http://127.0.0.1:8090` in `apps/daava/backend/.env`.
