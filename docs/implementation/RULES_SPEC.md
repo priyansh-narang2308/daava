@@ -222,6 +222,8 @@ excess_qty   = claimed_qty − eligible_qty
 | `R-104_CLASS_NOT_ELIGIBLE` | R-104 | NOT_ELIGIBLE | retailer class, scheme classes |
 | `R-105_OVER_CLAIM` | R-105 | HOLD (excess part) | claimed, invoiced, available |
 | `R-105_NOTHING_AVAILABLE` | R-105 | HOLD | invoiced, credited, already claimed |
+| `R-105_INVOICE_NOT_IN_LEDGER` | R-105 | HOLD | the invoice numbers the claimant named (added 2026-12-01 in DAAVA-022…028: a named invoice that is not in the books for this party and SKU) |
+| `R-102_NO_QUANTITY` | R-102 | PASS, ₹0 | nothing reconciled, so no slab applies (added 2026-12-01; the line is held by R-105) |
 
 Explanations (DAAVA-029) are templates over `params` and evidence quotes; numbers are inserted from the `RuleResult`, never written by a model.
 

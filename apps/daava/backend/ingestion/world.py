@@ -35,6 +35,7 @@ class World:
     ledger: list[LedgerEntry]
     schemes: dict[str, Scheme]
     documents: dict[str, str] = field(default_factory=dict)   # doc_id -> text (for evidence checks)
+    line_evidence: dict[str, EvidenceRef] = field(default_factory=dict)  # InvoiceLine.key -> ledger row
 
     def party_by_phone(self, phone: str | None) -> Party | None:
         return next((p for p in self.parties.values() if phone and p.phone == phone), None)
@@ -63,19 +64,24 @@ def load_world(data_dir: Path) -> World:
     parties = {r["id"]: Party(id=r["id"], name=r["name"], region=r["region"], retailer_class=r["retailer_class"],
                               city=r["city"], gstin=r["gstin"] or None, phone=r["phone"] or None,
                               aliases=_split(r["aliases"])) for r in _rows(cat / "parties.csv")}
-    lines, ledger = [], []
+    lines, ledger, line_ev, docs = [], [], {}, {}
     for path in sorted((data_dir / "ledgers").glob("*.csv")):
-        for r in _rows(path):
+        text = path.read_text(encoding="utf-8")
+        raw_rows = text.splitlines()[1:]
+        doc_id = f"ledger:{path.name}"
+        docs[doc_id] = text
+        for raw, r in zip(raw_rows, _rows(path)):
             if r["kind"] == "invoice":
                 lines.append(InvoiceLine(invoice_no=r["ref"], line_no=int(r["line_no"]), invoice_date=r["date"],
                                          party_id=r["party_id"], sku_code=r["sku_code"], qty=int(r["qty_cases"]),
                                          unit_price=str(int(r["amount"]) // int(r["qty_cases"]))))
+                line_ev[lines[-1].key] = EvidenceRef.from_text(doc_id, text, raw)
             ledger.append(LedgerEntry(ref=r["ref"], kind=r["kind"], date=r["date"], party_id=r["party_id"],
                                       amount=r["amount"], sku_code=r["sku_code"] or None,
                                       qty=int(r["qty_cases"]) if r["qty_cases"] else None,
                                       settles=_split(r["settles"]), scheme_id=r["scheme_id"] or None))
-    schemes, docs = {}, {}
+    schemes = {}
     for truth in sorted((data_dir / "circulars").glob("*.truth.json")):
         scheme, doc_id, text = load_scheme(truth.with_name(truth.name.replace(".truth.json", ".pdf")), truth)
         schemes[scheme.id], docs[doc_id] = scheme, text
-    return World(skus, parties, lines, ledger, schemes, docs)
+    return World(skus, parties, lines, ledger, schemes, docs, line_ev)
