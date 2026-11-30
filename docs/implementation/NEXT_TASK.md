@@ -1,12 +1,17 @@
 # Next task
 
-**Waiting on a user decision (DECISION-06, from DAAVA-052).** On the frozen test split, the SIE matcher (bge-m3 + Qwen3 reranker) was as safe as exact aliases but no better: both 20/23 correct, 0 wrong. On dev it was better (20 vs 15). CLAUDE.md requires a model to beat its deterministic baseline on held-out data. Options:
-1. **Keep the SIE matcher and measure it properly:** a new held-out set of ~40 paraphrase-heavy messages, written without looking at the alias list (ideally by a teammate), scored once. Recommended; cheap, $0.
-2. **Fall back to exact aliases + clarification questions** for SKU matching. SIE stays for GLiNER spans, party matching and other jobs.
+**Fix family-name aliases (needs your OK: it changes frozen dev/test labels).** Waiting for a go-ahead.
 
-Full numbers: `docs/evals/MATCHING_ABLATION.md`.
+Holdout-2 (blind-written, scored once) showed:
+- bge-m3 beats exact aliases (7 vs 2 correct of 23, same wrong). DECISION-06 is settled: keep the SIE matcher.
+- All 6 wrong matches come from catalogue aliases that name a whole product family but point at one pack: "masala munch", "namkeen", "मसाला मंच नमकीन" → 150 g only. "choco wafer", "chocolate wafer", "चॉको वेफर" → 60 g only has the same flaw.
 
-Last done: DAAVA-051 (calibration on dev; min_sim 0.78, margin 0.095; deterministic pack-size cue) and DAAVA-052 (ablation on test, run once).
+Proposed change:
+1. Move family names out of single-SKU aliases into a family list. A family-name hit becomes AMBIGUOUS, with that family's packs as the options.
+2. Relabel the dev/test messages whose label depended on those aliases (e.g. "25 cases of choco wafer" no longer names a size, so Daava must ask). Regenerate the manifest and record each relabel and its reason.
+3. Re-run dev calibration. The test split and holdout-2 have been seen, so report any re-score on them as **post-hoc**. A clean re-measure needs a fresh blind set (holdout-3, same generator with new seeds).
+
+Full numbers: `docs/evals/MATCHING_ABLATION.md` §3.
 
 ## After that (suggested)
 1. DAAVA-015: SQLite store + append-only audit log (claims are in memory today).

@@ -69,3 +69,49 @@ Against the stricter deterministic baseline, exact aliases alone, the SIE stack 
 CLAUDE.md ("must beat its deterministic baseline on a held-out set") that is not yet a win. **Open
 for the user:** keep the SIE matcher and measure it on a larger, independently written held-out
 paraphrase set, or fall back to exact aliases plus clarification questions.
+
+## 3. Holdout-2: written blind to the alias list (DECISION-06)
+
+Evidence: `apps/daava/evals/results/matching_ablation_holdout2_20261201_030857.json` (E).
+The data was committed in `c9c9b19` before scoring and was scored once. Thresholds are unchanged
+from dev.
+
+- **Writer:** local Ollama `gemma4:e2b`, seeded (`scripts/make_holdout2.py`). It saw only product
+  display names and plain pack descriptions ("the larger of its two packs"), never the alias list.
+  It is model-written text, not real retailer language.
+- **Labels:** written by hand from what each message says. Deviations from the scenario are noted
+  in `data/holdout2/labels.json`.
+- **Size:** 39 messages, 23 answerable and 16 must-ask. 16 English, 10 Hinglish, 13 Devanagari.
+
+| variant (holdout-2, n=39) | wrong | correct / answerable | abstain recall | en | hi-Deva | hi-Latn | p50 ms |
+|---|---|---|---|---|---|---|---|
+| exact alias only | 6 | 2/23 | 0.81 | 1/9, 2 wrong | 0/8, 2 | 1/6, 2 | 0.2 |
+| exact + BM25 | **13** | 10/23 | 0.63 | 4/9, 4 | 4/8, 5 | 2/6, 4 | 0.1 |
+| exact + bge-m3 | 6 | **7/23** | 0.81 | 3/9, 2 | 3/8, 2 | 1/6, 2 | 259 |
+| exact + bge-m3 + reranker | 6 | **7/23** | 0.81 | 3/9, 2 | 3/8, 2 | 1/6, 2 | 503 |
+
+### What this shows
+
+- **bge-m3 beats the deterministic exact-alias baseline on blind text.** It gets 7 vs 2 correct
+  with the same wrong count. That meets the CLAUDE.md bar ("beat its deterministic baseline on a
+  held-out set") for bge-m3, on this small fictional set.
+- **The reranker adds nothing here.** On the first test split it removed 2 wrong matches. Across
+  both held-out sets it changed 2 decisions, so it stays on for safety, at about 250 ms per
+  message.
+- **BM25 is the least safe:** 13 wrong. Not used.
+- **All 6 wrong matches are catalogue errors, not model errors.** "masala munch", "namkeen" and
+  "मसाला मंच नमकीन" are aliases of the 150 g pack, but they name the whole family. Every variant
+  trusts an exact alias, so "the larger Masala Munch pack" and "Masala Munch, no size" were sent to
+  150 g. (Masala Munch is not in the scheme, so in the full pipeline this ends as NO_ENTITLEMENT,
+  not a wrong payout. The flaw would pay the wrong product for an eligible family.) "choco wafer"
+  has the same flaw for the 60 g wafer, but this writer said "Choco Creme Wafer", so it did not
+  trigger.
+- **Most paraphrases are asked about, not matched.** "larger pack", "family size" and "बड़े पैक"
+  usually produce a question. That is safe but costs coverage. The conservative min_sim (0.78)
+  chosen on dev is the likely cause.
+
+### Not done here, on purpose
+
+Holdout-2 has now been seen. Fixing the family-name aliases, or retuning min_sim against these
+results, would turn it into tuning data. Any later score on it must be labelled post-hoc. The
+fix and its re-check need a fresh blind set.

@@ -1,7 +1,8 @@
 """DAAVA-052: matching ablation on the FROZEN TEST split, run once after calibration.
 
     ./start_sie_local.sh                                   (repo root)
-    cd apps/daava && uv run python evals/matching_ablation.py
+    cd apps/daava && uv run python evals/matching_ablation.py              # frozen test split
+    cd apps/daava && uv run python evals/matching_ablation.py --holdout2   # blind-written holdout-2
 
 Variants (thresholds for each come from the latest dev calibration file; nothing is
 tuned here). All variants get the deterministic pack-size cue:
@@ -30,7 +31,7 @@ sys.path[:0] = [str(APP.parents[1]), str(APP.parents[1] / "starter_kit")]
 from kit.evals import ablation, to_markdown  # noqa: E402
 
 from apps.daava.backend.engine.pipeline import GLINER_LABELS  # noqa: E402
-from apps.daava.backend.evals.dataset import MANIFEST, load_messages  # noqa: E402
+from apps.daava.backend.evals.dataset import MANIFEST, load_holdout2, load_messages  # noqa: E402
 from apps.daava.backend.evals.matching import ABSTAIN  # noqa: E402
 from apps.daava.backend.matching.matcher import Mode, Outcome, Policy, decide  # noqa: E402
 
@@ -57,7 +58,13 @@ def beats(a: dict, b: dict) -> bool:
     return a["wrong"] < b["wrong"] or (a["wrong"] == b["wrong"] and a["correct"] > b["correct"])
 
 
-def main() -> int:
+def main(argv=None) -> int:
+    import argparse
+
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--holdout2", action="store_true", help="score holdout-2 instead of the test split")
+    args = ap.parse_args(argv)
+    split = "holdout2" if args.holdout2 else "test"
     from apps.daava.backend.ingestion.world import load_world
     from apps.daava.backend.matching.index import EntityIndex
     from apps.daava.backend.sie.client import SIE
@@ -66,7 +73,7 @@ def main() -> int:
     cal = json.loads(Path(cal_path).read_text(encoding="utf-8"))["modes"]["with_size_cue"]
     policies = {m: Policy(**cal[m.value]["chosen"]) for m in Mode}
 
-    msgs = load_messages("test", final_report=True)
+    msgs = load_holdout2(final_report=True) if args.holdout2 else load_messages("test", final_report=True)
     rows = [{"id": m["id"], "lang": m["language"], "input": m["text"], "expected": m["expect"]["sku_text"]}
             for m in msgs]
     world = load_world(APP / "data")
@@ -98,10 +105,11 @@ def main() -> int:
             "reranker (vs exact+bge-m3)": beats(table[Mode.DENSE_RERANK.value]["overall"],
                                                 table[Mode.DENSE.value]["overall"])}
     manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
-    out = APP / "evals" / "results" / f"matching_ablation_test_{dt.datetime.now():%Y%m%d_%H%M%S}.json"
+    out = APP / "evals" / "results" / f"matching_ablation_{split}_{dt.datetime.now():%Y%m%d_%H%M%S}.json"
     out.write_text(json.dumps({
-        "note": "FROZEN TEST split, run once after dev calibration. Fictional, small n: indicative only.",
-        "split": "test", "n": len(rows), "messages_sha256": manifest["files"]["messages/messages.jsonl"],
+        "note": f"FROZEN {split} set, run once after dev calibration. Fictional, small n: indicative only.",
+        "split": split, "n": len(rows),
+        "messages_sha256": manifest["files"]["holdout2/messages.jsonl" if args.holdout2 else "messages/messages.jsonl"],
         "calibration_file": Path(cal_path).name, "backend": "local SIE 127.0.0.1:8090", "models": dict(sie.models),
         "variants": table, "model_beats_variant_without_it": keep,
         "rows": {rep["name"]: [{k: r[k] for k in ("id", "lang", "pred", "expected", "ms")} for r in rep["rows"]]
