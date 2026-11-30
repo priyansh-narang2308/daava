@@ -166,3 +166,12 @@ def test_all_not_eligible_is_no_entitlement(world):
     d = evaluate_line(scheme, LineInput(world.parties["R-01"], "KF-MM-150", 30, RECEIVED),
                       view(world, "R-01", "KF-MM-150"))
     assert claim_status([d]) is ClaimStatus.NO_ENTITLEMENT
+
+
+def test_not_eligible_sku_never_bought_is_no_entitlement_not_hold(world):
+    """Found by the DAAVA-019 labels: ineligible SKU with no invoices must not become ON_HOLD (RULES_SPEC §1)."""
+    scheme = world.schemes["SCH-KF-2026-11"]
+    d = evaluate_line(scheme, LineInput(world.parties["R-05"], "KF-MM-400", 50, RECEIVED),
+                      view(world, "R-05", "KF-MM-400"))
+    assert d.excess_qty == 50 and "R-104_SKU_NOT_ELIGIBLE" in d.reason_codes
+    assert claim_status([d]) is ClaimStatus.NO_ENTITLEMENT

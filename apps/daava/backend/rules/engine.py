@@ -224,7 +224,9 @@ def claim_status(lines: list[LineDecision]) -> ClaimStatus:
     total = sum((d.amount for d in lines), Money(0))
     if total > 0:
         return ClaimStatus.PENDING_APPROVAL
-    if any(d.decision is LineDecisionKind.HOLD or d.excess_qty for d in lines):
+    # RULES_SPEC §1: a NOT_ELIGIBLE line is never a hold, even if part of it was also unsupported by the books.
+    if any(d.decision is LineDecisionKind.HOLD or (d.excess_qty and d.decision is not LineDecisionKind.NOT_ELIGIBLE)
+           for d in lines):
         return ClaimStatus.ON_HOLD
     return ClaimStatus.NO_ENTITLEMENT
 
