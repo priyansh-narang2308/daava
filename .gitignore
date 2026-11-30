@@ -2,6 +2,8 @@
 .env
 *.env
 .env.*
+# Templates with empty secrets are tracked (checked by tests).
+!.env.example
 superlinked.txt
 *.key
 *.pem

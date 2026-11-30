@@ -25,7 +25,8 @@ Earlier plan tasks 1–3 (`docs/DAAVA_MASTER_IMPLEMENTATION_PLAN.md`) are done: 
 | Task | Status | Started | Finished | Evidence (level + command/result) | Notes |
 |---|---|---|---|---|---|
 | DAAVA-001 | **Done** | 2026-11-30 | 2026-11-30 | **E**: `uv run --no-project --python 3.12 --with pytest --with pytest-cov python -m pytest apps/daava/backend/tests -q --cov=apps.daava.backend.config` → 13 passed, config.py 99%; starter_kit 29 passed. Real `.env` now raises `ConfigError` (Serverless URL at budget 0), as intended. | Defaults: SIE `http://127.0.0.1:8090`, host `127.0.0.1`. `superlinked.txt` fallback removed. Settings now lazy (`get_settings()` / `config.SETTINGS`) so an unsafe env fails at startup, not at import. Local-host check uses parsed hostname (rejects `localhost.evil.com`). `ConfigError` subclasses `ValueError`. **User action:** set `SIE_BASE_URL=http://127.0.0.1:8090` in `apps/daava/backend/.env`. |
-| DAAVA-002 … DAAVA-080 | Not started | | | | |
+| DAAVA-002 | **Done** | 2026-11-30 | 2026-11-30 | **E**: `uv run --no-project --python 3.12 --with pytest python -m pytest apps/daava/backend/tests -q` → 17 passed (4 new in `test_env_example.py`); starter_kit 29 passed. `git check-ignore`: `.env` ignored, `.env.example` tracked. | `.gitignore` adds `!.env.example`. Daava example rewritten: local SIE, host 127.0.0.1, budget 0, all secrets empty; `DATABASE_URL` commented out (an empty value would blank the default). `starter_kit/.env.example` also tracked now (reviewed: no secret values). |
+| DAAVA-003 … DAAVA-080 | Not started | | | | |
 
 ## Requirement status snapshot
 
