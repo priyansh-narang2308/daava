@@ -9,11 +9,11 @@
 
 ## Milestone 0: Security, Repository & Infrastructure Setup (Tasks 1–8)
 
-- [ ] **Task 1: Repository Initialization & Secret Isolation**
-  - Initialize Git repository cleanly.
-  - Ensure root `.gitignore` excludes `superlinked.txt`, `.env`, `*.env`, `.sie-local/`, and virtual environments.
-  - Sanitize all hardcoded keys and credentials across code and documentation.
-  - Confirm `superlinked.txt` is uncommitted and excluded from git tracking.
+- [x] **Task 1: Repository Initialization & Secret Isolation**
+  - Initialized Git repository cleanly (`052ee35`).
+  - Added root `.gitignore` excluding `superlinked.txt`, `.env`, `*.env`, `.sie-local/`, and virtual environments.
+  - Sanitized all hardcoded keys and credentials across code and documentation.
+  - Confirmed `superlinked.txt` is uncommitted and excluded from git tracking.
 
 - [ ] **Task 2: Environment Configuration & Settings Loader**
   - Create `apps/daava/backend/.env.example` defining all required configuration variables (`SIE_BASE_URL`, `SIE_API_KEY`, `SIE_BUDGET_USD`, `KAPSO_API_KEY`, `KAPSO_PHONE_NUMBER_ID`, `KAPSO_WEBHOOK_SECRET`).
