@@ -1,0 +1,32 @@
+# Implementation progress
+
+One row per task once it starts. Evidence levels:
+- **E**: executed here; give the command.
+- **D**: documentation only.
+- **U**: untested.
+
+A task is **Done** only when its DoD in TASK_BACKLOG.md holds and `scripts/check.sh` is green.
+
+## Baseline (audit, 2026-11-30, commit `9d28fb4`)
+
+| Item | State | Evidence |
+|---|---|---|
+| Overall | ~2% implemented (config + 5 tests) | CODEBASE_AUDIT.md |
+| starter_kit tests | 29 passed | E: `cd starter_kit && uv run pytest -q` |
+| Daava tests | 5 passed; `config.py` coverage 86% | E: `uv run --no-project --python 3.12 --with pytest --with pytest-cov python -m pytest apps/daava/backend/tests -q --cov=apps/daava/backend` |
+| SIE local inference | none successful (all experiments BLOCKED 2026-11-19) | E: `research/pre_december_5/experiments/results/local_run.log` |
+| Spend to date | $0 | E: run summaries `credits_debited_sum: 0` |
+| Secrets in git | none | E: tree and history scans (SECURITY_AUDIT.md) |
+
+Earlier plan tasks 1–3 (`docs/DAAVA_MASTER_IMPLEMENTATION_PLAN.md`) are done: repo setup, config, scaffold. Their content is covered by this backlog's baseline. DAAVA-001 *revises* the config.
+
+## Task log
+
+| Task | Status | Started | Finished | Evidence (level + command/result) | Notes |
+|---|---|---|---|---|---|
+| DAAVA-001 | **Done** | 2026-11-30 | 2026-11-30 | **E**: `uv run --no-project --python 3.12 --with pytest --with pytest-cov python -m pytest apps/daava/backend/tests -q --cov=apps.daava.backend.config` → 13 passed, config.py 99%; starter_kit 29 passed. Real `.env` now raises `ConfigError` (Serverless URL at budget 0), as intended. | Defaults: SIE `http://127.0.0.1:8090`, host `127.0.0.1`. `superlinked.txt` fallback removed. Settings now lazy (`get_settings()` / `config.SETTINGS`) so an unsafe env fails at startup, not at import. Local-host check uses parsed hostname (rejects `localhost.evil.com`). `ConfigError` subclasses `ValueError`. **User action:** set `SIE_BASE_URL=http://127.0.0.1:8090` in `apps/daava/backend/.env`. |
+| DAAVA-002 … DAAVA-080 | Not started | | | | |
+
+## Requirement status snapshot
+
+All REQ-01…REQ-13, README and D1–D6 are **Not started** (see REQUIREMENT_IMPLEMENTATION_MATRIX.md).

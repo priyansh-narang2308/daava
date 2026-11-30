@@ -7,7 +7,16 @@ from __future__ import annotations
 
 import os
 from dataclasses import dataclass, field
+from functools import lru_cache
 from pathlib import Path
+from urllib.parse import urlparse
+
+LOCAL_SIE_URL = "http://127.0.0.1:8090"
+_LOCAL_HOSTS = {"127.0.0.1", "localhost", "::1"}
+
+
+class ConfigError(ValueError):
+    """Raised when settings are unsafe (spend, exposure) or invalid."""
 
 
 def _find_workspace_root() -> Path:
@@ -35,32 +44,16 @@ def _load_env_file(path: Path) -> None:
         os.environ.setdefault(k, v)
 
 
-def _load_superlinked_fallback() -> None:
-    # If SIE_API_KEY is not set in env, check superlinked.txt in workspace root
-    if os.environ.get("SIE_API_KEY"):
-        return
-    key_file = WORKSPACE_ROOT / "superlinked.txt"
-    if key_file.is_file():
-        for line in key_file.read_text(encoding="utf-8").splitlines():
-            line = line.strip()
-            if line.startswith("API="):
-                key = line.split("=", 1)[1].strip()
-                if key:
-                    os.environ.setdefault("SIE_API_KEY", key)
-                    break
-
-
 # Load configuration files in order of priority
 _load_env_file(BACKEND_ROOT / ".env")
 _load_env_file(WORKSPACE_ROOT / ".env")
-_load_superlinked_fallback()
 
 
 @dataclass(frozen=True)
 class Settings:
     # Environment
     env: str = field(default_factory=lambda: os.environ.get("DAAVA_ENV", "development"))
-    host: str = field(default_factory=lambda: os.environ.get("HOST", "0.0.0.0"))
+    host: str = field(default_factory=lambda: os.environ.get("HOST", "127.0.0.1"))
     port: int = field(default_factory=lambda: int(os.environ.get("PORT", "8000")))
     data_dir: Path = field(
         default_factory=lambda: WORKSPACE_ROOT / os.environ.get("DATA_DIR", "apps/daava/data")
@@ -73,7 +66,7 @@ class Settings:
 
     # Superlinked Inference Engine
     sie_base_url: str = field(
-        default_factory=lambda: os.environ.get("SIE_BASE_URL", "https://api.superlinked.com")
+        default_factory=lambda: os.environ.get("SIE_BASE_URL", LOCAL_SIE_URL)
     )
     sie_api_key: str = field(
         default_factory=lambda: os.environ.get("SIE_API_KEY", ""),
@@ -113,15 +106,22 @@ class Settings:
     def __post_init__(self) -> None:
         # Enforce maximum promotional credit ceiling
         if self.sie_budget_usd > 20.0:
-            raise ValueError(
+            raise ConfigError(
                 f"Configured budget ${self.sie_budget_usd} exceeds hard promotional ceiling of $20.00"
             )
         if self.sie_budget_usd < 0.0:
-            raise ValueError("Budget cannot be negative")
+            raise ConfigError("Budget cannot be negative")
+        # Zero-spend rule: a non-local (paid) SIE endpoint is refused at budget 0.
+        if not self.is_sie_local and self.is_zero_spend:
+            raise ConfigError(
+                f"SIE_BASE_URL points at a non-local endpoint while SIE_BUDGET_USD is 0; "
+                f"use the self-hosted server ({LOCAL_SIE_URL}) or set an approved budget"
+            )
 
     @property
     def is_sie_local(self) -> bool:
-        return self.sie_base_url.startswith(("http://127.0.0.1", "http://localhost"))
+        parsed = urlparse(self.sie_base_url)
+        return parsed.scheme in {"http", "https"} and parsed.hostname in _LOCAL_HOSTS
 
     @property
     def is_zero_spend(self) -> bool:
@@ -136,4 +136,13 @@ class Settings:
         return bool(self.kapso_api_key.strip() and self.kapso_phone_number_id.strip())
 
 
-SETTINGS = Settings()
+@lru_cache(maxsize=1)
+def get_settings() -> Settings:
+    """Validated settings, built on first use so an unsafe .env fails loudly at startup."""
+    return Settings()
+
+
+def __getattr__(name: str):  # lazy module attribute: `from config import SETTINGS`
+    if name == "SETTINGS":
+        return get_settings()
+    raise AttributeError(name)
