@@ -29,7 +29,7 @@ def kapso(body: dict, **kw) -> InboundMessage:
 
 def media_event(wa_type, content_type, filename, msg_id="wamid.FAKE9"):
     msg = {"id": msg_id, "from": "919800000002", "type": wa_type,
-           "kapso": {"has_media": True, "media_data": {"content_type": content_type, "filename": filename,
+           "kapso": {"has_media": True, "content": "invoice attached", "media_data": {"content_type": content_type, "filename": filename,
                                                         "url": "https://example.invalid/media/1"}}}
     return {"type": "whatsapp.message.received", "data": {"message": msg, "conversation": {"id": "conv-FAKE"}}}
 
@@ -66,6 +66,7 @@ def test_voice_without_transcript_waits_for_transcription():
 def test_media_formats_and_five_minute_url(wa_type, ctype, name, fmt):
     m = kapso(media_event(wa_type, ctype, name))
     assert m.format is fmt and m.text is None and m.raw.sha256 is None  # hashed after download (DAAVA-062)
+    assert m.caption == "invoice attached"
     assert m.raw.media_url_expires_at == T0 + dt.timedelta(minutes=5)
     assert not m.media_expired(T0 + dt.timedelta(minutes=4, seconds=59))
     assert m.media_expired(T0 + dt.timedelta(minutes=5))
@@ -113,7 +114,7 @@ def verdict(text=REPLY, label=GuardLabel.SAFE):
 
 def reply(**kw):
     base = dict(id="out-1", to=Sender(phone="919800000001"), language=Language.HI_LATN, text=REPLY,
-                mentions_money=True, approval_id="APR-1", claim_id="C-0001")
+                commits_money=True, approval_id="APR-1", claim_id="C-0001")
     return OutboundMessage(**{**base, **kw})
 
 
@@ -148,5 +149,5 @@ def test_text_changed_after_guard_is_not_sendable():
 def test_money_needs_approval_id():
     with pytest.raises(NotSendable, match="approval"):
         reply(approval_id=None).with_guard(verdict()).mark_sendable()
-    ok = reply(approval_id=None, mentions_money=False).with_guard(verdict()).mark_sendable()
+    ok = reply(approval_id=None, commits_money=False).with_guard(verdict()).mark_sendable()
     assert ok.status is OutboundStatus.READY

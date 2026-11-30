@@ -10,8 +10,9 @@ everything that goes out. Kapso-specific facts (docs.kapso.ai, read
 * retried deliveries share an `X-Idempotency-Key`.
 
 Outbound messages are fail-closed: nothing is sendable without a SAFE guard
-verdict for the exact text, and anything that mentions money also needs an
-approval id.
+verdict for the exact text, and anything that commits money (an approved
+credit, a payout confirmation) also needs an approval id. An acknowledgement
+that states a computed amount "sent for approval" does not commit money.
 """
 from __future__ import annotations
 
@@ -118,6 +119,7 @@ class InboundMessage(BaseModel):
     sender: Sender
     raw: RawRef
     text: str | None = None                # message text or transcript; None for files until ingested
+    caption: str | None = None             # text sent with a document or image
     transcript_source: TranscriptSource | None = None
     script: str | None = None              # kit.india.script_of: latin / devanagari / mixed
     language: Language | None = None       # set by the normaliser (DAAVA-039), not guessed here
@@ -172,8 +174,9 @@ class InboundMessage(BaseModel):
         transcript_source = TranscriptSource.KAPSO if (fmt is MessageFormat.VOICE and event.get("is_transcript")) else None
         if fmt is MessageFormat.VOICE and transcript_source is None:
             text = None  # no transcript yet; DAAVA-041 transcribes the audio
+        caption = None
         if fmt in (MessageFormat.PDF, MessageFormat.IMAGE, MessageFormat.CSV):
-            text = None  # caption text is not the document; ingestion reads the file
+            caption, text = text, None  # the caption is not the document; ingestion reads the file
 
         url = media.get("url") or (k.get("media_url") if isinstance(k.get("media_url"), str) else None)
         raw = RawRef(
@@ -184,8 +187,8 @@ class InboundMessage(BaseModel):
         )
         return cls(
             id=f"wa:{msg_id}", channel=Channel.WHATSAPP, format=fmt, received_at=received_at,
-            sender=Sender(phone=event.get("from") or msg.get("from")), raw=raw, text=text,
-            transcript_source=transcript_source, script=script_of(text) if text else None,
+            sender=Sender(phone=event.get("from") or msg.get("from")), raw=raw, text=text, caption=caption,
+            transcript_source=transcript_source, script=script_of(text or caption) if (text or caption) else None,
             kapso=KapsoMeta(message_id=msg_id, conversation_id=event.get("conversation_id"),
                             phone_number_id=(raw_item.get("phone_number_id") or None),
                             idempotency_key=idempotency_key, is_history=bool(event.get("history"))),
@@ -257,7 +260,7 @@ class OutboundMessage(BaseModel):
     payload: dict[str, Any] = Field(default_factory=dict)   # structured content (dossier ids, amounts as strings)
     in_reply_to: str | None = None
     claim_id: str | None = None
-    mentions_money: bool = False
+    commits_money: bool = False
     approval_id: str | None = None
     guard: GuardVerdict | None = None
     status: OutboundStatus = OutboundStatus.DRAFT
@@ -277,8 +280,8 @@ class OutboundMessage(BaseModel):
             return f"guard verdict is {self.guard.label.value}"
         if self.guard.checked_sha256 != sha256_hex(self.text):
             return "text changed after the guard checked it"
-        if self.mentions_money and not self.approval_id:
-            return "mentions money without an approval id"
+        if self.commits_money and not self.approval_id:
+            return "commits money without an approval id"
         return None
 
     @property
