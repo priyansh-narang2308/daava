@@ -2,11 +2,11 @@
 
 **DAAVA-004: One-command check script.** Waiting for "Execute DAAVA-004".
 
-Last done: DAAVA-003 (2026-11-30). DAAVA-030 (SIE smoke) ran early on request and is **partial**: encode + extract work; score needs APPROVAL-C, voice needs APPROVAL-D. See IMPLEMENTATION_PROGRESS.md.
+Last done: DAAVA-003 (2026-11-30). DAAVA-030 (SIE smoke) ran early on request and is **done**: encode, score and extract work locally; voice needs APPROVAL-D. See IMPLEMENTATION_PROGRESS.md.
 
 ## Open user actions
 - Set `SIE_BASE_URL=http://127.0.0.1:8090` in `apps/daava/backend/.env`. The backend refuses to start until then (DAAVA-001 working as intended).
-- APPROVAL-C (reranker re-download) and APPROVAL-D (local audio) in RISK_AND_BLOCKER_REGISTER.md.
+- APPROVAL-D (local audio) in RISK_AND_BLOCKER_REGISTER.md.
 - DECISION-01…05 in RISK_AND_BLOCKER_REGISTER.md. DECISION-03 (demo numbers) is needed by DAAVA-007.
 
 ## DAAVA-004 summary (full fields in TASK_BACKLOG.md)

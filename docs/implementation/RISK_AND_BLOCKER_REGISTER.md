@@ -12,7 +12,7 @@ Updated 2026-11-30. This register replaces the risk content of `docs/RISK_REGIST
 | DECISION-04 | UI stack | Next.js costs build time | Single-file HTML via FastAPI vs Next.js | Single-file | Day 1 |
 | DECISION-05 | Update CLAUDE.md's Dec-5 gate (it requires `research/december_5/DECISION.md`; the briefs and decision already exist elsewhere) | Agents following CLAUDE.md will refuse to write app code | Edit CLAUDE.md, or create the expected DECISION.md pointing to `docs/PROJECT_DECISION.md` | User edits CLAUDE.md | Before DAAVA-001 |
 | APPROVAL-A | Download `gliner2-large-v1` or `gliner_multi-v2.1` (Hugging Face, ~1–2 GB) | Extraction model not cached | approve / use regex + LLM only | Approve | Day 2 |
-| APPROVAL-C | Re-download `Qwen/Qwen3-Reranker-0.6B` weights (~1.2 GB, Hugging Face); cached copy is an interrupted partial | Reranking/confidence (DAAVA-035) and DAAVA-030 acceptance | approve / skip reranker (BM25 + bge-m3 RRF only) | Approve, or skip if time is short (reranker is Should) | Day 2 |
+| APPROVAL-C | **Done 2026-11-30 (approved, downloaded, verified).** Re-download `Qwen/Qwen3-Reranker-0.6B` weights (~1.2 GB, Hugging Face); cached copy is an interrupted partial | Reranking/confidence (DAAVA-035) and DAAVA-030 acceptance | approve / skip reranker (BM25 + bge-m3 RRF only) | Approve, or skip if time is short (reranker is Should) | Day 2 |
 | APPROVAL-D | Local speech-to-text: pip `sie-server` lacks `sie-audio-prep` (not on PyPI) | Voice via local SIE Whisper (DAAVA-041) | SIE Docker image / source build; or Kapso-provided transcript only | Kapso transcript for the build; revisit Docker if time allows | Day 4 |
 | APPROVAL-B | Download a local guard model via Ollama | DECISION-02 option (a) | approve / decline | Approve if DECISION-02 = local | Day 3 |
 
@@ -20,7 +20,7 @@ Updated 2026-11-30. This register replaces the risk content of `docs/RISK_REGIST
 
 | ID | Risk | Likelihood | Impact | Evidence | Mitigation | Owner task |
 |---|---|---|---|---|---|---|
-| R1 | Local SIE cannot load or serve models | ~~High~~ **Low** (2026-11-30) | **Critical** (REQ-01) | 2026-11-19 all BLOCKED; 2026-11-30 encode (bge-m3) and extract (gliner PII) work locally; reranker cache partial, audio-prep missing | Offline mode with cached models, one model at a time, long timeouts; Day-1 smoke; escalate to DECISION-01 | 030 |
+| R1 | Local SIE cannot load or serve models | ~~High~~ **Low** (2026-11-30) | **Critical** (REQ-01) | 2026-11-19 all BLOCKED; 2026-11-30 encode (bge-m3), score (Qwen3-Reranker-0.6B) and extract (gliner PII) work locally; audio-prep missing | Offline mode with cached models, one model at a time, long timeouts; Day-1 smoke; escalate to DECISION-01 | 030 |
 | R2 | No free guard model | High | Critical (REQ-11) | Qwen3Guard Serverless-only | DECISION-02; deterministic checks always on; fail-closed means nothing is sent rather than unsafe text | 036, 037 |
 | R3 | Small local planner (2B) skips tools or plans badly | Medium | Medium | Kit note: 2B skipped optional tools in 1 run | Deterministic pipeline spine; verifiers; scripted fallback | 054–056 |
 | R4 | Whisper load timeout / poor Hinglish WER | Medium | Medium (voice format) | 900 s timeout on 2026-11-19 | Kapso transcript path; pre-warm; voice is one of four formats | 041 |

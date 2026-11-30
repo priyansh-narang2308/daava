@@ -37,3 +37,14 @@ def test_extract_gliner_multi_pii(client):
     r = client.extract("urchade/gliner_multi_pii-v1", Item(text="Ramesh Kumar, Sharma Traders Indore"),
                        labels=["person", "organization", "city"])
     assert r is not None
+
+
+def test_score_qwen3_reranker_orders_relevant_first(client):
+    from sie_sdk.types import Item
+
+    docs = ["Crunchy Bites biscuit 200g", "Masala Oats 500g"]
+    r = client.score("Qwen/Qwen3-Reranker-0.6B", query=Item(text="crunchy bites biscuit"),
+                     items=[Item(id=str(i), text=t) for i, t in enumerate(docs)])
+    ranked = sorted(r["scores"], key=lambda s: s["rank"])
+    assert ranked[0]["item_id"] == "0"
+    assert r["request"]["served_by"] == "local"
