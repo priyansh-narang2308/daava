@@ -21,9 +21,10 @@
   - Created `apps/daava/backend/config.py` with secret masking (`repr=False`), budget safeguards ($\le \$20.0$), and zero-spend defaults.
   - Verified with 5 unit tests in `apps/daava/backend/tests/test_config.py` (all passed).
 
-- [ ] **Task 3: Directory Structure Scaffolding**
-  - Create directory layout: `apps/daava/backend/`, `apps/daava/frontend/`, and `apps/daava/data/`.
-  - Setup sub-packages: `backend/engine/`, `backend/rules/`, `backend/sie/`, `backend/ingestion/`, `backend/api/`, `backend/models/`.
+- [x] **Task 3: Directory Structure Scaffolding**
+  - Created directory layout: `apps/daava/backend/engine/`, `rules/`, `sie/`, `ingestion/`, `api/`, `models/`, `apps/daava/data/` (catalogs, circulars, ledgers, evidence, audio), and `apps/daava/frontend/src/`.
+  - Added package `__init__.py` files with architecture documentation; verified clean imports across all 6 subpackages.
+  - Added synthetic data governance README in `apps/daava/data/README.md`.
 
 - [ ] **Task 4: Python Backend Environment with `uv`**
   - Create `apps/daava/backend/pyproject.toml` specifying Python 3.12+, FastAPI, Uvicorn, Pydantic v2, `sie-sdk==0.11.1`, OpenAI SDK (for SIE tool calling), SQLite/SQLAlchemy, and Pytest.
