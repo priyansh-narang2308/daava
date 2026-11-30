@@ -1,0 +1,6 @@
+{
+  "exp": "X3",
+  "status": "BLOCKED",
+  "reason": "fastino/GLiNER2.5-Decide: fastino/GLiNER2.5-Decide not in /v1/models listing of the LOCAL server (Serverless-only?); MoritzLaurer/deberta-v3-large-zeroshot-v2.0: ModelLoadFailedError: Model 'MoritzLaurer/deberta-v3-large-zeroshot-v2.0' failed to load (NETWORK, attempts=1): ChunkedEncodingError: (\"Connection broken: BrokenPipeError(32, 'Broken pipe')\", BrokenPipeError(32, 'Broken pipe'))",
+  "backend": "local:http://127.0.0.1:8090"
+}

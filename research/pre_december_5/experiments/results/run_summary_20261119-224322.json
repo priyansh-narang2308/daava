@@ -1,0 +1,21 @@
+{
+  "run": "20261119-224322",
+  "backend": "local:http://127.0.0.1:8090",
+  "dry_run": false,
+  "budget_cap_usd": 5.0,
+  "calls": 13,
+  "catalogue_estimate_usd": 0.0,
+  "credits_debited_sum": 0,
+  "credits_debited_decimal_sum": 0.0,
+  "usd_per_credit_derived": null,
+  "statuses": {
+    "PRE": "INCONCLUSIVE",
+    "R1": "BLOCKED",
+    "R2": "BLOCKED",
+    "X3": "BLOCKED",
+    "X4": "BLOCKED",
+    "X6": "BLOCKED",
+    "X1S": "BLOCKED"
+  },
+  "call_log": "calls_20261119-224322.jsonl"
+}

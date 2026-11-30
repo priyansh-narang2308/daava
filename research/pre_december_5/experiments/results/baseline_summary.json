@@ -1,0 +1,250 @@
+{
+  "generated": "2026-11-19T12:53:05",
+  "retrieval": {
+    "exact_overlap": {
+      "all": {
+        "recall@5": 0.655,
+        "mrr": 0.911,
+        "ndcg@5": 0.702,
+        "n": 22
+      },
+      "en": {
+        "recall@5": 0.667,
+        "mrr": 0.909,
+        "ndcg@5": 0.711,
+        "n": 16
+      },
+      "hinglish": {
+        "recall@5": 0.792,
+        "mrr": 0.875,
+        "ndcg@5": 0.788,
+        "n": 4
+      },
+      "hi": {
+        "recall@5": 0.292,
+        "mrr": 1.0,
+        "ndcg@5": 0.454,
+        "n": 2
+      }
+    },
+    "bm25": {
+      "all": {
+        "recall@5": 0.678,
+        "mrr": 0.926,
+        "ndcg@5": 0.716,
+        "n": 22
+      },
+      "en": {
+        "recall@5": 0.698,
+        "mrr": 0.898,
+        "ndcg@5": 0.72,
+        "n": 16
+      },
+      "hinglish": {
+        "recall@5": 0.792,
+        "mrr": 1.0,
+        "ndcg@5": 0.829,
+        "n": 4
+      },
+      "hi": {
+        "recall@5": 0.292,
+        "mrr": 1.0,
+        "ndcg@5": 0.454,
+        "n": 2
+      }
+    }
+  },
+  "extraction": {
+    "dev": {
+      "n": 40,
+      "field_prf": {
+        "amounts": {
+          "precision": 0.893,
+          "recall": 1.0,
+          "f1": 0.943,
+          "tp": 25,
+          "fp": 3,
+          "fn": 0
+        },
+        "dates": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "tp": 17,
+          "fp": 0,
+          "fn": 0
+        },
+        "refs": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "tp": 9,
+          "fp": 0,
+          "fn": 0
+        },
+        "quantities": {
+          "precision": 1.0,
+          "recall": 0.636,
+          "f1": 0.778,
+          "tp": 7,
+          "fp": 0,
+          "fn": 4
+        }
+      },
+      "line_exact_accuracy": {
+        "amounts": 0.95,
+        "dates": 1.0,
+        "refs": 1.0,
+        "quantities": 0.95
+      },
+      "type_accuracy": 0.95,
+      "by_lang": {
+        "en": {
+          "n": 16,
+          "type_ok": 14,
+          "amounts_exact": 15,
+          "dates_exact": 16
+        },
+        "hinglish": {
+          "n": 20,
+          "type_ok": 20,
+          "amounts_exact": 19,
+          "dates_exact": 20
+        },
+        "hi": {
+          "n": 4,
+          "type_ok": 4,
+          "amounts_exact": 4,
+          "dates_exact": 4
+        }
+      },
+      "ms_per_line": 0.048,
+      "not_covered": [
+        "parties (names/orgs)",
+        "technical entities",
+        "commitment flag",
+        "ambiguity flag"
+      ],
+      "caveat": "DEV SET: rules were written while reading these 40 lines, so this is an optimistic upper bound."
+    },
+    "heldout": {
+      "n": 16,
+      "field_prf": {
+        "amounts": {
+          "precision": 0.889,
+          "recall": 0.8,
+          "f1": 0.842,
+          "tp": 8,
+          "fp": 1,
+          "fn": 2
+        },
+        "dates": {
+          "precision": 1.0,
+          "recall": 0.714,
+          "f1": 0.833,
+          "tp": 5,
+          "fp": 0,
+          "fn": 2
+        },
+        "refs": {
+          "precision": 1.0,
+          "recall": 0.6,
+          "f1": 0.75,
+          "tp": 3,
+          "fp": 0,
+          "fn": 2
+        },
+        "quantities": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "tp": 3,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      "line_exact_accuracy": {
+        "amounts": 0.812,
+        "dates": 0.875,
+        "refs": 0.875,
+        "quantities": 1.0
+      },
+      "type_accuracy": 0.375,
+      "by_lang": {
+        "hinglish": {
+          "n": 12,
+          "type_ok": 6,
+          "amounts_exact": 10,
+          "dates_exact": 11
+        },
+        "en": {
+          "n": 3,
+          "type_ok": 0,
+          "amounts_exact": 2,
+          "dates_exact": 2
+        },
+        "hi": {
+          "n": 1,
+          "type_ok": 0,
+          "amounts_exact": 1,
+          "dates_exact": 1
+        }
+      },
+      "caveat": "HELD-OUT: 16 lines written after the rules were frozen; scored once, rules not tuned on them."
+    }
+  },
+  "pii": {
+    "regex_only": {
+      "strict_label_and_text": {
+        "precision": 0.897,
+        "recall": 0.946,
+        "f1": 0.921,
+        "tp": 35,
+        "fp": 4,
+        "fn": 2
+      },
+      "text_only_recall": 0.946,
+      "negative_lines_with_false_alarm": "4/18",
+      "per_label_recall": {
+        "aadhaar": "5/5",
+        "api_key": "3/3",
+        "bank_account": "1/1",
+        "email": "4/4",
+        "gstin": "4/4",
+        "ifsc": "1/1",
+        "pan": "5/5",
+        "person": "0/2",
+        "phone": "6/6",
+        "token": "3/3",
+        "upi": "3/3"
+      },
+      "ms_per_line": 0.0105
+    },
+    "regex_plus_checksum": {
+      "strict_label_and_text": {
+        "precision": 0.972,
+        "recall": 0.946,
+        "f1": 0.959,
+        "tp": 35,
+        "fp": 1,
+        "fn": 2
+      },
+      "text_only_recall": 0.946,
+      "negative_lines_with_false_alarm": "1/18",
+      "per_label_recall": {
+        "aadhaar": "5/5",
+        "api_key": "3/3",
+        "bank_account": "1/1",
+        "email": "4/4",
+        "gstin": "4/4",
+        "ifsc": "1/1",
+        "pan": "5/5",
+        "person": "0/2",
+        "phone": "6/6",
+        "token": "3/3",
+        "upi": "3/3"
+      },
+      "ms_per_line": 0.0101
+    }
+  }
+}

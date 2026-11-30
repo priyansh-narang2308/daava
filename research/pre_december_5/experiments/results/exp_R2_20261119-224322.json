@@ -1,0 +1,6 @@
+{
+  "exp": "R2",
+  "status": "BLOCKED",
+  "reason": "Qwen/Qwen3-Reranker-4B: Qwen/Qwen3-Reranker-4B skipped by --skip (local disk/RAM limit); test on Serverless; Qwen/Qwen3-Reranker-0.6B: ModelLoadFailedError: Model 'Qwen/Qwen3-Reranker-0.6B' failed to load (TIMEOUT, attempts=2): ModelLoadTimeoutError: Model 'Qwen/Qwen3-Reranker-0.6B' load exceeded timeout: elapsed=600.0s, configured=600s",
+  "backend": "local:http://127.0.0.1:8090"
+}

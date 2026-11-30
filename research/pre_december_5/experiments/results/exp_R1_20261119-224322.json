@@ -1,0 +1,6 @@
+{
+  "exp": "R1",
+  "status": "BLOCKED",
+  "reason": "BAAI/bge-m3: ModelLoadFailedError: Model 'BAAI/bge-m3' failed to load (NETWORK, attempts=1): ConnectionError: (MaxRetryError('HTTPSConnectionPool(host=\\'huggingface.co\\', port=443): Max retries exceeded with url: /BAAI/bge-m3/resolve/5617a9f61b028005a4858fdac845db406aefb181/onnx/model.onnx_data (Caused by NameResolutionError(\"HTTPSConnection(host=\\'huggingface.co\\', port=443): Failed to resolve \\'huggingface.co\\' ([Errno 8] nodename nor servname provided, or not known)\"))'), '(Request ID: 5893d5f9-9498-44c2-bd28-61a9ac922040)'); Qwen/Qwen3-Embedding-4B:flash: Qwen/Qwen3-Embedding-4B:flash skipped by --skip (local disk/RAM limit); test on Serverless; Snowflake/snowflake-arctic-embed-l-v2.0: ModelLoadFailedError: Model 'Snowflake/snowflake-arctic-embed-l-v2.0' failed to load (TIMEOUT, attempts=2): ModelLoadTimeoutError: Model 'Snowflake/snowflake-arctic-embed-l-v2.0' load exceeded timeout: elapsed=600.0s, configured=600s; intfloat/multilingual-e5-large: ModelLoadFailedError: Model 'intfloat/multilingual-e5-large' failed to load (TIMEOUT, attempts=2): ModelLoadTimeoutError: Model 'intfloat/multilingual-e5-large' load exceeded timeout: elapsed=600.0s, configured=600s",
+  "backend": "local:http://127.0.0.1:8090"
+}

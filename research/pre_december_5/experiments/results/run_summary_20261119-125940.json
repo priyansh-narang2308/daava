@@ -1,0 +1,26 @@
+{
+  "run": "20261119-125940",
+  "dry_run": true,
+  "budget_cap_usd": 5.0,
+  "calls": 353,
+  "catalogue_estimate_usd": 0.032918,
+  "credits_debited_sum": 0,
+  "credits_debited_decimal_sum": 0.0,
+  "usd_per_credit_derived": null,
+  "statuses": {
+    "PRE": "NOT_RUN",
+    "R1": "NOT_RUN",
+    "R2": "NOT_RUN",
+    "X3": "NOT_RUN",
+    "X4": "NOT_RUN",
+    "X6": "NOT_RUN",
+    "X1S": "NOT_RUN",
+    "X1": "NOT_RUN",
+    "X1b": "NOT_RUN",
+    "X2": "NOT_RUN",
+    "X7": "NOT_RUN",
+    "X9": "NOT_RUN",
+    "X10": "NOT_RUN"
+  },
+  "call_log": null
+}

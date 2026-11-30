@@ -1,0 +1,88 @@
+{
+  "_note": "DRILL ONLY. Criteria and weights are FICTIONAL (drill/raw/MOCK_BRIEF.md).",
+  "criteria": {
+    "Innovation": 25,
+    "Technical implementation": 25,
+    "Use of Superlinked SIE": 20,
+    "Real-world impact": 20,
+    "Presentation & demo": 10
+  },
+  "shapes": {
+    "A1 Reorder copilot (owner approves drafted POs)": {
+      "scores": {
+        "Innovation": 2,
+        "Technical implementation": 3,
+        "Use of Superlinked SIE": 3,
+        "Real-world impact": 4,
+        "Presentation & demo": 4
+      },
+      "reasons": {
+        "Innovation": "WhatsApp order bots are common (iteration_2 competitors); approval step is table stakes",
+        "Technical implementation": "D2 decisions are simple threshold rules; verifier = arithmetic only",
+        "Use of Superlinked SIE": "extract (gliner2) + classify; ASR is U (X1 NOT RUN)",
+        "Real-world impact": "PS states the pain directly; retailers exist in huge numbers [ours]",
+        "Presentation & demo": "WhatsApp-to-approval flow is visible in 30 s"
+      },
+      "evidence_E": 1,
+      "demo_clarity": 5,
+      "skill_fit": 4
+    },
+    "A2 Supplier-message reconciler (stock picture from messy threads)": {
+      "scores": {
+        "Innovation": 4,
+        "Technical implementation": 4,
+        "Use of Superlinked SIE": 4,
+        "Real-world impact": 4,
+        "Presentation & demo": 4
+      },
+      "reasons": {
+        "Innovation": "agent owns D1 (what was actually agreed across voice+text) not just order entry",
+        "Technical implementation": "multi-message state + deterministic quantity/amount/date verifier (kit/india.py, E)",
+        "Use of Superlinked SIE": "embed for thread linking, extract for fields, classify for intent, whisper for voice: 4 real jobs",
+        "Real-world impact": "wrong stock picture -> wrong reorder; directly from PS text",
+        "Presentation & demo": "before/after stock table with per-field provenance"
+      },
+      "evidence_E": 2,
+      "demo_clarity": 4,
+      "skill_fit": 4
+    },
+    "C1 Incident grouper + runbook RAG with cited first action": {
+      "scores": {
+        "Innovation": 3,
+        "Technical implementation": 4,
+        "Use of Superlinked SIE": 5,
+        "Real-world impact": 4,
+        "Presentation & demo": 4
+      },
+      "reasons": {
+        "Innovation": "grouping + RAG exists in commercial AIOps; citation-verified action is the twist",
+        "Technical implementation": "hybrid retrieval + rerank (kit/retrieval.py) + verifier: action must cite a runbook step",
+        "Use of Superlinked SIE": "embed, rerank, classify all core; baseline BM25 measured in 02",
+        "Real-world impact": "on-call toil is real; PS names it",
+        "Presentation & demo": "alert storm -> 3 groups -> cited action in < 30 s"
+      },
+      "evidence_E": 2,
+      "demo_clarity": 4,
+      "skill_fit": 4
+    },
+    "C3 Runbook-gap detector (which alerts have no runbook)": {
+      "scores": {
+        "Innovation": 4,
+        "Technical implementation": 3,
+        "Use of Superlinked SIE": 4,
+        "Real-world impact": 3,
+        "Presentation & demo": 3
+      },
+      "reasons": {
+        "Innovation": "inverts the RAG: low max-relevance = missing runbook",
+        "Technical implementation": "threshold calibration on reranker scores is U",
+        "Use of Superlinked SIE": "rerank scores as the core signal",
+        "Real-world impact": "partial answer to PS (no first action)",
+        "Presentation & demo": "coverage heatmap"
+      },
+      "evidence_E": 1,
+      "demo_clarity": 3,
+      "skill_fit": 3
+    }
+  }
+}

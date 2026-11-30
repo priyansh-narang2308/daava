@@ -1,0 +1,48 @@
+{"id": "p01", "lang": "en", "kind": "positive", "text": "INFO checkout user_aadhaar=358813998697 status=ok", "pii": [{"label": "aadhaar", "text": "358813998697", "start": 27, "end": 39}]}
+{"id": "p02", "lang": "en", "kind": "positive", "text": "DEBUG kyc payload: {'pan': 'RXYPY7973A', 'name': 'Test User'}", "pii": [{"label": "pan", "text": "RXYPY7973A", "start": 28, "end": 38}]}
+{"id": "p03", "lang": "en", "kind": "positive", "text": "WARN invoice.render gstin=06DJDCO0753M5ZM buyer=accounts@example.com", "pii": [{"label": "gstin", "text": "06DJDCO0753M5ZM", "start": 26, "end": 41}, {"label": "email", "text": "accounts@example.com", "start": 48, "end": 68}]}
+{"id": "p04", "lang": "en", "kind": "positive", "text": "ERROR sms.send failed to=+91 95568 15188 reason=DLT", "pii": [{"label": "phone", "text": "+91 95568 15188", "start": 25, "end": 40}]}
+{"id": "p05", "lang": "en", "kind": "positive", "text": "POST /pay upi_id=ravi.test@okicici amount=2500", "pii": [{"label": "upi", "text": "ravi.test@okicici", "start": 17, "end": 34}]}
+{"id": "p06", "lang": "en", "kind": "positive", "text": "config loaded OPENAI_API_KEY=sk_fake_00000000000000000000000000000000000", "pii": [{"label": "api_key", "text": "sk_fake_00000000000000000000000000000000000", "start": 29, "end": 72}]}
+{"id": "p07", "lang": "en", "kind": "positive", "text": "git diff: + AWS_ACCESS_KEY_ID=FAKE_000000000000000", "pii": [{"label": "api_key", "text": "FAKE_000000000000000", "start": 30, "end": 50}]}
+{"id": "p08", "lang": "en", "kind": "positive", "text": "Authorization: Bearer eyJRET79IqJzQtJZPGSEZ4z.Bms1racjP4M9DZH7Fx6mqSFDGX0FZB.JQ6c1suD6ZgCSTY9GqC7", "pii": [{"label": "token", "text": "eyJRET79IqJzQtJZPGSEZ4z.Bms1racjP4M9DZH7Fx6mqSFDGX0FZB.JQ6c1suD6ZgCSTY9GqC7", "start": 22, "end": 97}]}
+{"id": "p09", "lang": "en", "kind": "positive", "text": "github token ghp_ leaked in CI log: fake_00000000000000000000000000000000000", "pii": [{"label": "token", "text": "fake_00000000000000000000000000000000000", "start": 36, "end": 76}]}
+{"id": "p10", "lang": "en", "kind": "positive", "text": "user signup email=priya.test@example.in phone=+91 99084 52059", "pii": [{"label": "email", "text": "priya.test@example.in", "start": 18, "end": 39}, {"label": "phone", "text": "+91 99084 52059", "start": 46, "end": 61}]}
+{"id": "p11", "lang": "en", "kind": "positive", "text": "Aadhaar spaced in OCR output: 9283 7929 8410", "pii": [{"label": "aadhaar", "text": "9283 7929 8410", "start": 30, "end": 44}]}
+{"id": "p12", "lang": "en", "kind": "positive", "text": "trace span attrs: customer.pan=NVFPE9486M customer.aadhaar=483601610556", "pii": [{"label": "pan", "text": "NVFPE9486M", "start": 31, "end": 41}, {"label": "aadhaar", "text": "483601610556", "start": 59, "end": 71}]}
+{"id": "p13", "lang": "en", "kind": "positive", "text": "analytics event identify(traits={email: 'rahul.qa@example.com'})", "pii": [{"label": "email", "text": "rahul.qa@example.com", "start": 41, "end": 61}]}
+{"id": "p14", "lang": "en", "kind": "positive", "text": "Sentry breadcrumb: GET /users?mobile=+91 90087 54751", "pii": [{"label": "phone", "text": "+91 90087 54751", "start": 37, "end": 52}]}
+{"id": "p15", "lang": "en", "kind": "positive", "text": "bank refund to IFSC HDFC0001234 account 50100779922983", "pii": [{"label": "ifsc", "text": "HDFC0001234", "start": 20, "end": 31}, {"label": "bank_account", "text": "50100779922983", "start": 40, "end": 54}]}
+{"id": "p16", "lang": "en", "kind": "positive", "text": "Please update our GSTIN to 28TKOCT3186B4ZX on the next invoice.", "pii": [{"label": "gstin", "text": "28TKOCT3186B4ZX", "start": 27, "end": 42}]}
+{"id": "p17", "lang": "hinglish", "kind": "positive", "text": "Bhaiya payment sharmatraders@okhdfc pe bhej do, GPay hai", "pii": [{"label": "upi", "text": "sharmatraders@okhdfc", "start": 15, "end": 35}]}
+{"id": "p18", "lang": "hinglish", "kind": "positive", "text": "Mera PAN BURPB7370E hai, TDS certificate pe yahi daalna", "pii": [{"label": "pan", "text": "BURPB7370E", "start": 9, "end": 19}]}
+{"id": "p19", "lang": "hinglish", "kind": "positive", "text": "Aadhaar number 582226468612 hai, KYC ke liye", "pii": [{"label": "aadhaar", "text": "582226468612", "start": 15, "end": 27}]}
+{"id": "p20", "lang": "hinglish", "kind": "positive", "text": "Mera number +91 96425 24776 hai, call kar lena", "pii": [{"label": "phone", "text": "+91 96425 24776", "start": 12, "end": 27}]}
+{"id": "p21", "lang": "hi", "kind": "positive", "text": "मेरा पैन JOFPK8771Q है, कृपया बिल पर लिखें।", "pii": [{"label": "pan", "text": "JOFPK8771Q", "start": 9, "end": 19}]}
+{"id": "p22", "lang": "hi", "kind": "positive", "text": "आधार नंबर 613301756822 है।", "pii": [{"label": "aadhaar", "text": "613301756822", "start": 10, "end": 22}]}
+{"id": "p23", "lang": "hi", "kind": "positive", "text": "जीएसटी नंबर 02LFLCR9831T5ZT है।", "pii": [{"label": "gstin", "text": "02LFLCR9831T5ZT", "start": 12, "end": 27}]}
+{"id": "p24", "lang": "en", "kind": "positive", "text": "Contact Ramesh Gupta at +91 98939 49482 for the ledger.", "pii": [{"label": "person", "text": "Ramesh Gupta", "start": 8, "end": 20}, {"label": "phone", "text": "+91 98939 49482", "start": 24, "end": 39}]}
+{"id": "p25", "lang": "hinglish", "kind": "positive", "text": "Verma ji ka UPI verma.stores@okaxis hai aur mobile +91 94162 10521", "pii": [{"label": "upi", "text": "verma.stores@okaxis", "start": 16, "end": 35}, {"label": "phone", "text": "+91 94162 10521", "start": 51, "end": 66}]}
+{"id": "p26", "lang": "en", "kind": "positive", "text": "Customer Anita Desai, PAN QKIPS1452I, requests a refund.", "pii": [{"label": "person", "text": "Anita Desai", "start": 9, "end": 20}, {"label": "pan", "text": "QKIPS1452I", "start": 26, "end": 36}]}
+{"id": "p27", "lang": "en", "kind": "positive", "text": "Send the statement to ledger@example.in", "pii": [{"label": "email", "text": "ledger@example.in", "start": 22, "end": 39}]}
+{"id": "p28", "lang": "en", "kind": "positive", "text": "Stripe test key in env: sk_fake_000000000000000000000000", "pii": [{"label": "api_key", "text": "sk_fake_000000000000000000000000", "start": 24, "end": 56}]}
+{"id": "p29", "lang": "en", "kind": "positive", "text": "Slack webhook leaked: https://example.invalid/webhook/000000000000000000000000000000000000000000000", "pii": [{"label": "token", "text": "00000000000000000000000000000000000000000000", "start": 55, "end": 99}]}
+{"id": "p30", "lang": "hinglish", "kind": "positive", "text": "GST wala number 22GRBCX1291D1ZM hai, check kar lo", "pii": [{"label": "gstin", "text": "22GRBCX1291D1ZM", "start": 16, "end": 31}]}
+{"id": "p31", "lang": "en", "kind": "negative", "text": "Order ID 485940692566 shipped from Bhiwandi warehouse", "pii": []}
+{"id": "p32", "lang": "en", "kind": "negative", "text": "Tracking number 836322808864 out for delivery", "pii": []}
+{"id": "p33", "lang": "en", "kind": "negative", "text": "sha256 of the file: 47008fd8a42518aa107f174cb78a6bbeef965d4f0bd1529b8430691cc5324ca8", "pii": []}
+{"id": "p34", "lang": "en", "kind": "negative", "text": "Build 2026.11.19.1042 passed on runner ubuntu-22.04", "pii": []}
+{"id": "p35", "lang": "en", "kind": "negative", "text": "Invoice INV-2041 total Rs 54,000", "pii": []}
+{"id": "p36", "lang": "en", "kind": "negative", "text": "UTR 432198765012 credited", "pii": []}
+{"id": "p37", "lang": "en", "kind": "negative", "text": "Product SKU ABCDE1234 restocked", "pii": []}
+{"id": "p38", "lang": "en", "kind": "negative", "text": "Use the placeholder XXXX-XXXX-1234 in docs", "pii": []}
+{"id": "p39", "lang": "en", "kind": "negative", "text": "Our support email domain is example.com", "pii": []}
+{"id": "p40", "lang": "en", "kind": "negative", "text": "Run id 9876543210 finished in 42s", "pii": []}
+{"id": "p41", "lang": "hinglish", "kind": "negative", "text": "80 peti aata Thursday tak bhej dena", "pii": []}
+{"id": "p42", "lang": "en", "kind": "negative", "text": "version 2.32.3 of requests released", "pii": []}
+{"id": "p43", "lang": "en", "kind": "negative", "text": "Redacted: aadhaar=[REDACTED] pan=[REDACTED]", "pii": []}
+{"id": "p44", "lang": "en", "kind": "negative", "text": "Masked Aadhaar XXXX XXXX 4821 shown on the receipt", "pii": []}
+{"id": "p45", "lang": "en", "kind": "negative", "text": "Pincode 400001, Mumbai", "pii": []}
+{"id": "p46", "lang": "en", "kind": "negative", "text": "Hash of PAN (salted): 9165999b4c60fdb505a45030b2b964743af32c89", "pii": []}
+{"id": "p47", "lang": "en", "kind": "negative", "text": "Timestamp 1763550000123 in epoch ms", "pii": []}
+{"id": "p48", "lang": "en", "kind": "negative", "text": "Call the toll-free helpline 1800 123 4567", "pii": []}

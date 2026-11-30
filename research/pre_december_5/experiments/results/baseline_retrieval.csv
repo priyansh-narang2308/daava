@@ -1,0 +1,45 @@
+method,qid,lang,query,recall@5,mrr,ndcg@5,top5,nonzero_docs
+exact_overlap,q01,en,damaged cartons credit note for Sharma,0.333,1.0,0.469,d03 d01 d02 d18 d07,15
+exact_overlap,q02,hinglish,tooti peti ka CN,0.667,1.0,0.765,d05 d03 d16 d01 d02,3
+exact_overlap,q03,hi,टूटे कार्टन का क्रेडिट नोट,0.333,1.0,0.469,d04 d17 d33 d01 d02,3
+exact_overlap,q04,en,agreed rate versus invoiced rate dispute,0.667,1.0,0.765,d10 d08 d19 d21 d01,4
+exact_overlap,q05,hinglish,rate 405 tha bill mein 420,1.0,1.0,1.0,d08 d10 d09 d06 d20,5
+exact_overlap,q06,en,when will Sharma Traders pay the 54000 bill,0.25,1.0,0.515,d07 d34 d01 d03 d23,16
+exact_overlap,q07,en,TDS deducted from the payment,1.0,1.0,0.92,d11 d28 d12 d13 d32,15
+exact_overlap,q08,en,UPI payment received from Verma,1.0,1.0,0.92,d13 d32 d14 d28 d02,12
+exact_overlap,q09,en,order for atta to be delivered by Thursday,0.5,1.0,0.532,d15 d18 d21 d03 d07,15
+exact_overlap,q10,hi,गुरुवार तक आटे का ऑर्डर,0.25,1.0,0.44,d17 d33 d04 d01 d02,3
+exact_overlap,q11,en,short delivery against INV-2014,0.667,1.0,0.673,d19 d02 d03 d01 d35,5
+exact_overlap,q12,en,INV-2041,1.0,1.0,1.0,d01 d03 d35 d02 d19,5
+exact_overlap,q13,en,who pays the freight,0.5,1.0,0.613,d21 d10 d18 d25 d28,7
+exact_overlap,q14,en,Redis timeout in the payment retry test,1.0,0.5,0.631,d28 d25 d27 d30 d06,15
+exact_overlap,q15,en,retry count assertion failure,0.0,0.038,0.0,d01 d02 d03 d04 d05,0
+exact_overlap,q16,en,test fails only in parallel CI runs,1.0,1.0,1.0,d27 d25 d26 d28 d29,7
+exact_overlap,q17,en,personal data leaked into application logs,1.0,1.0,1.0,d28 d01 d02 d03 d04,1
+exact_overlap,q18,hinglish,migration se table lock ho gaya,1.0,1.0,1.0,d31 d30 d01 d02 d03,2
+exact_overlap,q19,en,outstanding balance in the buyer ledger,0.5,1.0,0.826,d34 d10 d21 d28 d30,10
+exact_overlap,q20,en,is the Sharma payment still pending,0.25,1.0,0.515,d32 d28 d34 d01 d03,17
+exact_overlap,q21,hinglish,kitna maal kam aaya,0.5,0.5,0.387,d12 d20 d01 d02 d03,2
+exact_overlap,q22,en,volume discount terms,1.0,1.0,1.0,d36 d01 d02 d03 d04,1
+bm25,q01,en,damaged cartons credit note for Sharma,0.333,1.0,0.469,d03 d01 d18 d02 d25,15
+bm25,q02,hinglish,tooti peti ka CN,0.667,1.0,0.704,d05 d16 d03 d01 d02,3
+bm25,q03,hi,टूटे कार्टन का क्रेडिट नोट,0.333,1.0,0.469,d04 d33 d17 d01 d02,3
+bm25,q04,en,agreed rate versus invoiced rate dispute,0.667,1.0,0.765,d10 d08 d19 d21 d01,4
+bm25,q05,hinglish,rate 405 tha bill mein 420,1.0,1.0,1.0,d08 d10 d09 d06 d20,5
+bm25,q06,en,when will Sharma Traders pay the 54000 bill,0.5,1.0,0.714,d07 d34 d23 d35 d06,16
+bm25,q07,en,TDS deducted from the payment,1.0,1.0,0.92,d11 d28 d12 d13 d32,15
+bm25,q08,en,UPI payment received from Verma,1.0,1.0,1.0,d13 d14 d32 d28 d19,12
+bm25,q09,en,order for atta to be delivered by Thursday,0.75,1.0,0.702,d15 d18 d21 d07 d16,15
+bm25,q10,hi,गुरुवार तक आटे का ऑर्डर,0.25,1.0,0.44,d17 d33 d04 d01 d02,3
+bm25,q11,en,short delivery against INV-2014,0.667,1.0,0.673,d19 d02 d03 d35 d01,5
+bm25,q12,en,INV-2041,1.0,1.0,0.821,d35 d01 d03 d19 d02,5
+bm25,q13,en,who pays the freight,0.5,1.0,0.613,d21 d18 d10 d25 d28,7
+bm25,q14,en,Redis timeout in the payment retry test,1.0,0.333,0.5,d28 d27 d25 d30 d18,15
+bm25,q15,en,retry count assertion failure,0.0,0.038,0.0,d01 d02 d03 d04 d05,0
+bm25,q16,en,test fails only in parallel CI runs,1.0,1.0,1.0,d27 d26 d25 d35 d28,7
+bm25,q17,en,personal data leaked into application logs,1.0,1.0,1.0,d28 d01 d02 d03 d04,1
+bm25,q18,hinglish,migration se table lock ho gaya,1.0,1.0,1.0,d31 d30 d01 d02 d03,2
+bm25,q19,en,outstanding balance in the buyer ledger,0.5,1.0,0.826,d34 d10 d21 d28 d30,10
+bm25,q20,en,is the Sharma payment still pending,0.25,1.0,0.515,d32 d28 d34 d18 d10,17
+bm25,q21,hinglish,kitna maal kam aaya,0.5,1.0,0.613,d20 d12 d01 d02 d03,2
+bm25,q22,en,volume discount terms,1.0,1.0,1.0,d36 d01 d02 d03 d04,1

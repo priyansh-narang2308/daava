@@ -1,0 +1,28 @@
+[PRE] INCONCLUSIVE free: model listing + estimate quotes; no inference
+[R1] BLOCKED BAAI/bge-m3: ModelLoadFailedError: Model 'BAAI/bge-m3' failed to load (NETWORK, attempts=1): ConnectionError: (MaxRetryError('HTTPSConnectionPool(host=\'huggingface.co\', port=443): Max retries exceeded with url: /BAAI/bge-m3/resolve/5617a9f61b028005a4858fdac845db406aefb181/onnx/model.onnx_data (Caused by NameResolutionError("HTTPSConnection(host=\'huggingface.co\', port=443): Failed to resolve \'huggingface.co\' ([Errno 8] nodename nor servname provided, or not known)"))'), '(Request ID: 5893d5f9-9498-44c2-bd28-61a9ac922040)'); Qwen/Qwen3-Embedding-4B:flash: Qwen/Qwen3-Embedding-4B:flash skipped by --skip (local disk/RAM limit); test on Serverless; Snowflake/snowflake-arctic-embed-l-v2.0: ModelLoadFailedError: Model 'Snowflake/snowflake-arctic-embed-l-v2.0' failed to load (TIMEOUT, attempts=2): ModelLoadTimeoutError: Model 'Snowflake/snowflake-arctic-embed-l-v2.0' load exceeded timeout: elapsed=600.0s, configured=600s; intfloat/multilingual-e5-large: ModelLoadFailedError: Model 'intfloat/multilingual-e5-large' failed to load (TIMEOUT, attempts=2): ModelLoadTimeoutError: Model 'intfloat/multilingual-e5-large' load exceeded timeout: elapsed=600.0s, configured=600s
+[R2] BLOCKED Qwen/Qwen3-Reranker-4B: Qwen/Qwen3-Reranker-4B skipped by --skip (local disk/RAM limit); test on Serverless; Qwen/Qwen3-Reranker-0.6B: ModelLoadFailedError: Model 'Qwen/Qwen3-Reranker-0.6B' failed to load (TIMEOUT, attempts=2): ModelLoadTimeoutError: Model 'Qwen/Qwen3-Reranker-0.6B' load exceeded timeout: elapsed=600.0s, configured=600s
+[X3] BLOCKED fastino/GLiNER2.5-Decide: fastino/GLiNER2.5-Decide not in /v1/models listing of the LOCAL server (Serverless-only?); MoritzLaurer/deberta-v3-large-zeroshot-v2.0: ModelLoadFailedError: Model 'MoritzLaurer/deberta-v3-large-zeroshot-v2.0' failed to load (NETWORK, attempts=1): ChunkedEncodingError: ("Connection broken: BrokenPipeError(32, 'Broken pipe')", BrokenPipeError(32, 'Broken pipe'))
+[X4] BLOCKED fastino/gliner2-large-v1: ModelLoadFailedError: Model 'fastino/gliner2-large-v1' failed to load (NETWORK, attempts=1): ConnectionError: (MaxRetryError('HTTPSConnectionPool(host=\'huggingface.co\', port=443): Max retries exceeded with url: /fastino/gliner2-large-v1/resolve/b122b11eeaee4dabd32bed80412f3234c0d0e943/model.safetensors (Caused by NewConnectionError("HTTPSConnection(host=\'huggingface.co\', port=443): Failed to establish a new connection: [Errno 61] Connection refused"))'), '(Request ID: fef666c0-fab0-4f46-8499-5b8bfdfc91b5)')
+[X6] BLOCKED superlinked/pii-redact: ModelLoadFailedError: Model 'superlinked/pii-redact' failed to load (NETWORK, attempts=1): ConnectionError: (MaxRetryError('HTTPSConnectionPool(host=\'huggingface.co\', port=443): Max retries exceeded with url: /urchade/gliner_multi_pii-v1/resolve/1fcf13e85f4eef5394e1fcd406cf2ca9ea82351d/model.safetensors (Caused by NewConnectionError("HTTPSConnection(host=\'huggingface.co\', port=443): Failed to establish a new connection: [Errno 61] Connection refused"))'), '(Request ID: e210173d-5904-4677-8d9b-9af3150b0732)'); urchade/gliner_multi_pii-v1: ModelLoadingError: Model loading timeout after 900.0s for 'urchade/gliner_multi_pii-v1'
+[X1S] BLOCKED ModelLoadingError: Model loading timeout after 900.0s for 'openai/whisper-large-v3-turbo'
+{
+ "run": "20261119-224322",
+ "backend": "local:http://127.0.0.1:8090",
+ "dry_run": false,
+ "budget_cap_usd": 5.0,
+ "calls": 13,
+ "catalogue_estimate_usd": 0.0,
+ "credits_debited_sum": 0,
+ "credits_debited_decimal_sum": 0.0,
+ "usd_per_credit_derived": null,
+ "statuses": {
+  "PRE": "INCONCLUSIVE",
+  "R1": "BLOCKED",
+  "R2": "BLOCKED",
+  "X3": "BLOCKED",
+  "X4": "BLOCKED",
+  "X6": "BLOCKED",
+  "X1S": "BLOCKED"
+ },
+ "call_log": "calls_20261119-224322.jsonl"
+}

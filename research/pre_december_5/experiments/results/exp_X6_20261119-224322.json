@@ -1,0 +1,6 @@
+{
+  "exp": "X6",
+  "status": "BLOCKED",
+  "reason": "superlinked/pii-redact: ModelLoadFailedError: Model 'superlinked/pii-redact' failed to load (NETWORK, attempts=1): ConnectionError: (MaxRetryError('HTTPSConnectionPool(host=\\'huggingface.co\\', port=443): Max retries exceeded with url: /urchade/gliner_multi_pii-v1/resolve/1fcf13e85f4eef5394e1fcd406cf2ca9ea82351d/model.safetensors (Caused by NewConnectionError(\"HTTPSConnection(host=\\'huggingface.co\\', port=443): Failed to establish a new connection: [Errno 61] Connection refused\"))'), '(Request ID: e210173d-5904-4677-8d9b-9af3150b0732)'); urchade/gliner_multi_pii-v1: ModelLoadingError: Model loading timeout after 900.0s for 'urchade/gliner_multi_pii-v1'",
+  "backend": "local:http://127.0.0.1:8090"
+}

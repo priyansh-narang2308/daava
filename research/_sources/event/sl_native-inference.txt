@@ -1,0 +1,534 @@
+Native Inference: SIE Cluster with Superlinked engineers behind it | Superlinked
+Most AI tasks no longer need a frontier model
+Read launch post
+Product
+▾
+Serverless
+Pay per call, no GPUs to run
+Native inference
+SIE in your clusters, backed by our engineers
+Tasks
+▾
+Search and RAG
+Semantic search
+Find passages by meaning
+Rerank results
+Put the best hit first
+Hybrid keyword search
+Sparse
+Exact terms plus meaning
+Precise passage match
+ColBERT
+Find details in long documents
+Image search
+Search catalogs by text or photo
+Search PDF pages
+Keeps tables and charts intact
+Documents
+PDF to Markdown
+Agent-ready text from any file
+Extract fields from docs
+Invoices, receipts, forms
+OCR
+Receipts and handwriting to text
+Data from screenshots
+App screens to typed records
+Text and LLM apps
+Chat
+Open LLM, OpenAI-style API
+Coding agents
+Tool calls for your coding agent
+Structured output
+Schema-valid JSON
+Classify text
+Your labels, no training
+Yes/no decisions
+Automate workflow checks
+Route requests
+Cheap or strong LLM, per request
+Extract names and dates
+People, orgs, places
+Knowledge graph
+Entities and their relations
+Translate text
+English into many languages
+Images and audio
+Ask about an image
+Short visual answers
+Detect objects
+Find anything you name
+Classify images
+Your own categories
+Speech to text
+Calls and meetings to text
+Safety and compliance
+Guardrails
+Screen unsafe prompts
+Redact PII
+Mask personal data
+Solutions
+▾
+Legal
+Finance
+Insurance
+Healthcare
+Manufacturing
+E-commerce
+Retail
+Security
+SRE
+Models
+Docs
+Blog
+Github
+3.5K
+Get started
+Product
+▾
+Serverless
+Native inference
+Tasks
+▾
+Search and RAG
+Semantic search
+Rerank results
+Hybrid keyword search
+Sparse
+Precise passage match
+ColBERT
+Image search
+Search PDF pages
+Documents
+PDF to Markdown
+Extract fields from docs
+OCR
+Data from screenshots
+Text and LLM apps
+Chat
+Coding agents
+Structured output
+Classify text
+Yes/no decisions
+Route requests
+Extract names and dates
+Knowledge graph
+Translate text
+Images and audio
+Ask about an image
+Detect objects
+Classify images
+Speech to text
+Safety and compliance
+Guardrails
+Redact PII
+Solutions
+▾
+Legal
+Finance
+Insurance
+Healthcare
+Manufacturing
+E-commerce
+Retail
+Security
+SRE
+Models
+Docs
+Blog
+Github
+3.5K
+Get started
+Self-hosted inference for enterprise AI
+Run
+open models
+next to your data, in infrastructure your team controls. Our engineers help you choose, deploy and operate them.
+Talk to us
+Self-host SIE Cluster
+#5 Repository Of The Day on GitHub Trending, from Trendshift
+5
+GitHub Trending
+#5 Repository Of The Day
+150
+Models
+9
+Integrations
+3.5K
+GitHub stars
+your deployment.
+Setup
+Example private-cloud deployment
+Owner
+Your platform team
+9.1
+Where do model requests run?
+On SIE workers in the cloud account and region you choose.
+9.2
+Who can call the models?
+Your applications, through access rules you configure.
+9.3
+What does an offline deployment need?
+Mirrored images and model files, with telemetry turned off.
+9.4
+Who owns the deployment?
+Your team. Superlinked support is optional.
+Bring your configuration to the security review
+In your control
+“Chroma makes context engineering simple, and SIE adds instruction-following rerankers and relationship extractors.”
+Jeff Huber, Chroma
+“LanceDB centralizes multi-modal datasets, and with SIE you self-host inference for every transformation.”
+Chang She, LanceDB
+“Modern search composes the best indexing, scoring, and ranking models. With SIE you self-host them all.”
+Andre Zayarni, Qdrant
+“Weaviate’s Query Agent unlocks natural-language search, and SIE pre-processes your query and data for lower latency.”
+Bob Van Luijt, Weaviate
+Apache 2.0
+·
+SOC2 Type 2
+·
+150 models
+Deploy
+Integrations
+Enterprises are restricting hosted AI over data concerns
+The Information
+Anthropic Data Fears Prompt Nvidia, Palantir and Booz Allen to Restrict Model Use
+As paranoia rises over whether Anthropic or OpenAI could learn from their customers' intellectual property, large firms involved in sensitive corporate work, such as Palantir Technologies, Nvidia and Booz Allen Hamilton, have started demanding new guarantees or reducing or eliminating use of the AI firms' most advanced models.
+14 September 2026
+The Verge
+Microsoft restricts Claude Fable for employees over data retention concerns
+Microsoft's legal teams are evaluating Anthropic's new data retention changes.
+10 June 2026
+POLITICO Europe
+EU Parliament blocks AI tools over cyber, privacy fears
+AI features on EU devices sent data to cloud, prompting the Parliament's IT support to switch them off.
+16 February 2026
+The Register
+Geopolitics push European CIOs to think local on cloud
+Majority of customers plan to favor domestic providers as sovereignty fears rise
+13 November 2025
+Serve every model your agent calls from one cluster
+Your agent
+Without SIE
+With SIE
+Request
+Server
+API
+GPU
+Scaling
+SIE Cluster
+One endpoint
+Server
+One cluster runs all five models. SGLang runs inside it for four of them.
+API
+One API and SDK for every model: encode, score, extract and generate.
+GPU
+The LLM keeps its own GPU; the guards share one, the encoders another. Models load on demand; pinned ones stay warm.
+Scaling
+One Helm chart. Each pool scales with its queue, down to zero when idle.
+Check prompt safety
+Scores prompt safety for your application to act on
+On SIE
+Qwen3Guard 4B
+Guard pool
+Server
+vLLM
+API
+Chat API
+GPU
+Own GPU
+Scaling
+Own autoscaler
+Retrieve context
+Embeds a query for your search index
+On SIE
+Qwen3 Embedding 4B
+Encoder pool
+Server
+TEI
+API
+Embeddings API
+GPU
+Own GPU
+Scaling
+Own autoscaler
+Classify intent
+Scores your categories so your application can choose a path
+On SIE
+GLiNER2.5 Decide
+Encoder pool
+Server
+Your own service
+API
+Your own API
+GPU
+Own GPU
+Scaling
+Own autoscaler
+LLM
+Generates an answer from the context and tools your application supplies
+On SIE
+Qwen3.8 27B
+LLM pool
+Server
+SGLang
+API
+Chat API
+GPU
+Own GPUs
+Scaling
+Own autoscaler
+Verify
+Scores response risks for your application to review
+On SIE
+Granite Guardian 2B
+Guard pool
+Server
+vLLM
+API
+Chat API
+GPU
+Own GPU
+Scaling
+Own autoscaler
+Answer
+Deploy SIE wherever your customers' data has to stay
+Deploy guide
+Your cloud account
+Terraform modules create the cluster and its GPU node pools.
+Helm
+Your Kubernetes cluster
+Helm installs SIE into EKS, GKE, AKS or on-premises Kubernetes you already run.
+Their account
+Your customer's cloud
+Ship SIE with your product into their account, so the model calls run inside it.
+No internet
+Air-gapped
+Mirror the images and model weights to private storage, then run with no internet access.
+The same Helm chart and model config in every one
+What changes if you already run vLLM, SGLang or llm-d
+Do we still need vLLM or SGLang?
+Not as separate deployments. SIE runs SGLang inside the cluster for the models that suit it, so you keep its speed. What goes away is the fleet around it: a server per model, each with its own API, memory share and autoscaler.
+SIE vs vLLM
+Will smaller models take GPU memory from our LLM?
+Only if you put them in its pool, and SIE refuses to put embedding, scoring or extraction models there at all. Pin the LLM and SIE never evicts it. Run several vLLM servers on one GPU instead and you split its memory by hand, while an idle model keeps its share.
+Sharing GPUs between models
+What happens when a model runs out of memory or crashes?
+SIE tries to recover before it fails: it frees cached memory, unloads the least recently used model and splits the batch, then returns a retryable error if memory is still short. Each SGLang model runs in its own process; if one crashes, SIE unloads it and reloads it when the next request arrives.
+Sharing GPUs between models
+How is this different from HAMi, MIG or Run:ai GPU fractions?
+Those decide how much of a GPU each pod gets; none of them knows which model a request needs. SIE works at the model level: it loads a model when its requests arrive and unloads the least recently used one when memory runs short. Use MIG when tenants need a hardware boundary between them.
+SIE vs HAMi, MIG and Run:ai
+When are llm-d or NVIDIA Dynamo the better choice?
+When one large LLM carries most of your traffic across many GPUs: they split prefill and decode onto separate GPUs and route requests by KV cache. Neither swaps models in and out of a GPU or serves GLiNER-style extraction models, and SIE does both.
+llm-d vs Dynamo vs SIE
+Should we fine-tune one model with LoRA adapters instead?
+Yes, when several jobs can share one base model, like support answers tuned for each product line. With SGLang generation, adapters preload and stay pinned by default; choose on-demand loading to load them on first use and evict unpinned ones as slots fill. Each request selects an adapter and different adapters can share a generation batch, while embedding, reranking and extraction still need their own model families.
+SIE vs vLLM
+Get Native Inference, or self-host SIE Cluster for free
+Native Inference
+Engineering support and agreed service levels for SIE in your infrastructure. Our engineers help with model evaluation, deployment and your customers' security reviews. The SIE engine stays Apache-2.0; your team can run it independently.
+Talk to us
+How it works
+01
+Eval
+Write evals from your product's real questions, with our help
+02
+Choose
+Let your evals pick the open models that pass
+03
+Post-train
+Where none passes, post-train one alongside our engineers
+04
+Ship
+Run it on your SIE Cluster, owned by your team
+Your team runs the next round
+Native Inference
+Kubernetes in your own cloud, backed by our engineers.
+Terraform modules for your cloud
+Apache-2.0, same engine as Serverless
+GPU workers scale to zero between jobs
+Separate worker pools for each tenant
+AWS
+GCP
+Azure
+Alibaba
+Copy
+Agent prompt
+Deploy SIE to our AWS account with the superlinked/sie/aws Terraform module. Docs: superlinked.com/docs/deployment. Serve Qwen/Qwen3.8-27B-FP8 using the public model configurations.
+Deploy SIE to our Google Cloud project with the superlinked/sie/google Terraform module. Docs: superlinked.com/docs/deployment. Serve Qwen/Qwen3.8-27B-FP8 using the public model configurations.
+Deploy SIE to our Azure subscription with the superlinked/sie/azure Terraform module. Docs: superlinked.com/docs/deployment. Serve Qwen/Qwen3.8-27B-FP8 using the public model configurations.
+Deploy SIE to our Alibaba Cloud account with the superlinked/sie/alicloud Terraform module. Docs: superlinked.com/docs/deployment. Serve Qwen/Qwen3.8-27B-FP8 using the public model configurations.
+Deploy guide
+no credit card required
+apply for $500 more
+SIE Local
+Run the open-source server on your own NVIDIA GPU.
+NVIDIA GPU
+One container, no cluster
+Qwen3.8 27B, fully offline
+Same SDK and IDs, no code changes
+NVIDIA
+Copy
+docker run --gpus all -p 8080:8080 ghcr.io/superlinked/sie-server:latest-cuda13-sglang-cu130
+Quickstart
+no credit card required
+apply for $500 more
+Start from your task or your industry
+All models
+Search and RAG
+Semantic search
+Find passages by meaning
+Rerank results
+Put the best hit first
+Hybrid keyword search
+Sparse
+Exact terms plus meaning
+Precise passage match
+ColBERT
+Find details in long documents
+Image search
+Search catalogs by text or photo
+Search PDF pages
+Keeps tables and charts intact
+Documents
+PDF to Markdown
+Agent-ready text from any file
+Extract fields from docs
+Invoices, receipts, forms
+OCR
+Receipts and handwriting to text
+Data from screenshots
+App screens to typed records
+Text and LLM apps
+Chat
+Open LLM, OpenAI-style API
+Coding agents
+Tool calls for your coding agent
+Structured output
+Schema-valid JSON
+Classify text
+Your labels, no training
+Yes/no decisions
+Automate workflow checks
+Route requests
+Cheap or strong LLM, per request
+Extract names and dates
+People, orgs, places
+Knowledge graph
+Entities and their relations
+Translate text
+English into many languages
+Images and audio
+Ask about an image
+Short visual answers
+Detect objects
+Find anything you name
+Classify images
+Your own categories
+Speech to text
+Calls and meetings to text
+Safety and compliance
+Guardrails
+Screen unsafe prompts
+Redact PII
+Mask personal data
+Industries
+Legal
+Finance
+Insurance
+Healthcare
+Manufacturing
+E-commerce
+Retail
+Security
+SRE
+Superlinked Inference Engine
+© 2026 Superlinked. All rights reserved.
+PRODUCT
+Serverless
+Native inference
+Tasks
+Docs
+Models
+Examples
+VDB Comparison
+COMPARE
+SIE vs TEI
+SIE vs vLLM
+SIE vs OpenAI
+llm-d vs Dynamo
+vLLM vs SGLang
+All Comparisons
+ABOUT
+About us
+Careers
+Glossary
+Get started
+LINKS
+GitHub
+Twitter
+LinkedIn
+Subscribe for OSS updates,
+tutorials and examples
+Subscribe
+JavaScript is needed to subscribe.
+You are agreeing to our
+Terms and Conditions
+by Subscribing.
+Terms of Use
+Privacy Policy
+Cookie Settings
+Go back top ↑
+×
+Talk to us
+Tell us about your use case and we'll get back to you shortly.
+Name
+*
+Email
+*
+Company
+Message
+*
+Send message
+✓
+Message sent
+Thanks for reaching out! We'll get back to you soon.
+Close
+×
+Apply for an inference grant
+Free capacity on our hosted cluster for selected projects. Tell us what you run and we reply by email.
+Name
+*
+Email
+*
+Project link
+What are you building, and at what volume?
+*
+Where should it run?
+Your hosted cluster
+My own cloud
+Either works
+Interested in
+Managed inference
+Agent plugin
+Not sure yet
+Apply
+✓
+Application received
+We read every application and reply by email.
+Close
+×
+Help us build the right thing
+With your OK, we measure which pages and docs help engineers reach a first inference, and which ads are
+worth our budget. We don't sell your data.
+Cookie policy
+Accept all
+Reject all
+Settings
+Both stay off unless you turn them on.
+Analytics
+Page usage and session recordings help us see where people get stuck and which pages lead to signups.
+Google Analytics and Microsoft Clarity.
+Marketing
+Which ads on Google, LinkedIn and Reddit lead to signups, so we stop paying for the ones that don't. Also
+loads embedded YouTube videos.
+Save preferences

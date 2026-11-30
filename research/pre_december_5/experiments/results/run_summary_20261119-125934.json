@@ -1,0 +1,26 @@
+{
+  "run": "20261119-125934",
+  "dry_run": false,
+  "budget_cap_usd": 5.0,
+  "calls": 0,
+  "catalogue_estimate_usd": 0.0,
+  "credits_debited_sum": 0,
+  "credits_debited_decimal_sum": 0.0,
+  "usd_per_credit_derived": null,
+  "statuses": {
+    "PRE": "BLOCKED",
+    "R1": "BLOCKED",
+    "R2": "BLOCKED",
+    "X3": "BLOCKED",
+    "X4": "BLOCKED",
+    "X6": "BLOCKED",
+    "X1S": "BLOCKED",
+    "X1": "BLOCKED",
+    "X1b": "BLOCKED",
+    "X2": "BLOCKED",
+    "X7": "BLOCKED",
+    "X9": "BLOCKED",
+    "X10": "BLOCKED"
+  },
+  "call_log": null
+}

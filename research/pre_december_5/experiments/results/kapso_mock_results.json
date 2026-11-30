@@ -1,0 +1,244 @@
+{
+  "cases": [
+    {
+      "case": "valid text",
+      "attempts": [
+        200
+      ],
+      "response": "ok",
+      "ms": 22.0,
+      "expected": [
+        200,
+        "ok"
+      ],
+      "ok": true
+    },
+    {
+      "case": "tampered body",
+      "attempts": [
+        401
+      ],
+      "response": "bad signature",
+      "ms": 0.3,
+      "expected": [
+        401,
+        "bad signature"
+      ],
+      "ok": true
+    },
+    {
+      "case": "wrong secret",
+      "attempts": [
+        401
+      ],
+      "response": "bad signature",
+      "ms": 0.2,
+      "expected": [
+        401,
+        "bad signature"
+      ],
+      "ok": true
+    },
+    {
+      "case": "duplicate idempotency key (1st)",
+      "attempts": [
+        200
+      ],
+      "response": "ok",
+      "ms": 0.2,
+      "expected": [
+        200,
+        "ok"
+      ],
+      "ok": true
+    },
+    {
+      "case": "duplicate idempotency key (2nd)",
+      "attempts": [
+        200
+      ],
+      "response": "duplicate",
+      "ms": 0.3,
+      "expected": [
+        200,
+        "duplicate"
+      ],
+      "ok": true
+    },
+    {
+      "case": "audio with kapso transcript",
+      "attempts": [
+        200
+      ],
+      "response": "ok",
+      "ms": 0.2,
+      "expected": [
+        200,
+        "ok"
+      ],
+      "ok": true
+    },
+    {
+      "case": "image statement",
+      "attempts": [
+        200
+      ],
+      "response": "ok",
+      "ms": 0.2,
+      "expected": [
+        200,
+        "ok"
+      ],
+      "ok": true
+    },
+    {
+      "case": "history_sync origin",
+      "attempts": [
+        200
+      ],
+      "response": "ok",
+      "ms": 0.3,
+      "expected": [
+        200,
+        "ok"
+      ],
+      "ok": true
+    },
+    {
+      "case": "batched envelope",
+      "attempts": [
+        200
+      ],
+      "response": "ok",
+      "ms": 1.3,
+      "expected": [
+        200,
+        "ok"
+      ],
+      "ok": true
+    },
+    {
+      "case": "receiver fails twice then recovers (retry path)",
+      "attempts": [
+        500,
+        500,
+        200
+      ],
+      "response": "ok",
+      "ms": 0.6,
+      "expected": [
+        200,
+        "ok"
+      ],
+      "ok": true
+    },
+    {
+      "case": "receiver fails 3 times (event lost)",
+      "attempts": [
+        500,
+        500,
+        500
+      ],
+      "response": "gave up after 3 attempts",
+      "ms": 0.5,
+      "expected": [
+        500,
+        "gave up after 3 attempts"
+      ],
+      "ok": true
+    }
+  ],
+  "passed": 11,
+  "total": 11,
+  "processed": [
+    {
+      "event": "whatsapp.message.received",
+      "id": "wamid.t1",
+      "type": "text",
+      "origin": "cloud_api",
+      "text": "Payment next Monday tak kar denge, 54 hazaar wala bill",
+      "has_media": false,
+      "media": null,
+      "from_history": false,
+      "conversation": "conv_test"
+    },
+    {
+      "event": "whatsapp.message.received",
+      "id": "wamid.t4",
+      "type": "text",
+      "origin": "cloud_api",
+      "text": "dup test",
+      "has_media": false,
+      "media": null,
+      "from_history": false,
+      "conversation": "conv_test"
+    },
+    {
+      "event": "whatsapp.message.received",
+      "id": "wamid.a1",
+      "type": "audio",
+      "origin": "cloud_api",
+      "text": "Bhaiya dhai lakh ka cheque 15 tarikh ko",
+      "has_media": true,
+      "media": "audio/ogg",
+      "from_history": false,
+      "conversation": "conv_test"
+    },
+    {
+      "event": "whatsapp.message.received",
+      "id": "wamid.i1",
+      "type": "image",
+      "origin": "cloud_api",
+      "text": null,
+      "has_media": true,
+      "media": "image/jpeg",
+      "from_history": false,
+      "conversation": "conv_test"
+    },
+    {
+      "event": "whatsapp.message.received",
+      "id": "wamid.h1",
+      "type": "text",
+      "origin": "history_sync",
+      "text": "purana message",
+      "has_media": false,
+      "media": null,
+      "from_history": true,
+      "conversation": "conv_test"
+    },
+    {
+      "event": "whatsapp.message.received",
+      "id": "wamid.b1",
+      "type": "text",
+      "origin": "cloud_api",
+      "text": "First",
+      "has_media": false,
+      "media": null,
+      "from_history": false,
+      "conversation": "conv_test"
+    },
+    {
+      "event": "whatsapp.message.received",
+      "id": "wamid.b2",
+      "type": "text",
+      "origin": "cloud_api",
+      "text": "Second",
+      "has_media": false,
+      "media": null,
+      "from_history": false,
+      "conversation": "conv_test"
+    },
+    {
+      "event": "whatsapp.message.received",
+      "id": "wamid.r1",
+      "type": "text",
+      "origin": "cloud_api",
+      "text": "retry me",
+      "has_media": false,
+      "media": null,
+      "from_history": false,
+      "conversation": "conv_test"
+    }
+  ],
+  "scope": "local receiver logic vs documented contract; NOT an end-to-end Kapso test"
+}

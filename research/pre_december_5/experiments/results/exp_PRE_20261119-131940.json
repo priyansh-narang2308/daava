@@ -1,0 +1,28 @@
+{
+  "exp": "PRE",
+  "status": "INCONCLUSIVE",
+  "ms": 47,
+  "models_listed": 210,
+  "wanted_available": {
+    "BAAI/bge-m3": true,
+    "MoritzLaurer/deberta-v3-large-zeroshot-v2.0": true,
+    "Qwen/Qwen3-Embedding-4B": false,
+    "Qwen/Qwen3-Reranker-0.6B": true,
+    "Qwen/Qwen3-Reranker-4B": true,
+    "Qwen/Qwen3.8-27B-FP8": false,
+    "Qwen/Qwen3Guard-Gen-4B": false,
+    "Snowflake/snowflake-arctic-embed-l-v2.0": true,
+    "fastino/GLiNER2.5-Decide": false,
+    "fastino/gliner2-large-v1": true,
+    "intfloat/multilingual-e5-large": true,
+    "openai/whisper-large-v3-turbo": true,
+    "superlinked/pii-redact": true,
+    "tencent/Hy-MT2-1.8B": false,
+    "urchade/gliner_multi_pii-v1": true,
+    "zai-org/GLM-OCR": false
+  },
+  "estimate_quotes": {},
+  "usd_per_credit_derived": null,
+  "reason": "free: model listing + estimate quotes; no inference",
+  "backend": "local:http://127.0.0.1:8080"
+}

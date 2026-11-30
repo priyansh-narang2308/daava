@@ -1,0 +1,1361 @@
+{
+  "dataset": {
+    "lines": 48
+  },
+  "variants": {
+    "regex_only": {
+      "strict_label_and_text": {
+        "precision": 0.897,
+        "recall": 0.946,
+        "f1": 0.921,
+        "tp": 35,
+        "fp": 4,
+        "fn": 2
+      },
+      "text_only_recall": 0.946,
+      "negative_lines_with_false_alarm": "4/18",
+      "per_label_recall": {
+        "aadhaar": "5/5",
+        "api_key": "3/3",
+        "bank_account": "1/1",
+        "email": "4/4",
+        "gstin": "4/4",
+        "ifsc": "1/1",
+        "pan": "5/5",
+        "person": "0/2",
+        "phone": "6/6",
+        "token": "3/3",
+        "upi": "3/3"
+      },
+      "ms_per_line": 0.0105,
+      "per_line": [
+        {
+          "id": "p01",
+          "kind": "positive",
+          "gold": [
+            {
+              "label": "aadhaar",
+              "text": "358813998697"
+            }
+          ],
+          "pred": [
+            {
+              "label": "aadhaar",
+              "text": "358813998697"
+            }
+          ]
+        },
+        {
+          "id": "p02",
+          "kind": "positive",
+          "gold": [
+            {
+              "label": "pan",
+              "text": "RXYPY7973A"
+            }
+          ],
+          "pred": [
+            {
+              "label": "pan",
+              "text": "RXYPY7973A"
+            }
+          ]
+        },
+        {
+          "id": "p03",
+          "kind": "positive",
+          "gold": [
+            {
+              "label": "gstin",
+              "text": "06DJDCO0753M5ZM"
+            },
+            {
+              "label": "email",
+              "text": "accounts@example.com"
+            }
+          ],
+          "pred": [
+            {
+              "label": "gstin",
+              "text": "06DJDCO0753M5ZM"
+            },
+            {
+              "label": "email",
+              "text": "accounts@example.com"
+            }
+          ]
+        },
+        {
+          "id": "p04",
+          "kind": "positive",
+          "gold": [
+            {
+              "label": "phone",
+              "text": "+91 95568 15188"
+            }
+          ],
+          "pred": [
+            {
+              "label": "phone",
+              "text": "+91 95568 15188"
+            }
+          ]
+        },
+        {
+          "id": "p05",
+          "kind": "positive",
+          "gold": [
+            {
+              "label": "upi",
+              "text": "ravi.test@okicici"
+            }
+          ],
+          "pred": [
+            {
+              "label": "upi",
+              "text": "ravi.test@okicici"
+            }
+          ]
+        },
+        {
+          "id": "p06",
+          "kind": "positive",
+          "gold": [
+            {
+              "label": "api_key",
+              "text": "sk_fake_00000000000000000000000000000000000"
+            }
+          ],
+          "pred": [
+            {
+              "label": "api_key",
+              "text": "sk_fake_00000000000000000000000000000000000"
+            }
+          ]
+        },
+        {
+          "id": "p07",
+          "kind": "positive",
+          "gold": [
+            {
+              "label": "api_key",
+              "text": "FAKE_000000000000000"
+            }
+          ],
+          "pred": [
+            {
+              "label": "api_key",
+              "text": "FAKE_000000000000000"
+            }
+          ]
+        },
+        {
+          "id": "p08",
+          "kind": "positive",
+          "gold": [
+            {
+              "label": "token",
+              "text": "eyJRET79IqJzQtJZPGSEZ4z.Bms1racjP4M9DZH7Fx6mqSFDGX0FZB.JQ6c1suD6ZgCSTY9GqC7"
+            }
+          ],
+          "pred": [
+            {
+              "label": "token",
+              "text": "eyJRET79IqJzQtJZPGSEZ4z.Bms1racjP4M9DZH7Fx6mqSFDGX0FZB.JQ6c1suD6ZgCSTY9GqC7"
+            }
+          ]
+        },
+        {
+          "id": "p09",
+          "kind": "positive",
+          "gold": [
+            {
+              "label": "token",
+              "text": "fake_00000000000000000000000000000000000"
+            }
+          ],
+          "pred": [
+            {
+              "label": "token",
+              "text": "fake_00000000000000000000000000000000000"
+            }
+          ]
+        },
+        {
+          "id": "p10",
+          "kind": "positive",
+          "gold": [
+            {
+              "label": "email",
+              "text": "priya.test@example.in"
+            },
+            {
+              "label": "phone",
+              "text": "+91 99084 52059"
+            }
+          ],
+          "pred": [
+            {
+              "label": "email",
+              "text": "priya.test@example.in"
+            },
+            {
+              "label": "phone",
+              "text": "+91 99084 52059"
+            }
+          ]
+        },
+        {
+          "id": "p11",
+          "kind": "positive",
+          "gold": [
+            {
+              "label": "aadhaar",
+              "text": "9283 7929 8410"
+            }
+          ],
+          "pred": [
+            {
+              "label": "aadhaar",
+              "text": "9283 7929 8410"
+            }
+          ]
+        },
+        {
+          "id": "p12",
+          "kind": "positive",
+          "gold": [
+            {
+              "label": "pan",
+              "text": "NVFPE9486M"
+            },
+            {
+              "label": "aadhaar",
+              "text": "483601610556"
+            }
+          ],
+          "pred": [
+            {
+              "label": "aadhaar",
+              "text": "483601610556"
+            },
+            {
+              "label": "pan",
+              "text": "NVFPE9486M"
+            }
+          ]
+        },
+        {
+          "id": "p13",
+          "kind": "positive",
+          "gold": [
+            {
+              "label": "email",
+              "text": "rahul.qa@example.com"
+            }
+          ],
+          "pred": [
+            {
+              "label": "email",
+              "text": "rahul.qa@example.com"
+            }
+          ]
+        },
+        {
+          "id": "p14",
+          "kind": "positive",
+          "gold": [
+            {
+              "label": "phone",
+              "text": "+91 90087 54751"
+            }
+          ],
+          "pred": [
+            {
+              "label": "phone",
+              "text": "+91 90087 54751"
+            }
+          ]
+        },
+        {
+          "id": "p15",
+          "kind": "positive",
+          "gold": [
+            {
+              "label": "ifsc",
+              "text": "HDFC0001234"
+            },
+            {
+              "label": "bank_account",
+              "text": "50100779922983"
+            }
+          ],
+          "pred": [
+            {
+              "label": "ifsc",
+              "text": "HDFC0001234"
+            },
+            {
+              "label": "bank_account",
+              "text": "50100779922983"
+            }
+          ]
+        },
+        {
+          "id": "p16",
+          "kind": "positive",
+          "gold": [
+            {
+              "label": "gstin",
+              "text": "28TKOCT3186B4ZX"
+            }
+          ],
+          "pred": [
+            {
+              "label": "gstin",
+              "text": "28TKOCT3186B4ZX"
+            }
+          ]
+        },
+        {
+          "id": "p17",
+          "kind": "positive",
+          "gold": [
+            {
+              "label": "upi",
+              "text": "sharmatraders@okhdfc"
+            }
+          ],
+          "pred": [
+            {
+              "label": "upi",
+              "text": "sharmatraders@okhdfc"
+            }
+          ]
+        },
+        {
+          "id": "p18",
+          "kind": "positive",
+          "gold": [
+            {
+              "label": "pan",
+              "text": "BURPB7370E"
+            }
+          ],
+          "pred": [
+            {
+              "label": "pan",
+              "text": "BURPB7370E"
+            }
+          ]
+        },
+        {
+          "id": "p19",
+          "kind": "positive",
+          "gold": [
+            {
+              "label": "aadhaar",
+              "text": "582226468612"
+            }
+          ],
+          "pred": [
+            {
+              "label": "aadhaar",
+              "text": "582226468612"
+            }
+          ]
+        },
+        {
+          "id": "p20",
+          "kind": "positive",
+          "gold": [
+            {
+              "label": "phone",
+              "text": "+91 96425 24776"
+            }
+          ],
+          "pred": [
+            {
+              "label": "phone",
+              "text": "+91 96425 24776"
+            }
+          ]
+        },
+        {
+          "id": "p21",
+          "kind": "positive",
+          "gold": [
+            {
+              "label": "pan",
+              "text": "JOFPK8771Q"
+            }
+          ],
+          "pred": [
+            {
+              "label": "pan",
+              "text": "JOFPK8771Q"
+            }
+          ]
+        },
+        {
+          "id": "p22",
+          "kind": "positive",
+          "gold": [
+            {
+              "label": "aadhaar",
+              "text": "613301756822"
+            }
+          ],
+          "pred": [
+            {
+              "label": "aadhaar",
+              "text": "613301756822"
+            }
+          ]
+        },
+        {
+          "id": "p23",
+          "kind": "positive",
+          "gold": [
+            {
+              "label": "gstin",
+              "text": "02LFLCR9831T5ZT"
+            }
+          ],
+          "pred": [
+            {
+              "label": "gstin",
+              "text": "02LFLCR9831T5ZT"
+            }
+          ]
+        },
+        {
+          "id": "p24",
+          "kind": "positive",
+          "gold": [
+            {
+              "label": "person",
+              "text": "Ramesh Gupta"
+            },
+            {
+              "label": "phone",
+              "text": "+91 98939 49482"
+            }
+          ],
+          "pred": [
+            {
+              "label": "phone",
+              "text": "+91 98939 49482"
+            }
+          ]
+        },
+        {
+          "id": "p25",
+          "kind": "positive",
+          "gold": [
+            {
+              "label": "upi",
+              "text": "verma.stores@okaxis"
+            },
+            {
+              "label": "phone",
+              "text": "+91 94162 10521"
+            }
+          ],
+          "pred": [
+            {
+              "label": "upi",
+              "text": "verma.stores@okaxis"
+            },
+            {
+              "label": "phone",
+              "text": "+91 94162 10521"
+            }
+          ]
+        },
+        {
+          "id": "p26",
+          "kind": "positive",
+          "gold": [
+            {
+              "label": "person",
+              "text": "Anita Desai"
+            },
+            {
+              "label": "pan",
+              "text": "QKIPS1452I"
+            }
+          ],
+          "pred": [
+            {
+              "label": "pan",
+              "text": "QKIPS1452I"
+            }
+          ]
+        },
+        {
+          "id": "p27",
+          "kind": "positive",
+          "gold": [
+            {
+              "label": "email",
+              "text": "ledger@example.in"
+            }
+          ],
+          "pred": [
+            {
+              "label": "email",
+              "text": "ledger@example.in"
+            }
+          ]
+        },
+        {
+          "id": "p28",
+          "kind": "positive",
+          "gold": [
+            {
+              "label": "api_key",
+              "text": "sk_fake_000000000000000000000000"
+            }
+          ],
+          "pred": [
+            {
+              "label": "api_key",
+              "text": "sk_fake_000000000000000000000000"
+            }
+          ]
+        },
+        {
+          "id": "p29",
+          "kind": "positive",
+          "gold": [
+            {
+              "label": "token",
+              "text": "00000000000000000000000000000000000000000000"
+            }
+          ],
+          "pred": [
+            {
+              "label": "token",
+              "text": "00000000000000000000000000000000000000000000"
+            }
+          ]
+        },
+        {
+          "id": "p30",
+          "kind": "positive",
+          "gold": [
+            {
+              "label": "gstin",
+              "text": "22GRBCX1291D1ZM"
+            }
+          ],
+          "pred": [
+            {
+              "label": "gstin",
+              "text": "22GRBCX1291D1ZM"
+            }
+          ]
+        },
+        {
+          "id": "p31",
+          "kind": "negative",
+          "gold": [],
+          "pred": [
+            {
+              "label": "aadhaar",
+              "text": "485940692566"
+            }
+          ]
+        },
+        {
+          "id": "p32",
+          "kind": "negative",
+          "gold": [],
+          "pred": [
+            {
+              "label": "aadhaar",
+              "text": "836322808864"
+            }
+          ]
+        },
+        {
+          "id": "p33",
+          "kind": "negative",
+          "gold": [],
+          "pred": []
+        },
+        {
+          "id": "p34",
+          "kind": "negative",
+          "gold": [],
+          "pred": []
+        },
+        {
+          "id": "p35",
+          "kind": "negative",
+          "gold": [],
+          "pred": []
+        },
+        {
+          "id": "p36",
+          "kind": "negative",
+          "gold": [],
+          "pred": [
+            {
+              "label": "aadhaar",
+              "text": "432198765012"
+            }
+          ]
+        },
+        {
+          "id": "p37",
+          "kind": "negative",
+          "gold": [],
+          "pred": []
+        },
+        {
+          "id": "p38",
+          "kind": "negative",
+          "gold": [],
+          "pred": []
+        },
+        {
+          "id": "p39",
+          "kind": "negative",
+          "gold": [],
+          "pred": []
+        },
+        {
+          "id": "p40",
+          "kind": "negative",
+          "gold": [],
+          "pred": [
+            {
+              "label": "phone",
+              "text": "9876543210"
+            }
+          ]
+        },
+        {
+          "id": "p41",
+          "kind": "negative",
+          "gold": [],
+          "pred": []
+        },
+        {
+          "id": "p42",
+          "kind": "negative",
+          "gold": [],
+          "pred": []
+        },
+        {
+          "id": "p43",
+          "kind": "negative",
+          "gold": [],
+          "pred": []
+        },
+        {
+          "id": "p44",
+          "kind": "negative",
+          "gold": [],
+          "pred": []
+        },
+        {
+          "id": "p45",
+          "kind": "negative",
+          "gold": [],
+          "pred": []
+        },
+        {
+          "id": "p46",
+          "kind": "negative",
+          "gold": [],
+          "pred": []
+        },
+        {
+          "id": "p47",
+          "kind": "negative",
+          "gold": [],
+          "pred": []
+        },
+        {
+          "id": "p48",
+          "kind": "negative",
+          "gold": [],
+          "pred": []
+        }
+      ]
+    },
+    "regex_plus_checksum": {
+      "strict_label_and_text": {
+        "precision": 0.972,
+        "recall": 0.946,
+        "f1": 0.959,
+        "tp": 35,
+        "fp": 1,
+        "fn": 2
+      },
+      "text_only_recall": 0.946,
+      "negative_lines_with_false_alarm": "1/18",
+      "per_label_recall": {
+        "aadhaar": "5/5",
+        "api_key": "3/3",
+        "bank_account": "1/1",
+        "email": "4/4",
+        "gstin": "4/4",
+        "ifsc": "1/1",
+        "pan": "5/5",
+        "person": "0/2",
+        "phone": "6/6",
+        "token": "3/3",
+        "upi": "3/3"
+      },
+      "ms_per_line": 0.0101,
+      "per_line": [
+        {
+          "id": "p01",
+          "kind": "positive",
+          "gold": [
+            {
+              "label": "aadhaar",
+              "text": "358813998697"
+            }
+          ],
+          "pred": [
+            {
+              "label": "aadhaar",
+              "text": "358813998697"
+            }
+          ]
+        },
+        {
+          "id": "p02",
+          "kind": "positive",
+          "gold": [
+            {
+              "label": "pan",
+              "text": "RXYPY7973A"
+            }
+          ],
+          "pred": [
+            {
+              "label": "pan",
+              "text": "RXYPY7973A"
+            }
+          ]
+        },
+        {
+          "id": "p03",
+          "kind": "positive",
+          "gold": [
+            {
+              "label": "gstin",
+              "text": "06DJDCO0753M5ZM"
+            },
+            {
+              "label": "email",
+              "text": "accounts@example.com"
+            }
+          ],
+          "pred": [
+            {
+              "label": "gstin",
+              "text": "06DJDCO0753M5ZM"
+            },
+            {
+              "label": "email",
+              "text": "accounts@example.com"
+            }
+          ]
+        },
+        {
+          "id": "p04",
+          "kind": "positive",
+          "gold": [
+            {
+              "label": "phone",
+              "text": "+91 95568 15188"
+            }
+          ],
+          "pred": [
+            {
+              "label": "phone",
+              "text": "+91 95568 15188"
+            }
+          ]
+        },
+        {
+          "id": "p05",
+          "kind": "positive",
+          "gold": [
+            {
+              "label": "upi",
+              "text": "ravi.test@okicici"
+            }
+          ],
+          "pred": [
+            {
+              "label": "upi",
+              "text": "ravi.test@okicici"
+            }
+          ]
+        },
+        {
+          "id": "p06",
+          "kind": "positive",
+          "gold": [
+            {
+              "label": "api_key",
+              "text": "sk_fake_00000000000000000000000000000000000"
+            }
+          ],
+          "pred": [
+            {
+              "label": "api_key",
+              "text": "sk_fake_00000000000000000000000000000000000"
+            }
+          ]
+        },
+        {
+          "id": "p07",
+          "kind": "positive",
+          "gold": [
+            {
+              "label": "api_key",
+              "text": "FAKE_000000000000000"
+            }
+          ],
+          "pred": [
+            {
+              "label": "api_key",
+              "text": "FAKE_000000000000000"
+            }
+          ]
+        },
+        {
+          "id": "p08",
+          "kind": "positive",
+          "gold": [
+            {
+              "label": "token",
+              "text": "eyJRET79IqJzQtJZPGSEZ4z.Bms1racjP4M9DZH7Fx6mqSFDGX0FZB.JQ6c1suD6ZgCSTY9GqC7"
+            }
+          ],
+          "pred": [
+            {
+              "label": "token",
+              "text": "eyJRET79IqJzQtJZPGSEZ4z.Bms1racjP4M9DZH7Fx6mqSFDGX0FZB.JQ6c1suD6ZgCSTY9GqC7"
+            }
+          ]
+        },
+        {
+          "id": "p09",
+          "kind": "positive",
+          "gold": [
+            {
+              "label": "token",
+              "text": "fake_00000000000000000000000000000000000"
+            }
+          ],
+          "pred": [
+            {
+              "label": "token",
+              "text": "fake_00000000000000000000000000000000000"
+            }
+          ]
+        },
+        {
+          "id": "p10",
+          "kind": "positive",
+          "gold": [
+            {
+              "label": "email",
+              "text": "priya.test@example.in"
+            },
+            {
+              "label": "phone",
+              "text": "+91 99084 52059"
+            }
+          ],
+          "pred": [
+            {
+              "label": "email",
+              "text": "priya.test@example.in"
+            },
+            {
+              "label": "phone",
+              "text": "+91 99084 52059"
+            }
+          ]
+        },
+        {
+          "id": "p11",
+          "kind": "positive",
+          "gold": [
+            {
+              "label": "aadhaar",
+              "text": "9283 7929 8410"
+            }
+          ],
+          "pred": [
+            {
+              "label": "aadhaar",
+              "text": "9283 7929 8410"
+            }
+          ]
+        },
+        {
+          "id": "p12",
+          "kind": "positive",
+          "gold": [
+            {
+              "label": "pan",
+              "text": "NVFPE9486M"
+            },
+            {
+              "label": "aadhaar",
+              "text": "483601610556"
+            }
+          ],
+          "pred": [
+            {
+              "label": "aadhaar",
+              "text": "483601610556"
+            },
+            {
+              "label": "pan",
+              "text": "NVFPE9486M"
+            }
+          ]
+        },
+        {
+          "id": "p13",
+          "kind": "positive",
+          "gold": [
+            {
+              "label": "email",
+              "text": "rahul.qa@example.com"
+            }
+          ],
+          "pred": [
+            {
+              "label": "email",
+              "text": "rahul.qa@example.com"
+            }
+          ]
+        },
+        {
+          "id": "p14",
+          "kind": "positive",
+          "gold": [
+            {
+              "label": "phone",
+              "text": "+91 90087 54751"
+            }
+          ],
+          "pred": [
+            {
+              "label": "phone",
+              "text": "+91 90087 54751"
+            }
+          ]
+        },
+        {
+          "id": "p15",
+          "kind": "positive",
+          "gold": [
+            {
+              "label": "ifsc",
+              "text": "HDFC0001234"
+            },
+            {
+              "label": "bank_account",
+              "text": "50100779922983"
+            }
+          ],
+          "pred": [
+            {
+              "label": "ifsc",
+              "text": "HDFC0001234"
+            },
+            {
+              "label": "bank_account",
+              "text": "50100779922983"
+            }
+          ]
+        },
+        {
+          "id": "p16",
+          "kind": "positive",
+          "gold": [
+            {
+              "label": "gstin",
+              "text": "28TKOCT3186B4ZX"
+            }
+          ],
+          "pred": [
+            {
+              "label": "gstin",
+              "text": "28TKOCT3186B4ZX"
+            }
+          ]
+        },
+        {
+          "id": "p17",
+          "kind": "positive",
+          "gold": [
+            {
+              "label": "upi",
+              "text": "sharmatraders@okhdfc"
+            }
+          ],
+          "pred": [
+            {
+              "label": "upi",
+              "text": "sharmatraders@okhdfc"
+            }
+          ]
+        },
+        {
+          "id": "p18",
+          "kind": "positive",
+          "gold": [
+            {
+              "label": "pan",
+              "text": "BURPB7370E"
+            }
+          ],
+          "pred": [
+            {
+              "label": "pan",
+              "text": "BURPB7370E"
+            }
+          ]
+        },
+        {
+          "id": "p19",
+          "kind": "positive",
+          "gold": [
+            {
+              "label": "aadhaar",
+              "text": "582226468612"
+            }
+          ],
+          "pred": [
+            {
+              "label": "aadhaar",
+              "text": "582226468612"
+            }
+          ]
+        },
+        {
+          "id": "p20",
+          "kind": "positive",
+          "gold": [
+            {
+              "label": "phone",
+              "text": "+91 96425 24776"
+            }
+          ],
+          "pred": [
+            {
+              "label": "phone",
+              "text": "+91 96425 24776"
+            }
+          ]
+        },
+        {
+          "id": "p21",
+          "kind": "positive",
+          "gold": [
+            {
+              "label": "pan",
+              "text": "JOFPK8771Q"
+            }
+          ],
+          "pred": [
+            {
+              "label": "pan",
+              "text": "JOFPK8771Q"
+            }
+          ]
+        },
+        {
+          "id": "p22",
+          "kind": "positive",
+          "gold": [
+            {
+              "label": "aadhaar",
+              "text": "613301756822"
+            }
+          ],
+          "pred": [
+            {
+              "label": "aadhaar",
+              "text": "613301756822"
+            }
+          ]
+        },
+        {
+          "id": "p23",
+          "kind": "positive",
+          "gold": [
+            {
+              "label": "gstin",
+              "text": "02LFLCR9831T5ZT"
+            }
+          ],
+          "pred": [
+            {
+              "label": "gstin",
+              "text": "02LFLCR9831T5ZT"
+            }
+          ]
+        },
+        {
+          "id": "p24",
+          "kind": "positive",
+          "gold": [
+            {
+              "label": "person",
+              "text": "Ramesh Gupta"
+            },
+            {
+              "label": "phone",
+              "text": "+91 98939 49482"
+            }
+          ],
+          "pred": [
+            {
+              "label": "phone",
+              "text": "+91 98939 49482"
+            }
+          ]
+        },
+        {
+          "id": "p25",
+          "kind": "positive",
+          "gold": [
+            {
+              "label": "upi",
+              "text": "verma.stores@okaxis"
+            },
+            {
+              "label": "phone",
+              "text": "+91 94162 10521"
+            }
+          ],
+          "pred": [
+            {
+              "label": "upi",
+              "text": "verma.stores@okaxis"
+            },
+            {
+              "label": "phone",
+              "text": "+91 94162 10521"
+            }
+          ]
+        },
+        {
+          "id": "p26",
+          "kind": "positive",
+          "gold": [
+            {
+              "label": "person",
+              "text": "Anita Desai"
+            },
+            {
+              "label": "pan",
+              "text": "QKIPS1452I"
+            }
+          ],
+          "pred": [
+            {
+              "label": "pan",
+              "text": "QKIPS1452I"
+            }
+          ]
+        },
+        {
+          "id": "p27",
+          "kind": "positive",
+          "gold": [
+            {
+              "label": "email",
+              "text": "ledger@example.in"
+            }
+          ],
+          "pred": [
+            {
+              "label": "email",
+              "text": "ledger@example.in"
+            }
+          ]
+        },
+        {
+          "id": "p28",
+          "kind": "positive",
+          "gold": [
+            {
+              "label": "api_key",
+              "text": "sk_fake_000000000000000000000000"
+            }
+          ],
+          "pred": [
+            {
+              "label": "api_key",
+              "text": "sk_fake_000000000000000000000000"
+            }
+          ]
+        },
+        {
+          "id": "p29",
+          "kind": "positive",
+          "gold": [
+            {
+              "label": "token",
+              "text": "00000000000000000000000000000000000000000000"
+            }
+          ],
+          "pred": [
+            {
+              "label": "token",
+              "text": "00000000000000000000000000000000000000000000"
+            }
+          ]
+        },
+        {
+          "id": "p30",
+          "kind": "positive",
+          "gold": [
+            {
+              "label": "gstin",
+              "text": "22GRBCX1291D1ZM"
+            }
+          ],
+          "pred": [
+            {
+              "label": "gstin",
+              "text": "22GRBCX1291D1ZM"
+            }
+          ]
+        },
+        {
+          "id": "p31",
+          "kind": "negative",
+          "gold": [],
+          "pred": []
+        },
+        {
+          "id": "p32",
+          "kind": "negative",
+          "gold": [],
+          "pred": []
+        },
+        {
+          "id": "p33",
+          "kind": "negative",
+          "gold": [],
+          "pred": []
+        },
+        {
+          "id": "p34",
+          "kind": "negative",
+          "gold": [],
+          "pred": []
+        },
+        {
+          "id": "p35",
+          "kind": "negative",
+          "gold": [],
+          "pred": []
+        },
+        {
+          "id": "p36",
+          "kind": "negative",
+          "gold": [],
+          "pred": []
+        },
+        {
+          "id": "p37",
+          "kind": "negative",
+          "gold": [],
+          "pred": []
+        },
+        {
+          "id": "p38",
+          "kind": "negative",
+          "gold": [],
+          "pred": []
+        },
+        {
+          "id": "p39",
+          "kind": "negative",
+          "gold": [],
+          "pred": []
+        },
+        {
+          "id": "p40",
+          "kind": "negative",
+          "gold": [],
+          "pred": [
+            {
+              "label": "phone",
+              "text": "9876543210"
+            }
+          ]
+        },
+        {
+          "id": "p41",
+          "kind": "negative",
+          "gold": [],
+          "pred": []
+        },
+        {
+          "id": "p42",
+          "kind": "negative",
+          "gold": [],
+          "pred": []
+        },
+        {
+          "id": "p43",
+          "kind": "negative",
+          "gold": [],
+          "pred": []
+        },
+        {
+          "id": "p44",
+          "kind": "negative",
+          "gold": [],
+          "pred": []
+        },
+        {
+          "id": "p45",
+          "kind": "negative",
+          "gold": [],
+          "pred": []
+        },
+        {
+          "id": "p46",
+          "kind": "negative",
+          "gold": [],
+          "pred": []
+        },
+        {
+          "id": "p47",
+          "kind": "negative",
+          "gold": [],
+          "pred": []
+        },
+        {
+          "id": "p48",
+          "kind": "negative",
+          "gold": [],
+          "pred": []
+        }
+      ]
+    }
+  },
+  "note": "person names are not detectable by regex; they count as misses (fn) by design."
+}

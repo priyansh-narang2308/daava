@@ -1,0 +1,1475 @@
+{
+  "reference_date": "2026-11-10",
+  "dev": {
+    "summary": {
+      "n": 40,
+      "field_prf": {
+        "amounts": {
+          "precision": 0.893,
+          "recall": 1.0,
+          "f1": 0.943,
+          "tp": 25,
+          "fp": 3,
+          "fn": 0
+        },
+        "dates": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "tp": 17,
+          "fp": 0,
+          "fn": 0
+        },
+        "refs": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "tp": 9,
+          "fp": 0,
+          "fn": 0
+        },
+        "quantities": {
+          "precision": 1.0,
+          "recall": 0.636,
+          "f1": 0.778,
+          "tp": 7,
+          "fp": 0,
+          "fn": 4
+        }
+      },
+      "line_exact_accuracy": {
+        "amounts": 0.95,
+        "dates": 1.0,
+        "refs": 1.0,
+        "quantities": 0.95
+      },
+      "type_accuracy": 0.95,
+      "by_lang": {
+        "en": {
+          "n": 16,
+          "type_ok": 14,
+          "amounts_exact": 15,
+          "dates_exact": 16
+        },
+        "hinglish": {
+          "n": 20,
+          "type_ok": 20,
+          "amounts_exact": 19,
+          "dates_exact": 20
+        },
+        "hi": {
+          "n": 4,
+          "type_ok": 4,
+          "amounts_exact": 4,
+          "dates_exact": 4
+        }
+      },
+      "ms_per_line": 0.048,
+      "not_covered": [
+        "parties (names/orgs)",
+        "technical entities",
+        "commitment flag",
+        "ambiguity flag"
+      ],
+      "caveat": "DEV SET: rules were written while reading these 40 lines, so this is an optimistic upper bound."
+    },
+    "per_line": [
+      {
+        "id": "e01",
+        "lang": "en",
+        "type_gold": "promise_to_pay",
+        "type_pred": "promise_to_pay",
+        "amounts_exact": true,
+        "amounts_pred": [
+          54000
+        ],
+        "amounts_gold": [
+          54000
+        ],
+        "dates_exact": true,
+        "dates_pred": [
+          "2026-11-16"
+        ],
+        "dates_gold": [
+          "2026-11-16"
+        ],
+        "refs_exact": true,
+        "refs_pred": [
+          "INV-2041"
+        ],
+        "refs_gold": [
+          "INV-2041"
+        ],
+        "quantities_exact": true,
+        "quantities_pred": [],
+        "quantities_gold": []
+      },
+      {
+        "id": "e02",
+        "lang": "hinglish",
+        "type_gold": "promise_to_pay",
+        "type_pred": "promise_to_pay",
+        "amounts_exact": true,
+        "amounts_pred": [
+          54000
+        ],
+        "amounts_gold": [
+          54000
+        ],
+        "dates_exact": true,
+        "dates_pred": [
+          "2026-11-16"
+        ],
+        "dates_gold": [
+          "2026-11-16"
+        ],
+        "refs_exact": true,
+        "refs_pred": [],
+        "refs_gold": [],
+        "quantities_exact": true,
+        "quantities_pred": [],
+        "quantities_gold": []
+      },
+      {
+        "id": "e03",
+        "lang": "hinglish",
+        "type_gold": "promise_to_pay",
+        "type_pred": "promise_to_pay",
+        "amounts_exact": true,
+        "amounts_pred": [
+          250000
+        ],
+        "amounts_gold": [
+          250000
+        ],
+        "dates_exact": true,
+        "dates_pred": [
+          "2026-11-15"
+        ],
+        "dates_gold": [
+          "2026-11-15"
+        ],
+        "refs_exact": true,
+        "refs_pred": [],
+        "refs_gold": [],
+        "quantities_exact": true,
+        "quantities_pred": [],
+        "quantities_gold": []
+      },
+      {
+        "id": "e04",
+        "lang": "hi",
+        "type_gold": "other",
+        "type_pred": "other",
+        "amounts_exact": true,
+        "amounts_pred": [
+          54000
+        ],
+        "amounts_gold": [
+          54000
+        ],
+        "dates_exact": true,
+        "dates_pred": [],
+        "dates_gold": [],
+        "refs_exact": true,
+        "refs_pred": [],
+        "refs_gold": [],
+        "quantities_exact": true,
+        "quantities_pred": [],
+        "quantities_gold": []
+      },
+      {
+        "id": "e05",
+        "lang": "hinglish",
+        "type_gold": "payment_claim",
+        "type_pred": "payment_claim",
+        "amounts_exact": true,
+        "amounts_pred": [
+          25000
+        ],
+        "amounts_gold": [
+          25000
+        ],
+        "dates_exact": true,
+        "dates_pred": [
+          "2026-11-09"
+        ],
+        "dates_gold": [
+          "2026-11-09"
+        ],
+        "refs_exact": true,
+        "refs_pred": [],
+        "refs_gold": [],
+        "quantities_exact": true,
+        "quantities_pred": [],
+        "quantities_gold": []
+      },
+      {
+        "id": "e06",
+        "lang": "en",
+        "type_gold": "payment_claim",
+        "type_pred": "payment_claim",
+        "amounts_exact": true,
+        "amounts_pred": [
+          25000
+        ],
+        "amounts_gold": [
+          25000
+        ],
+        "dates_exact": true,
+        "dates_pred": [
+          "2026-11-05"
+        ],
+        "dates_gold": [
+          "2026-11-05"
+        ],
+        "refs_exact": true,
+        "refs_pred": [
+          "432198765012"
+        ],
+        "refs_gold": [
+          "432198765012"
+        ],
+        "quantities_exact": true,
+        "quantities_pred": [],
+        "quantities_gold": []
+      },
+      {
+        "id": "e07",
+        "lang": "hinglish",
+        "type_gold": "dispute",
+        "type_pred": "dispute",
+        "amounts_exact": true,
+        "amounts_pred": [
+          405,
+          420
+        ],
+        "amounts_gold": [
+          405,
+          420
+        ],
+        "dates_exact": true,
+        "dates_pred": [],
+        "dates_gold": [],
+        "refs_exact": true,
+        "refs_pred": [],
+        "refs_gold": [],
+        "quantities_exact": true,
+        "quantities_pred": [],
+        "quantities_gold": []
+      },
+      {
+        "id": "e08",
+        "lang": "hi",
+        "type_gold": "dispute",
+        "type_pred": "dispute",
+        "amounts_exact": true,
+        "amounts_pred": [
+          405,
+          420
+        ],
+        "amounts_gold": [
+          405,
+          420
+        ],
+        "dates_exact": true,
+        "dates_pred": [],
+        "dates_gold": [],
+        "refs_exact": true,
+        "refs_pred": [],
+        "refs_gold": [],
+        "quantities_exact": true,
+        "quantities_pred": [],
+        "quantities_gold": []
+      },
+      {
+        "id": "e09",
+        "lang": "hinglish",
+        "type_gold": "dispute",
+        "type_pred": "dispute",
+        "amounts_exact": false,
+        "amounts_pred": [
+          190,
+          210
+        ],
+        "amounts_gold": [],
+        "dates_exact": true,
+        "dates_pred": [],
+        "dates_gold": [],
+        "refs_exact": true,
+        "refs_pred": [
+          "INV-2014"
+        ],
+        "refs_gold": [
+          "INV-2014"
+        ],
+        "quantities_exact": false,
+        "quantities_pred": [],
+        "quantities_gold": [
+          20,
+          190,
+          210
+        ]
+      },
+      {
+        "id": "e10",
+        "lang": "en",
+        "type_gold": "order",
+        "type_pred": "order",
+        "amounts_exact": true,
+        "amounts_pred": [],
+        "amounts_gold": [],
+        "dates_exact": true,
+        "dates_pred": [
+          "2026-11-12"
+        ],
+        "dates_gold": [
+          "2026-11-12"
+        ],
+        "refs_exact": true,
+        "refs_pred": [],
+        "refs_gold": [],
+        "quantities_exact": true,
+        "quantities_pred": [
+          80
+        ],
+        "quantities_gold": [
+          80
+        ]
+      },
+      {
+        "id": "e11",
+        "lang": "hinglish",
+        "type_gold": "order",
+        "type_pred": "order",
+        "amounts_exact": true,
+        "amounts_pred": [],
+        "amounts_gold": [],
+        "dates_exact": true,
+        "dates_pred": [
+          "2026-11-12"
+        ],
+        "dates_gold": [
+          "2026-11-12"
+        ],
+        "refs_exact": true,
+        "refs_pred": [],
+        "refs_gold": [],
+        "quantities_exact": true,
+        "quantities_pred": [
+          80
+        ],
+        "quantities_gold": [
+          80
+        ]
+      },
+      {
+        "id": "e12",
+        "lang": "hi",
+        "type_gold": "order",
+        "type_pred": "order",
+        "amounts_exact": true,
+        "amounts_pred": [],
+        "amounts_gold": [],
+        "dates_exact": true,
+        "dates_pred": [
+          "2026-11-12"
+        ],
+        "dates_gold": [
+          "2026-11-12"
+        ],
+        "refs_exact": true,
+        "refs_pred": [],
+        "refs_gold": [],
+        "quantities_exact": true,
+        "quantities_pred": [
+          80
+        ],
+        "quantities_gold": [
+          80
+        ]
+      },
+      {
+        "id": "e13",
+        "lang": "en",
+        "type_gold": "other",
+        "type_pred": "dispute",
+        "amounts_exact": true,
+        "amounts_pred": [
+          18000
+        ],
+        "amounts_gold": [
+          18000
+        ],
+        "dates_exact": true,
+        "dates_pred": [
+          "2026-10-28"
+        ],
+        "dates_gold": [
+          "2026-10-28"
+        ],
+        "refs_exact": true,
+        "refs_pred": [
+          "CN-118",
+          "INV-2041"
+        ],
+        "refs_gold": [
+          "CN-118",
+          "INV-2041"
+        ],
+        "quantities_exact": false,
+        "quantities_pred": [],
+        "quantities_gold": [
+          40
+        ]
+      },
+      {
+        "id": "e14",
+        "lang": "hinglish",
+        "type_gold": "dispute",
+        "type_pred": "dispute",
+        "amounts_exact": true,
+        "amounts_pred": [],
+        "amounts_gold": [],
+        "dates_exact": true,
+        "dates_pred": [],
+        "dates_gold": [],
+        "refs_exact": true,
+        "refs_pred": [],
+        "refs_gold": [],
+        "quantities_exact": true,
+        "quantities_pred": [
+          40
+        ],
+        "quantities_gold": [
+          40
+        ]
+      },
+      {
+        "id": "e15",
+        "lang": "hinglish",
+        "type_gold": "payment_claim",
+        "type_pred": "payment_claim",
+        "amounts_exact": true,
+        "amounts_pred": [
+          12400
+        ],
+        "amounts_gold": [
+          12400
+        ],
+        "dates_exact": true,
+        "dates_pred": [],
+        "dates_gold": [],
+        "refs_exact": true,
+        "refs_pred": [],
+        "refs_gold": [],
+        "quantities_exact": true,
+        "quantities_pred": [],
+        "quantities_gold": []
+      },
+      {
+        "id": "e16",
+        "lang": "en",
+        "type_gold": "price_talk",
+        "type_pred": "price_talk",
+        "amounts_exact": true,
+        "amounts_pred": [
+          410
+        ],
+        "amounts_gold": [
+          410
+        ],
+        "dates_exact": true,
+        "dates_pred": [
+          "2026-12-01"
+        ],
+        "dates_gold": [
+          "2026-12-01"
+        ],
+        "refs_exact": true,
+        "refs_pred": [],
+        "refs_gold": [],
+        "quantities_exact": true,
+        "quantities_pred": [
+          100
+        ],
+        "quantities_gold": [
+          100
+        ]
+      },
+      {
+        "id": "e17",
+        "lang": "hinglish",
+        "type_gold": "price_talk",
+        "type_pred": "price_talk",
+        "amounts_exact": true,
+        "amounts_pred": [
+          410
+        ],
+        "amounts_gold": [
+          410
+        ],
+        "dates_exact": true,
+        "dates_pred": [
+          "2026-12-01"
+        ],
+        "dates_gold": [
+          "2026-12-01"
+        ],
+        "refs_exact": true,
+        "refs_pred": [],
+        "refs_gold": [],
+        "quantities_exact": true,
+        "quantities_pred": [],
+        "quantities_gold": []
+      },
+      {
+        "id": "e18",
+        "lang": "hinglish",
+        "type_gold": "promise_to_pay",
+        "type_pred": "promise_to_pay",
+        "amounts_exact": true,
+        "amounts_pred": [
+          125000,
+          150000
+        ],
+        "amounts_gold": [
+          125000,
+          150000
+        ],
+        "dates_exact": true,
+        "dates_pred": [
+          "2026-11-30"
+        ],
+        "dates_gold": [
+          "2026-11-30"
+        ],
+        "refs_exact": true,
+        "refs_pred": [],
+        "refs_gold": [],
+        "quantities_exact": true,
+        "quantities_pred": [],
+        "quantities_gold": []
+      },
+      {
+        "id": "e19",
+        "lang": "hinglish",
+        "type_gold": "price_talk",
+        "type_pred": "price_talk",
+        "amounts_exact": true,
+        "amounts_pred": [
+          3500
+        ],
+        "amounts_gold": [
+          3500
+        ],
+        "dates_exact": true,
+        "dates_pred": [],
+        "dates_gold": [],
+        "refs_exact": true,
+        "refs_pred": [],
+        "refs_gold": [],
+        "quantities_exact": true,
+        "quantities_pred": [],
+        "quantities_gold": []
+      },
+      {
+        "id": "e20",
+        "lang": "en",
+        "type_gold": "other",
+        "type_pred": "other",
+        "amounts_exact": true,
+        "amounts_pred": [
+          371100
+        ],
+        "amounts_gold": [
+          371100
+        ],
+        "dates_exact": true,
+        "dates_pred": [
+          "2026-10-31"
+        ],
+        "dates_gold": [
+          "2026-10-31"
+        ],
+        "refs_exact": true,
+        "refs_pred": [],
+        "refs_gold": [],
+        "quantities_exact": true,
+        "quantities_pred": [],
+        "quantities_gold": []
+      },
+      {
+        "id": "e21",
+        "lang": "hinglish",
+        "type_gold": "promise_to_pay",
+        "type_pred": "promise_to_pay",
+        "amounts_exact": true,
+        "amounts_pred": [],
+        "amounts_gold": [],
+        "dates_exact": true,
+        "dates_pred": [
+          "2026-11-11"
+        ],
+        "dates_gold": [
+          "2026-11-11"
+        ],
+        "refs_exact": true,
+        "refs_pred": [],
+        "refs_gold": [],
+        "quantities_exact": true,
+        "quantities_pred": [],
+        "quantities_gold": []
+      },
+      {
+        "id": "e22",
+        "lang": "hinglish",
+        "type_gold": "promise_to_pay",
+        "type_pred": "promise_to_pay",
+        "amounts_exact": true,
+        "amounts_pred": [],
+        "amounts_gold": [],
+        "dates_exact": true,
+        "dates_pred": [],
+        "dates_gold": [],
+        "refs_exact": true,
+        "refs_pred": [],
+        "refs_gold": [],
+        "quantities_exact": true,
+        "quantities_pred": [],
+        "quantities_gold": []
+      },
+      {
+        "id": "e23",
+        "lang": "hinglish",
+        "type_gold": "promise_to_pay",
+        "type_pred": "promise_to_pay",
+        "amounts_exact": true,
+        "amounts_pred": [],
+        "amounts_gold": [],
+        "dates_exact": true,
+        "dates_pred": [],
+        "dates_gold": [],
+        "refs_exact": true,
+        "refs_pred": [],
+        "refs_gold": [],
+        "quantities_exact": true,
+        "quantities_pred": [],
+        "quantities_gold": []
+      },
+      {
+        "id": "e24",
+        "lang": "en",
+        "type_gold": "payment_claim",
+        "type_pred": "payment_claim",
+        "amounts_exact": false,
+        "amounts_pred": [
+          45000,
+          50000
+        ],
+        "amounts_gold": [
+          45000
+        ],
+        "dates_exact": true,
+        "dates_pred": [],
+        "dates_gold": [],
+        "refs_exact": true,
+        "refs_pred": [],
+        "refs_gold": [],
+        "quantities_exact": true,
+        "quantities_pred": [],
+        "quantities_gold": []
+      },
+      {
+        "id": "e25",
+        "lang": "en",
+        "type_gold": "payment_claim",
+        "type_pred": "payment_claim",
+        "amounts_exact": true,
+        "amounts_pred": [],
+        "amounts_gold": [],
+        "dates_exact": true,
+        "dates_pred": [],
+        "dates_gold": [],
+        "refs_exact": true,
+        "refs_pred": [
+          "INV-2041"
+        ],
+        "refs_gold": [
+          "INV-2041"
+        ],
+        "quantities_exact": true,
+        "quantities_pred": [],
+        "quantities_gold": []
+      },
+      {
+        "id": "e26",
+        "lang": "hi",
+        "type_gold": "promise_to_pay",
+        "type_pred": "promise_to_pay",
+        "amounts_exact": true,
+        "amounts_pred": [
+          25000
+        ],
+        "amounts_gold": [
+          25000
+        ],
+        "dates_exact": true,
+        "dates_pred": [
+          "2026-11-12"
+        ],
+        "dates_gold": [
+          "2026-11-12"
+        ],
+        "refs_exact": true,
+        "refs_pred": [],
+        "refs_gold": [],
+        "quantities_exact": true,
+        "quantities_pred": [],
+        "quantities_gold": []
+      },
+      {
+        "id": "e27",
+        "lang": "en",
+        "type_gold": "other",
+        "type_pred": "other",
+        "amounts_exact": true,
+        "amounts_pred": [],
+        "amounts_gold": [],
+        "dates_exact": true,
+        "dates_pred": [],
+        "dates_gold": [],
+        "refs_exact": true,
+        "refs_pred": [],
+        "refs_gold": [],
+        "quantities_exact": true,
+        "quantities_pred": [],
+        "quantities_gold": []
+      },
+      {
+        "id": "e28",
+        "lang": "hinglish",
+        "type_gold": "order",
+        "type_pred": "order",
+        "amounts_exact": true,
+        "amounts_pred": [],
+        "amounts_gold": [],
+        "dates_exact": true,
+        "dates_pred": [],
+        "dates_gold": [],
+        "refs_exact": true,
+        "refs_pred": [],
+        "refs_gold": [],
+        "quantities_exact": true,
+        "quantities_pred": [],
+        "quantities_gold": []
+      },
+      {
+        "id": "e29",
+        "lang": "en",
+        "type_gold": "other",
+        "type_pred": "other",
+        "amounts_exact": true,
+        "amounts_pred": [],
+        "amounts_gold": [],
+        "dates_exact": true,
+        "dates_pred": [],
+        "dates_gold": [],
+        "refs_exact": true,
+        "refs_pred": [],
+        "refs_gold": [],
+        "quantities_exact": true,
+        "quantities_pred": [],
+        "quantities_gold": []
+      },
+      {
+        "id": "e30",
+        "lang": "en",
+        "type_gold": "other",
+        "type_pred": "other",
+        "amounts_exact": true,
+        "amounts_pred": [],
+        "amounts_gold": [],
+        "dates_exact": true,
+        "dates_pred": [],
+        "dates_gold": [],
+        "refs_exact": true,
+        "refs_pred": [],
+        "refs_gold": [],
+        "quantities_exact": true,
+        "quantities_pred": [],
+        "quantities_gold": []
+      },
+      {
+        "id": "e31",
+        "lang": "en",
+        "type_gold": "other",
+        "type_pred": "order",
+        "amounts_exact": true,
+        "amounts_pred": [],
+        "amounts_gold": [],
+        "dates_exact": true,
+        "dates_pred": [],
+        "dates_gold": [],
+        "refs_exact": true,
+        "refs_pred": [],
+        "refs_gold": [],
+        "quantities_exact": true,
+        "quantities_pred": [],
+        "quantities_gold": []
+      },
+      {
+        "id": "e32",
+        "lang": "hinglish",
+        "type_gold": "order",
+        "type_pred": "order",
+        "amounts_exact": true,
+        "amounts_pred": [
+          240000
+        ],
+        "amounts_gold": [
+          240000
+        ],
+        "dates_exact": true,
+        "dates_pred": [],
+        "dates_gold": [],
+        "refs_exact": true,
+        "refs_pred": [],
+        "refs_gold": [],
+        "quantities_exact": true,
+        "quantities_pred": [],
+        "quantities_gold": []
+      },
+      {
+        "id": "e33",
+        "lang": "en",
+        "type_gold": "other",
+        "type_pred": "other",
+        "amounts_exact": true,
+        "amounts_pred": [],
+        "amounts_gold": [],
+        "dates_exact": true,
+        "dates_pred": [],
+        "dates_gold": [],
+        "refs_exact": true,
+        "refs_pred": [],
+        "refs_gold": [],
+        "quantities_exact": true,
+        "quantities_pred": [],
+        "quantities_gold": []
+      },
+      {
+        "id": "e34",
+        "lang": "hinglish",
+        "type_gold": "dispute",
+        "type_pred": "dispute",
+        "amounts_exact": true,
+        "amounts_pred": [],
+        "amounts_gold": [],
+        "dates_exact": true,
+        "dates_pred": [],
+        "dates_gold": [],
+        "refs_exact": true,
+        "refs_pred": [
+          "INV-2077"
+        ],
+        "refs_gold": [
+          "INV-2077"
+        ],
+        "quantities_exact": true,
+        "quantities_pred": [],
+        "quantities_gold": []
+      },
+      {
+        "id": "e35",
+        "lang": "en",
+        "type_gold": "promise_to_pay",
+        "type_pred": "promise_to_pay",
+        "amounts_exact": true,
+        "amounts_pred": [
+          30000,
+          120000
+        ],
+        "amounts_gold": [
+          30000,
+          120000
+        ],
+        "dates_exact": true,
+        "dates_pred": [
+          "2026-11-20"
+        ],
+        "dates_gold": [
+          "2026-11-20"
+        ],
+        "refs_exact": true,
+        "refs_pred": [],
+        "refs_gold": [],
+        "quantities_exact": true,
+        "quantities_pred": [],
+        "quantities_gold": []
+      },
+      {
+        "id": "e36",
+        "lang": "hinglish",
+        "type_gold": "dispute",
+        "type_pred": "dispute",
+        "amounts_exact": true,
+        "amounts_pred": [],
+        "amounts_gold": [],
+        "dates_exact": true,
+        "dates_pred": [],
+        "dates_gold": [],
+        "refs_exact": true,
+        "refs_pred": [],
+        "refs_gold": [],
+        "quantities_exact": true,
+        "quantities_pred": [
+          5
+        ],
+        "quantities_gold": [
+          5
+        ]
+      },
+      {
+        "id": "e37",
+        "lang": "en",
+        "type_gold": "payment_claim",
+        "type_pred": "payment_claim",
+        "amounts_exact": true,
+        "amounts_pred": [
+          54000
+        ],
+        "amounts_gold": [
+          54000
+        ],
+        "dates_exact": true,
+        "dates_pred": [
+          "2026-11-09"
+        ],
+        "dates_gold": [
+          "2026-11-09"
+        ],
+        "refs_exact": true,
+        "refs_pred": [
+          "N314260012345"
+        ],
+        "refs_gold": [
+          "N314260012345"
+        ],
+        "quantities_exact": true,
+        "quantities_pred": [],
+        "quantities_gold": []
+      },
+      {
+        "id": "e38",
+        "lang": "hinglish",
+        "type_gold": "price_talk",
+        "type_pred": "price_talk",
+        "amounts_exact": true,
+        "amounts_pred": [
+          400
+        ],
+        "amounts_gold": [
+          400
+        ],
+        "dates_exact": true,
+        "dates_pred": [],
+        "dates_gold": [],
+        "refs_exact": true,
+        "refs_pred": [],
+        "refs_gold": [],
+        "quantities_exact": true,
+        "quantities_pred": [],
+        "quantities_gold": []
+      },
+      {
+        "id": "e39",
+        "lang": "en",
+        "type_gold": "dispute",
+        "type_pred": "dispute",
+        "amounts_exact": true,
+        "amounts_pred": [],
+        "amounts_gold": [],
+        "dates_exact": true,
+        "dates_pred": [],
+        "dates_gold": [],
+        "refs_exact": true,
+        "refs_pred": [
+          "DC-5531"
+        ],
+        "refs_gold": [
+          "DC-5531"
+        ],
+        "quantities_exact": true,
+        "quantities_pred": [
+          3
+        ],
+        "quantities_gold": [
+          3
+        ]
+      },
+      {
+        "id": "e40",
+        "lang": "hinglish",
+        "type_gold": "other",
+        "type_pred": "other",
+        "amounts_exact": true,
+        "amounts_pred": [],
+        "amounts_gold": [],
+        "dates_exact": true,
+        "dates_pred": [],
+        "dates_gold": [],
+        "refs_exact": true,
+        "refs_pred": [],
+        "refs_gold": [],
+        "quantities_exact": true,
+        "quantities_pred": [],
+        "quantities_gold": []
+      }
+    ]
+  },
+  "heldout": {
+    "summary": {
+      "n": 16,
+      "field_prf": {
+        "amounts": {
+          "precision": 0.889,
+          "recall": 0.8,
+          "f1": 0.842,
+          "tp": 8,
+          "fp": 1,
+          "fn": 2
+        },
+        "dates": {
+          "precision": 1.0,
+          "recall": 0.714,
+          "f1": 0.833,
+          "tp": 5,
+          "fp": 0,
+          "fn": 2
+        },
+        "refs": {
+          "precision": 1.0,
+          "recall": 0.6,
+          "f1": 0.75,
+          "tp": 3,
+          "fp": 0,
+          "fn": 2
+        },
+        "quantities": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "tp": 3,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      "line_exact_accuracy": {
+        "amounts": 0.812,
+        "dates": 0.875,
+        "refs": 0.875,
+        "quantities": 1.0
+      },
+      "type_accuracy": 0.375,
+      "by_lang": {
+        "hinglish": {
+          "n": 12,
+          "type_ok": 6,
+          "amounts_exact": 10,
+          "dates_exact": 11
+        },
+        "en": {
+          "n": 3,
+          "type_ok": 0,
+          "amounts_exact": 2,
+          "dates_exact": 2
+        },
+        "hi": {
+          "n": 1,
+          "type_ok": 0,
+          "amounts_exact": 1,
+          "dates_exact": 1
+        }
+      },
+      "caveat": "HELD-OUT: 16 lines written after the rules were frozen; scored once, rules not tuned on them."
+    },
+    "per_line": [
+      {
+        "id": "h01",
+        "lang": "hinglish",
+        "type_gold": "payment_claim",
+        "type_pred": "other",
+        "amounts_exact": true,
+        "amounts_pred": [
+          7500
+        ],
+        "amounts_gold": [
+          7500
+        ],
+        "dates_exact": false,
+        "dates_pred": [],
+        "dates_gold": [
+          "2026-11-10"
+        ],
+        "refs_exact": true,
+        "refs_pred": [],
+        "refs_gold": [],
+        "quantities_exact": true,
+        "quantities_pred": [],
+        "quantities_gold": []
+      },
+      {
+        "id": "h02",
+        "lang": "hinglish",
+        "type_gold": "promise_to_pay",
+        "type_pred": "other",
+        "amounts_exact": false,
+        "amounts_pred": [],
+        "amounts_gold": [
+          5000
+        ],
+        "dates_exact": true,
+        "dates_pred": [
+          "2026-11-13"
+        ],
+        "dates_gold": [
+          "2026-11-13"
+        ],
+        "refs_exact": true,
+        "refs_pred": [],
+        "refs_gold": [],
+        "quantities_exact": true,
+        "quantities_pred": [],
+        "quantities_gold": []
+      },
+      {
+        "id": "h03",
+        "lang": "en",
+        "type_gold": "order",
+        "type_pred": "other",
+        "amounts_exact": true,
+        "amounts_pred": [],
+        "amounts_gold": [],
+        "dates_exact": true,
+        "dates_pred": [
+          "2026-11-18"
+        ],
+        "dates_gold": [
+          "2026-11-18"
+        ],
+        "refs_exact": true,
+        "refs_pred": [],
+        "refs_gold": [],
+        "quantities_exact": true,
+        "quantities_pred": [
+          25
+        ],
+        "quantities_gold": [
+          25
+        ]
+      },
+      {
+        "id": "h04",
+        "lang": "hinglish",
+        "type_gold": "other",
+        "type_pred": "other",
+        "amounts_exact": true,
+        "amounts_pred": [
+          150000
+        ],
+        "amounts_gold": [
+          150000
+        ],
+        "dates_exact": true,
+        "dates_pred": [],
+        "dates_gold": [],
+        "refs_exact": true,
+        "refs_pred": [],
+        "refs_gold": [],
+        "quantities_exact": true,
+        "quantities_pred": [],
+        "quantities_gold": []
+      },
+      {
+        "id": "h05",
+        "lang": "hinglish",
+        "type_gold": "other",
+        "type_pred": "other",
+        "amounts_exact": true,
+        "amounts_pred": [
+          88200
+        ],
+        "amounts_gold": [
+          88200
+        ],
+        "dates_exact": true,
+        "dates_pred": [],
+        "dates_gold": [],
+        "refs_exact": true,
+        "refs_pred": [
+          "INV-2103",
+          "INV-2104"
+        ],
+        "refs_gold": [
+          "INV-2103",
+          "INV-2104"
+        ],
+        "quantities_exact": true,
+        "quantities_pred": [],
+        "quantities_gold": []
+      },
+      {
+        "id": "h06",
+        "lang": "hi",
+        "type_gold": "promise_to_pay",
+        "type_pred": "other",
+        "amounts_exact": true,
+        "amounts_pred": [
+          32000
+        ],
+        "amounts_gold": [
+          32000
+        ],
+        "dates_exact": true,
+        "dates_pred": [
+          "2026-11-16"
+        ],
+        "dates_gold": [
+          "2026-11-16"
+        ],
+        "refs_exact": true,
+        "refs_pred": [],
+        "refs_gold": [],
+        "quantities_exact": true,
+        "quantities_pred": [],
+        "quantities_gold": []
+      },
+      {
+        "id": "h07",
+        "lang": "hinglish",
+        "type_gold": "dispute",
+        "type_pred": "order",
+        "amounts_exact": true,
+        "amounts_pred": [],
+        "amounts_gold": [],
+        "dates_exact": true,
+        "dates_pred": [],
+        "dates_gold": [],
+        "refs_exact": true,
+        "refs_pred": [],
+        "refs_gold": [],
+        "quantities_exact": true,
+        "quantities_pred": [
+          12
+        ],
+        "quantities_gold": [
+          12
+        ]
+      },
+      {
+        "id": "h08",
+        "lang": "hinglish",
+        "type_gold": "price_talk",
+        "type_pred": "price_talk",
+        "amounts_exact": true,
+        "amounts_pred": [],
+        "amounts_gold": [],
+        "dates_exact": true,
+        "dates_pred": [],
+        "dates_gold": [],
+        "refs_exact": true,
+        "refs_pred": [],
+        "refs_gold": [],
+        "quantities_exact": true,
+        "quantities_pred": [],
+        "quantities_gold": []
+      },
+      {
+        "id": "h09",
+        "lang": "en",
+        "type_gold": "payment_claim",
+        "type_pred": "other",
+        "amounts_exact": true,
+        "amounts_pred": [
+          210000
+        ],
+        "amounts_gold": [
+          210000
+        ],
+        "dates_exact": false,
+        "dates_pred": [],
+        "dates_gold": [
+          "2026-11-10"
+        ],
+        "refs_exact": true,
+        "refs_pred": [
+          "987612340001"
+        ],
+        "refs_gold": [
+          "987612340001"
+        ],
+        "quantities_exact": true,
+        "quantities_pred": [],
+        "quantities_gold": []
+      },
+      {
+        "id": "h10",
+        "lang": "hinglish",
+        "type_gold": "other",
+        "type_pred": "other",
+        "amounts_exact": true,
+        "amounts_pred": [],
+        "amounts_gold": [],
+        "dates_exact": true,
+        "dates_pred": [
+          "2026-11-13"
+        ],
+        "dates_gold": [
+          "2026-11-13"
+        ],
+        "refs_exact": true,
+        "refs_pred": [],
+        "refs_gold": [],
+        "quantities_exact": true,
+        "quantities_pred": [],
+        "quantities_gold": []
+      },
+      {
+        "id": "h11",
+        "lang": "hinglish",
+        "type_gold": "dispute",
+        "type_pred": "price_talk",
+        "amounts_exact": true,
+        "amounts_pred": [
+          1800
+        ],
+        "amounts_gold": [
+          1800
+        ],
+        "dates_exact": true,
+        "dates_pred": [],
+        "dates_gold": [],
+        "refs_exact": false,
+        "refs_pred": [],
+        "refs_gold": [
+          "DN-77"
+        ],
+        "quantities_exact": true,
+        "quantities_pred": [],
+        "quantities_gold": []
+      },
+      {
+        "id": "h12",
+        "lang": "hinglish",
+        "type_gold": "order",
+        "type_pred": "price_talk",
+        "amounts_exact": true,
+        "amounts_pred": [
+          395
+        ],
+        "amounts_gold": [
+          395
+        ],
+        "dates_exact": true,
+        "dates_pred": [],
+        "dates_gold": [],
+        "refs_exact": true,
+        "refs_pred": [],
+        "refs_gold": [],
+        "quantities_exact": true,
+        "quantities_pred": [
+          500
+        ],
+        "quantities_gold": [
+          500
+        ]
+      },
+      {
+        "id": "h13",
+        "lang": "en",
+        "type_gold": "payment_claim",
+        "type_pred": "other",
+        "amounts_exact": false,
+        "amounts_pred": [
+          4512,
+          60000
+        ],
+        "amounts_gold": [
+          60000
+        ],
+        "dates_exact": true,
+        "dates_pred": [
+          "2026-11-07"
+        ],
+        "dates_gold": [
+          "2026-11-07"
+        ],
+        "refs_exact": false,
+        "refs_pred": [],
+        "refs_gold": [
+          "004512"
+        ],
+        "quantities_exact": true,
+        "quantities_pred": [],
+        "quantities_gold": []
+      },
+      {
+        "id": "h14",
+        "lang": "hinglish",
+        "type_gold": "other",
+        "type_pred": "other",
+        "amounts_exact": false,
+        "amounts_pred": [],
+        "amounts_gold": [
+          300000
+        ],
+        "dates_exact": true,
+        "dates_pred": [],
+        "dates_gold": [],
+        "refs_exact": true,
+        "refs_pred": [],
+        "refs_gold": [],
+        "quantities_exact": true,
+        "quantities_pred": [],
+        "quantities_gold": []
+      },
+      {
+        "id": "h15",
+        "lang": "hinglish",
+        "type_gold": "other",
+        "type_pred": "other",
+        "amounts_exact": true,
+        "amounts_pred": [],
+        "amounts_gold": [],
+        "dates_exact": true,
+        "dates_pred": [],
+        "dates_gold": [],
+        "refs_exact": true,
+        "refs_pred": [],
+        "refs_gold": [],
+        "quantities_exact": true,
+        "quantities_pred": [],
+        "quantities_gold": []
+      },
+      {
+        "id": "h16",
+        "lang": "hinglish",
+        "type_gold": "payment_claim",
+        "type_pred": "other",
+        "amounts_exact": true,
+        "amounts_pred": [],
+        "amounts_gold": [],
+        "dates_exact": true,
+        "dates_pred": [],
+        "dates_gold": [],
+        "refs_exact": true,
+        "refs_pred": [],
+        "refs_gold": [],
+        "quantities_exact": true,
+        "quantities_pred": [],
+        "quantities_gold": []
+      }
+    ]
+  }
+}

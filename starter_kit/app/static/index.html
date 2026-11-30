@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agent Trace</title>
+<style>
+:root{--bg:#f7f7f5;--fg:#1d1d1b;--mut:#6b6b66;--card:#fff;--line:#e3e3de;--plan:#5b5bd6;--tool:#1f8a70;--model:#c2410c;--verify:#0e7490;--err:#c0262d}
+@media (prefers-color-scheme:dark){:root{--bg:#141413;--fg:#ececea;--mut:#9a9a94;--card:#1d1d1b;--line:#2e2e2b}}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 ui-sans-serif,system-ui,sans-serif;background:var(--bg);color:var(--fg)}
+header{padding:16px;border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+h1{font-size:16px;margin:0}#cfg{color:var(--mut);font-size:12px}
+main{display:grid;grid-template-columns:260px 1fr;gap:16px;padding:16px;max-width:1300px;margin:auto}
+@media (max-width:800px){main{grid-template-columns:1fr}}
+textarea{width:100%;min-height:70px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg);font:inherit}
+button{padding:8px 14px;border-radius:8px;border:0;background:var(--fg);color:var(--bg);cursor:pointer;font-weight:600}
+select{padding:7px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px}
+#runs div{padding:6px 8px;border-radius:6px;cursor:pointer;font-size:12px}#runs div:hover{background:var(--line)}
+.kpis{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}.kpi{padding:8px 12px}.kpi b{display:block;font-size:18px}
+.step{display:grid;grid-template-columns:70px 1fr 90px 90px;gap:8px;padding:8px 0;border-top:1px solid var(--line);align-items:start}
+.tag{font-size:11px;font-weight:700;text-transform:uppercase;padding:2px 6px;border-radius:4px;color:#fff;text-align:center}
+.plan{background:var(--plan)}.tool{background:var(--tool)}.model{background:var(--model)}.verify{background:var(--verify)}.error,.bad{background:var(--err)}
+.bar{height:6px;background:var(--plan);border-radius:3px;margin-top:4px;opacity:.5}
+pre{white-space:pre-wrap;word-break:break-word;margin:4px 0 0;font-size:12px;color:var(--mut);max-height:160px;overflow:auto}
+.num{text-align:right;font-variant-numeric:tabular-nums;font-size:12px}#final{white-space:pre-wrap}
+</style></head><body>
+<header><h1>Agent trace</h1><span id="cfg"></span></header>
+<main>
+<aside><div class="card"><b>Recent runs</b><div id="runs"></div></div></aside>
+<section>
+<div class="card">
+<textarea id="task">Customer 9876543210 wants a refund of 12 hazaar, delivered 3 days ago. Allowed?</textarea>
+<div style="display:flex;gap:8px;margin-top:8px"><button id="go">Run</button>
+<select id="planner"><option value="">default planner</option><option value="claude">claude</option><option value="scripted">scripted (offline)</option></select>
+<span id="busy" style="color:var(--mut)"></span></div></div>
+<div class="kpis" id="kpis"></div>
+<div class="card"><b>Answer</b><div id="final" style="margin-top:6px"></div></div>
+<div class="card" style="margin-top:12px"><b>Timeline</b><div id="steps"></div></div>
+</section></main>
+<script>
+const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function j(u,o){const r=await fetch(u,o);if(!r.ok)throw new Error(r.status);return r.json()}
+function render(t){
+  const s=t.summary;$('#final').textContent=t.final??'('+t.status+')';
+  const comps=Object.entries(s.by_component).map(([k,v])=>`<div class="card kpi"><small>${esc(k)}</small><b>${v.calls}×</b><small>${v.ms} ms · $${v.usd.toFixed(5)}</small></div>`).join('');
+  $('#kpis').innerHTML=`<div class="card kpi"><small>status</small><b>${esc(t.status)}</b></div><div class="card kpi"><small>latency</small><b>${s.ms} ms</b></div><div class="card kpi"><small>cost</small><b>$${s.usd.toFixed(5)}</b></div>`+comps;
+  const mx=Math.max(1,...t.steps.map(x=>x.ms));
+  $('#steps').innerHTML=t.steps.map(x=>`<div class="step"><span class="tag ${x.ok?esc(x.kind):'bad'}">${esc(x.kind)}</span>
+   <div><b>${esc(x.name)}</b> <small style="color:var(--mut)">${esc(x.meta?.model||'')}${x.meta?.served_by?' · '+esc(x.meta.served_by):''}</small>
+   <div class="bar" style="width:${Math.max(2,100*x.ms/mx)}%"></div>
+   <pre>${esc(JSON.stringify({input:x.input,output:x.output,meta:x.meta},null,1))}</pre></div>
+   <span class="num">${x.ms} ms</span><span class="num">$${(x.usd||0).toFixed(6)}</span></div>`).join('');
+}
+async function loadRuns(){
+  const r=await j('/api/runs');
+  $('#runs').innerHTML=r.map(x=>`<div data-id="${esc(x.id)}">${esc(x.status)} · ${esc(x.task)}<br><small>${x.ms} ms · $${x.usd.toFixed(5)}</small></div>`).join('');
+  document.querySelectorAll('#runs div').forEach(d=>d.onclick=async()=>render(await j('/api/runs/'+d.dataset.id)));
+}
+$('#go').onclick=async()=>{
+  $('#busy').textContent='running…';
+  try{render(await j('/api/run',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({task:$('#task').value,planner:$('#planner').value||null})}));loadRuns()}
+  catch(e){$('#busy').textContent='error '+e.message;return}
+  $('#busy').textContent='';
+};
+j('/api/config').then(c=>$('#cfg').textContent=`${c.model} · effort ${c.effort} · planner ${c.planner} · perception ${c.perception} (${c.sie})`);
+loadRuns();
+</script></body></html>

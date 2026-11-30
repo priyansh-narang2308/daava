@@ -1,0 +1,15 @@
+{
+  "run": "20261119-131925",
+  "backend": "local:http://127.0.0.1:8080",
+  "dry_run": false,
+  "budget_cap_usd": 5.0,
+  "calls": 0,
+  "catalogue_estimate_usd": 0.0,
+  "credits_debited_sum": 0,
+  "credits_debited_decimal_sum": 0.0,
+  "usd_per_credit_derived": null,
+  "statuses": {
+    "PRE": "INCONCLUSIVE"
+  },
+  "call_log": null
+}

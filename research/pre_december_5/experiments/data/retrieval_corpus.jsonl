@@ -1,0 +1,36 @@
+{"id": "d01", "lang": "en", "text": "Invoice INV-2041 dated 3 Oct 2026: 120 cartons of Tata Salt 1kg to Sharma Traders, total Rs 54,000, credit 30 days."}
+{"id": "d02", "lang": "en", "text": "Invoice INV-2014 dated 30 Sep 2026: 210 cartons of Tata Salt 1kg to Verma Stores, total Rs 94,500, credit 45 days."}
+{"id": "d03", "lang": "en", "text": "Credit note CN-118 issued to Sharma Traders on 28 Oct 2026 for Rs 18,000 against 40 damaged cartons from INV-2041."}
+{"id": "d04", "lang": "hi", "text": "शर्मा ट्रेडर्स ने बताया कि 40 कार्टन टूटे हुए आए थे, क्रेडिट नोट चाहिए।"}
+{"id": "d05", "lang": "hinglish", "text": "Bhaiya 40 peti tooti hui aayi thi, CN bhej do please"}
+{"id": "d06", "lang": "hinglish", "text": "Payment next Monday tak kar denge, 54 hazaar wala bill"}
+{"id": "d07", "lang": "en", "text": "Sharma Traders promised to pay Rs 54,000 by Monday 9 Nov 2026."}
+{"id": "d08", "lang": "hinglish", "text": "Rate 405 pe fix hua tha, aapne 420 laga diya bill mein"}
+{"id": "d09", "lang": "hi", "text": "दर 405 तय हुई थी, बिल में 420 लगाया गया है।"}
+{"id": "d10", "lang": "en", "text": "Rate dispute: buyer says the agreed rate was Rs 405 per carton, but the invoice shows Rs 420."}
+{"id": "d11", "lang": "en", "text": "TDS of 2% deducted on payment of Rs 6,20,000; Form 16A certificate for Q2 attached."}
+{"id": "d12", "lang": "hinglish", "text": "Humne TDS kaat ke payment kiya hai, 12,400 kam aayega"}
+{"id": "d13", "lang": "en", "text": "UPI payment of Rs 25,000 received from Verma Stores, UTR 432198765012, on 5 Nov 2026."}
+{"id": "d14", "lang": "hinglish", "text": "25k UPI kar diya Verma ji ne kal shaam"}
+{"id": "d15", "lang": "en", "text": "Order: please send 80 cartons of Aashirvaad atta 10kg by Thursday."}
+{"id": "d16", "lang": "hinglish", "text": "Thursday tak 80 peti aata bhej dena 10 kilo wala"}
+{"id": "d17", "lang": "hi", "text": "गुरुवार तक 80 पेटी आटा 10 किलो वाला भेज देना।"}
+{"id": "d18", "lang": "en", "text": "Order cancelled: do not send the 80 cartons of atta, the customer has closed the shop for Diwali."}
+{"id": "d19", "lang": "en", "text": "Short supply: received 190 cartons against 210 invoiced on INV-2014."}
+{"id": "d20", "lang": "hinglish", "text": "210 bola tha, 190 hi aaye hain, 20 kam hai"}
+{"id": "d21", "lang": "en", "text": "Freight charges of Rs 3,200 to be borne by the buyer, as agreed on the phone call."}
+{"id": "d22", "lang": "hinglish", "text": "Bhada aap hi doge, phone pe baat hui thi"}
+{"id": "d23", "lang": "en", "text": "Happy Diwali to you and your family from Sharma Traders!"}
+{"id": "d24", "lang": "hinglish", "text": "Diwali ki shubhkamnayein bhaiya, parivar ko pranam"}
+{"id": "d25", "lang": "en", "text": "CI job test_payment_retry failed: TimeoutError after 30s waiting for the Redis connection."}
+{"id": "d26", "lang": "en", "text": "CI job test_payment_retry failed: AssertionError, expected 3 retries but got 2."}
+{"id": "d27", "lang": "en", "text": "Flaky test test_order_sync passes locally but fails in CI when run in parallel because of a shared temp directory."}
+{"id": "d28", "lang": "en", "text": "A log line leaked a PAN in payment.debug output from the checkout service."}
+{"id": "d29", "lang": "en", "text": "Dependency upgrade of requests from 2.31 to 2.32 broke proxy handling in http_client.py."}
+{"id": "d30", "lang": "en", "text": "Migration 0042 adds a NOT NULL column to the orders table, locking it for 4 minutes in staging."}
+{"id": "d31", "lang": "hinglish", "text": "Staging pe migration chalate hi orders table lock ho gaya"}
+{"id": "d32", "lang": "en", "text": "Payment of Rs 54,000 from Sharma Traders still not received as of 12 Nov 2026."}
+{"id": "d33", "lang": "hi", "text": "शर्मा ट्रेडर्स का 54,000 का भुगतान अभी तक नहीं आया।"}
+{"id": "d34", "lang": "en", "text": "Balance confirmation: the Sharma Traders ledger shows Rs 3,71,100 outstanding as on 31 Oct 2026."}
+{"id": "d35", "lang": "en", "text": "Invoice INV-2041 has been paid in full by Sharma Traders."}
+{"id": "d36", "lang": "en", "text": "Quantity discount of 2% applies to orders above 100 cartons per month."}

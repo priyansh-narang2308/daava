@@ -1,0 +1,22 @@
+{"id": "q01", "lang": "en", "text": "damaged cartons credit note for Sharma", "rel": {"d03": 2, "d04": 2, "d05": 2}}
+{"id": "q02", "lang": "hinglish", "text": "tooti peti ka CN", "rel": {"d03": 2, "d04": 2, "d05": 2}}
+{"id": "q03", "lang": "hi", "text": "टूटे कार्टन का क्रेडिट नोट", "rel": {"d03": 2, "d04": 2, "d05": 2}}
+{"id": "q04", "lang": "en", "text": "agreed rate versus invoiced rate dispute", "rel": {"d08": 2, "d09": 2, "d10": 2}}
+{"id": "q05", "lang": "hinglish", "text": "rate 405 tha bill mein 420", "rel": {"d08": 2, "d09": 2, "d10": 2}}
+{"id": "q06", "lang": "en", "text": "when will Sharma Traders pay the 54000 bill", "rel": {"d06": 2, "d07": 2, "d32": 1, "d33": 1}}
+{"id": "q07", "lang": "en", "text": "TDS deducted from the payment", "rel": {"d11": 2, "d12": 2}}
+{"id": "q08", "lang": "en", "text": "UPI payment received from Verma", "rel": {"d13": 2, "d14": 2}}
+{"id": "q09", "lang": "en", "text": "order for atta to be delivered by Thursday", "rel": {"d15": 2, "d16": 2, "d17": 2, "d18": 1}}
+{"id": "q10", "lang": "hi", "text": "गुरुवार तक आटे का ऑर्डर", "rel": {"d15": 2, "d16": 2, "d17": 2, "d18": 1}}
+{"id": "q11", "lang": "en", "text": "short delivery against INV-2014", "rel": {"d19": 2, "d20": 2, "d02": 1}}
+{"id": "q12", "lang": "en", "text": "INV-2041", "rel": {"d01": 2, "d03": 1, "d35": 1}}
+{"id": "q13", "lang": "en", "text": "who pays the freight", "rel": {"d21": 2, "d22": 2}}
+{"id": "q14", "lang": "en", "text": "Redis timeout in the payment retry test", "rel": {"d25": 2}}
+{"id": "q15", "lang": "en", "text": "retry count assertion failure", "rel": {"d26": 2}}
+{"id": "q16", "lang": "en", "text": "test fails only in parallel CI runs", "rel": {"d27": 2}}
+{"id": "q17", "lang": "en", "text": "personal data leaked into application logs", "rel": {"d28": 2}}
+{"id": "q18", "lang": "hinglish", "text": "migration se table lock ho gaya", "rel": {"d30": 2, "d31": 2}}
+{"id": "q19", "lang": "en", "text": "outstanding balance in the buyer ledger", "rel": {"d34": 2, "d32": 1}}
+{"id": "q20", "lang": "en", "text": "is the Sharma payment still pending", "rel": {"d32": 2, "d33": 2, "d07": 1, "d35": 1}}
+{"id": "q21", "lang": "hinglish", "text": "kitna maal kam aaya", "rel": {"d19": 2, "d20": 2}}
+{"id": "q22", "lang": "en", "text": "volume discount terms", "rel": {"d36": 2}}

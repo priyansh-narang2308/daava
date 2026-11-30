@@ -1,0 +1,6 @@
+{
+  "exp": "X1S",
+  "status": "BLOCKED",
+  "reason": "ModelLoadingError: Model loading timeout after 900.0s for 'openai/whisper-large-v3-turbo'",
+  "backend": "local:http://127.0.0.1:8090"
+}
