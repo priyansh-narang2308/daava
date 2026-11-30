@@ -1,5 +1,7 @@
 # 01: Project Decision & Track Evaluation Report
 
+> **Audit 2026-11-30:** statuses, numbers and file paths below are planning targets, not results. Items marked `[unmeasured]`, `[unsourced]` or `[audit: …]` were checked against the code and official text and are not supported yet. Current status: [docs/implementation/REQUIREMENT_IMPLEMENTATION_MATRIX.md](implementation/REQUIREMENT_IMPLEMENTATION_MATRIX.md) · progress: [docs/implementation/IMPLEMENTATION_PROGRESS.md](implementation/IMPLEMENTATION_PROGRESS.md).
+
 **Event:** Infer-a-Thon 2026 (Superlinked × Geek Room)  
 **Date:** November 30, 2026  
 **Status:** Approved for Implementation Planning  
@@ -55,7 +57,7 @@ The official problem statements released for Infer-a-Thon 2026 present two disti
 
 #### Candidate 1.3: WhatsApp Order Desk (The Official Example)
 - **Concept:** FMCG distributor order desk matching voice notes, chits, and texts to catalog SKUs and checking inventory/credit.
-- **Evaluation:** Explicitly discouraged by the organizers: *"Or build one of the examples. That's fine too, but expect to be compared directly with other teams that picked the same one."* Furthermore, established Indian startups already dominate this space (OrderDak, Tagaada).
+- **Evaluation:** Explicitly discouraged by the organizers: *"Or build one of the examples. That's fine too, but expect to be compared directly with other teams that picked the same one."* [unsourced: this sentence is not in docs/competition/OFFICIAL_PROBLEM_STATEMENTS.md] Furthermore, established Indian startups already dominate this space (OrderDak, Tagaada).
 - **Status:** Eliminated to avoid commodity comparison.
 
 ---
@@ -89,7 +91,7 @@ The official problem statements released for Infer-a-Thon 2026 present two disti
 | **4. Extract structured typed fields** | Typed Pydantic schemas: Scheme slabs, SKU codes, volume tiers, payout rates, invoice dates, GSTINs, claim amounts | `starter_kit/india.py` & GLiNER NER |
 | **5. Match messy names & references** | Fuzzy SKU/Retailer resolution ("Britannia 100g green wala" $\to$ SKU-BRIT-504) against ERP master list | Hybrid search (`bge-m3` dense + sparse) + `bge-reranker-v2-m3` |
 | **6. Show match confidence** | Quantified confidence score (0.00 to 1.00) displayed on every matched entity | Normalized similarity & reranker cross-entropy score |
-| **7. Abstain when uncertain** | If top candidate confidence < 0.75 or margin between top-2 is < 0.10, agent abstains and requests clarification | Explicit abstention threshold logic |
+| **7. Abstain when uncertain** | If top candidate confidence < 0.75 or margin between top-2 is < 0.10 [untested; ARCHITECTURE.md says 0.15; to be calibrated in DAAVA-051], agent abstains and requests clarification | Explicit abstention threshold logic |
 | **8. Make decisions using rules & history** | Deterministic business rules: Scheme date window, volume tier thresholds, duplicate claim prevention, historical claim status | Deterministic Rules Engine |
 | **9. Explain the decision** | Human-readable audit explanation citing exact scheme clause, invoice number, and math formula | Transparent reasoning generator |
 | **10. Reply in other person's language** | Outbound messages formulated in the user's incoming language (Hindi or English) | Multilingual responder module |
@@ -108,7 +110,7 @@ Daava will showcase the 5 mandatory scenarios required by the competition:
    - *Result:* Matched to "Monsoon Mega Slabs" scheme; tier threshold met (50+ cases = ₹20/case discount); claim of ₹1,200 generated; explained clearly in Hinglish.
 2. **Case 2: Messy Multilingual Voice Note Resolution**
    - *Input:* 15-second Hindi voice note from a field rep: *"Bhaiya, Gupta General Store ne 30 peti Bourbon aur 20 peti Marie Gold liya hai scheme circular ke hisab se claim dalo."*
-   - *Result:* Transcribed via Whisper, messy names matched via SIE embeddings and reranker to exact catalog SKU codes with confidence 0.88; matching verified against sales ledger.
+   - *Result:* Transcribed via Whisper, messy names matched via SIE embeddings and reranker to exact catalog SKU codes with confidence 0.88 [scenario target, unmeasured]; matching verified against sales ledger.
 3. **Case 3: Ambiguous Case with Intelligent Abstention**
    - *Input:* WhatsApp text: *"Bhaiya 25 case biscuit ka scheme claim banana"* (does not specify Marie, Bourbon, or Glucose).
    - *Result:* Agent detects multiple matching SKUs with low confidence gap; abstains from guessing; replies in Hindi: *"Gupta Traders, aapne kaunse biscuit ka claim bola hai? Marie Gold (₹15/case) ya Bourbon (₹25/case)?"*
@@ -123,7 +125,7 @@ Daava will showcase the 5 mandatory scenarios required by the competition:
 
 ## 5. Closest Existing Global Product & Differentiation
 
-- **Closest Existing Global Product:** Enable (UK/US B2B Rebate Management) and Flintfox (Trade Revenue Management).
+- **Closest Existing Global Product:** Enable (UK/US B2B Rebate Management) and Flintfox (Trade Revenue Management). [unsourced: no URL yet; DAAVA-077]
 - **Why They Fail in India:**
   - They require clean, standardized EDI feeds or ERP API integrations (SAP/Oracle).
   - They completely fail when inputs arrive as WhatsApp photos of handwritten chits, Hindi voice notes from drivers, or blurry scanned distributor circulars.

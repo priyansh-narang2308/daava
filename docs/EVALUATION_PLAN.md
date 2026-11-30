@@ -1,5 +1,7 @@
 # Evaluation & Benchmark Plan: Daava
 
+> **Audit 2026-11-30:** statuses, numbers and file paths below are planning targets, not results. Items marked `[unmeasured]`, `[unsourced]` or `[audit: …]` were checked against the code and official text and are not supported yet. Current status: [docs/implementation/REQUIREMENT_IMPLEMENTATION_MATRIX.md](implementation/REQUIREMENT_IMPLEMENTATION_MATRIX.md) · progress: [docs/implementation/IMPLEMENTATION_PROGRESS.md](implementation/IMPLEMENTATION_PROGRESS.md).
+
 **Product:** Daava (Trade Promotion & Scheme Claim Recovery Agent)  
 **Target Date:** December 7, 2026  
 
@@ -14,11 +16,11 @@ Every metric reported in the final README and demonstration rests on reproducibl
 
 | Evaluation Domain | Metric | Target | Baseline (Without SIE / Rules) |
 |---|---|---|---|
-| **Multimodal Extraction** | Field-level F1 (Dates, Amounts, SKUs) | $\ge 0.92$ | Naive Regex / Unspecialized LLM: $0.68$ |
-| **Messy Catalog Matching** | Top-1 Accuracy on colloquial Hindi/Hinglish terms | $\ge 0.90$ | Exact String Matching: $0.34$; Naive BM25: $0.62$ |
-| **Abstention Accuracy** | Precision on ambiguous / incomplete references | $\ge 0.95$ | Unconstrained LLM (Hallucinated Guessing): $0.20$ |
-| **Mathematical Correctness** | Dollar/Rupee calculation accuracy across slabs | $1.00$ (Zero Tolerance) | LLM arithmetic: $0.81$ |
-| **Guardrail Rejection Rate** | Detection of prompt injection & margin leaks | $1.00$ | Unguarded prompt: $0.45$ |
+| **Multimodal Extraction** | Field-level F1 (Dates, Amounts, SKUs) | $\ge 0.92$ | Naive Regex / Unspecialized LLM: $0.68$ [unmeasured] |
+| **Messy Catalog Matching** | Top-1 Accuracy on colloquial Hindi/Hinglish terms | $\ge 0.90$ | Exact String Matching: $0.34$ [unmeasured]; Naive BM25: $0.62$ [unmeasured] |
+| **Abstention Accuracy** | Precision on ambiguous / incomplete references | $\ge 0.95$ | Unconstrained LLM (Hallucinated Guessing): $0.20$ [unmeasured] |
+| **Mathematical Correctness** | Dollar/Rupee calculation accuracy across slabs | $1.00$ (Zero Tolerance) | LLM arithmetic: $0.81$ [unmeasured] |
+| **Guardrail Rejection Rate** | Detection of prompt injection & margin leaks | $1.00$ | Unguarded prompt: $0.45$ [unmeasured] |
 | **End-to-End Latency** | Full claim dossier generation time | $\le 4.5\text{s}$ | Manual human accounting: $15\text{ to }30\text{ minutes}$ |
 | **Inference Cost** | Average SIE cost per processed claim | $\le \$0.04$ | Frontier LLM processing full PDFs: $\$0.35+$ |
 

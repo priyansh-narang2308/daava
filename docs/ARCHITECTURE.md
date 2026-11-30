@@ -1,5 +1,7 @@
 # System Architecture: Daava
 
+> **Audit 2026-11-30:** statuses, numbers and file paths below are planning targets, not results. Items marked `[unmeasured]`, `[unsourced]` or `[audit: …]` were checked against the code and official text and are not supported yet. Current status: [docs/implementation/REQUIREMENT_IMPLEMENTATION_MATRIX.md](implementation/REQUIREMENT_IMPLEMENTATION_MATRIX.md) · progress: [docs/implementation/IMPLEMENTATION_PROGRESS.md](implementation/IMPLEMENTATION_PROGRESS.md).
+
 **Product:** Daava (Multimodal Trade Promotion & Scheme Claim Recovery Agent)  
 **Track:** Track 1 (Agentic Businesses in India)  
 **Target:** Infer-a-Thon 2026  
@@ -45,7 +47,7 @@ flowchart TD
     subgraph Governance ["5. Safety, Approval & Execution"]
         GATE["Human-in-the-Loop Approval Gate"]
         OUT_GUARD["Guardrail Screening"]
-        PERSIST["Audit Log & Claim Ledger (PostgreSQL)"]
+        PERSIST["Audit Log & Claim Ledger (PostgreSQL; audit: SQLite planned, DAAVA-015)"]
         NOTIFY["WhatsApp Responder (Bilingual)"]
         JSON_EXP["Structured Claim Dossier JSON"]
     end
@@ -79,13 +81,13 @@ flowchart TD
 ### 2.1 Multimodal Ingestion Engine
 - **Text & WhatsApp Parser:** Normalizes informal Romanized Hindi (Hinglish), Devanagari script, and colloquial Indian trade phrasing (e.g., "peti", "khoka", "hazaar", "lakh", "kaat ke dena").
 - **Voice Note Processor:** Routes raw audio files (`.ogg`, `.mp3`) through speech transcription to obtain bilingual transcripts with timing tokens.
-- **Document & Image Parser:** Preprocesses camera phone photographs of delivery challans, handwritten chits, and distributor scheme notices. Uses `docling` for structured multi-page PDFs and `PaddleOCR-VL-1.5` for table and receipt parsing.
+- **Document & Image Parser:** Preprocesses camera phone photographs of delivery challans, handwritten chits, and distributor scheme notices. Uses `docling` for structured multi-page PDFs and `PaddleOCR-VL-1.5` for table and receipt parsing. [audit: untested; GLM-OCR is Serverless-only, photo OCR is optional (DAAVA-042)]
 
 ### 2.2 Superlinked SIE Inference Layer
 - **Entity Extraction (`extract`):** `urchade/gliner_multi-v2.1` extracts domain-specific entities:
   - `scheme_name`, `target_sku`, `volume_slab`, `discount_rate`, `dealer_name`, `invoice_no`, `date`, `amount`.
 - **Hybrid Matching (`encode`):** `BAAI/bge-m3` produces dense (1024-dim) and sparse lexical vectors for both colloquial queries and ERP catalog items.
-- **Reranking (`score`):** `BAAI/bge-reranker-v2-m3` computes cross-attention relevance scores between the informal reference and candidate catalog entries.
+- **Reranking (`score`):** `BAAI/bge-reranker-v2-m3` computes cross-attention relevance scores between the informal reference and candidate catalog entries. [audit: not cached locally; `Qwen/Qwen3-Reranker-0.6B` is the reranker verified on local SIE (DAAVA-030)]
 - **Safety Screening (`generate`):** `Qwen/Qwen3Guard` verifies all outbound automated communications to ensure no offensive language, incorrect financial promises, or leaked internal margins.
 
 ### 2.3 Catalog Resolution & Abstention Engine
@@ -93,7 +95,7 @@ flowchart TD
   1. Dense + Sparse Hybrid Search retrieves top 10 SKU/Dealer candidates.
   2. Cross-Encoder scores candidates.
 - **Abstention Policy:**
-  - If Top Match Score $\ge 0.75$ and Margin Over Second Match $\ge 0.15$: **Accept Match**.
+  - If Top Match Score $\ge 0.75$ and Margin Over Second Match $\ge 0.15$: **Accept Match**. [untested; PROJECT_DECISION.md says 0.10; to be calibrated in DAAVA-051]
   - If Top Match Score $< 0.75$ or Margin $< 0.15$: **Abstain and Query User**.
   - The agent never guesses a product or dealer ID when ambiguous.
 
@@ -102,7 +104,7 @@ All monetary calculations and eligibility validations are executed in pure Pytho
 - **Rule R-101 (Eligibility Window):** $\text{Scheme Start Date} \le \text{Invoice Date} \le \text{Scheme End Date}$.
 - **Rule R-102 (Volume Tier Evaluation):** Evaluates total invoiced units against tiered thresholds ($50\text{ cases} \to \text{₹}15/\text{case}$; $100\text{ cases} \to \text{₹}25/\text{case}$).
 - **Rule R-103 (Duplicate Prevention):** Checks invoice number and SKU hash against existing claim database to prevent double-claiming.
-- **Rule R-104 (Audit Calculation):** $\text{Claim Amount} = \sum (\text{Eligible Units} \times \text{Slab Rate}) + \text{Applicable GST}$.
+- **Rule R-104 (Audit Calculation):** $\text{Claim Amount} = \sum (\text{Eligible Units} \times \text{Slab Rate}) + \text{Applicable GST}$. [audit: GST treatment to be settled in RULES_SPEC (DAAVA-008); not in the official brief]
 
 ### 2.5 Human-in-the-Loop & Approval Gate
 - Transactions that commit money or generate formal credit/debit notes transition to `PENDING_HUMAN_APPROVAL`.
@@ -129,7 +131,7 @@ inferathon/
 │   │   ├── sie_inference/       # Extraction, matching, and guard pipelines
 │   │   ├── rules/               # Deterministic trade scheme rules engine
 │   │   └── api/                 # FastAPI REST and webhook endpoints
-│   ├── frontend/                # Next.js / Tailwind enterprise distributor dashboard
+│   ├── frontend/                # Next.js / Tailwind enterprise distributor dashboard [audit: UI stack open, DECISION-04]
 │   └── data/                    # Synthetic distributor catalogs, circulars, and invoices
 └── docs/                        # Architectural, traceability, and demo records
 ```

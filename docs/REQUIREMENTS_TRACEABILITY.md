@@ -1,7 +1,9 @@
 # Requirements Traceability Matrix: Daava
 
+> **Audit 2026-11-30:** statuses, numbers and file paths below are planning targets, not results. Items marked `[unmeasured]`, `[unsourced]` or `[audit: …]` were checked against the code and official text and are not supported yet. Current status: [docs/implementation/REQUIREMENT_IMPLEMENTATION_MATRIX.md](implementation/REQUIREMENT_IMPLEMENTATION_MATRIX.md) · progress: [docs/implementation/IMPLEMENTATION_PROGRESS.md](implementation/IMPLEMENTATION_PROGRESS.md).
+
 **Track:** Track 1 (Agentic Businesses in India)  
-**Status:** Inactive Build Phase (Analysis Complete, Ready for Execution)  
+**Status:** Inactive Build Phase (Analysis Complete, Ready for Execution) [audit: every requirement below is Not started; the target files and tests listed do not exist yet]  
 
 ---
 

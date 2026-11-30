@@ -1,5 +1,7 @@
 # Demonstration Script: Daava
 
+> **Audit 2026-11-30:** statuses, numbers and file paths below are planning targets, not results. Items marked `[unmeasured]`, `[unsourced]` or `[audit: …]` were checked against the code and official text and are not supported yet. Current status: [docs/implementation/REQUIREMENT_IMPLEMENTATION_MATRIX.md](implementation/REQUIREMENT_IMPLEMENTATION_MATRIX.md) · progress: [docs/implementation/IMPLEMENTATION_PROGRESS.md](implementation/IMPLEMENTATION_PROGRESS.md).
+
 **Event:** Infer-a-Thon 2026 (Judging Round)  
 **Track:** Track 1 (Agentic Businesses in India)  
 **Format:** 3-Minute Live Interactive Demonstration  
@@ -62,4 +64,4 @@
 ---
 
 ## 3. Technical Wrap-up & SIE Evidence (2:45 - 3:00)
-- Highlight the telemetry console: show actual SIE latency (`ttft_ms`, `queue_ms`), cost breakdown ($0.03 per claim), and guard model audit logs.
+- Highlight the telemetry console: show actual SIE latency (`ttft_ms`, `queue_ms`), cost breakdown ($0.03 per claim [unmeasured; local zero-spend build costs $0 in API fees]), and guard model audit logs.
