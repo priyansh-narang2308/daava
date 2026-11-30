@@ -1,13 +1,12 @@
 # Next task
 
-**DAAVA-051 + DAAVA-052: calibrate the matching thresholds on `dev`, then report baseline vs SIE (ablation) once on `test`.** Waiting for "Execute DAAVA-051".
+**Waiting on a user decision (DECISION-06, from DAAVA-052).** On the frozen test split, the SIE matcher (bge-m3 + Qwen3 reranker) was as safe as exact aliases but no better: both 20/23 correct, 0 wrong. On dev it was better (20 vs 15). CLAUDE.md requires a model to beat its deterministic baseline on held-out data. Options:
+1. **Keep the SIE matcher and measure it properly:** a new held-out set of ~40 paraphrase-heavy messages, written without looking at the alias list (ideally by a teammate), scored once. Recommended; cheap, $0.
+2. **Fall back to exact aliases + clarification questions** for SKU matching. SIE stays for GLiNER spans, party matching and other jobs.
 
-- Data is ready: `data/messages/messages.jsonl` (54 labelled, fictional), split frozen in `data/MANIFEST.json` (dev 25 / test 29). Load with `backend/evals/dataset.py`; `test` needs `final_report=True`.
-- Calibrate min_sim / margin / option_band on dev against `expect.sku_text` (and `options` for asks). Optimise for **no wrong confident match** first, then fewest unnecessary questions.
-- Ablation on test (once): exact+BM25 baseline vs +bge-m3 vs +Qwen3 reranker, per language, with abstention precision/recall and SIE latency. If a model does not beat the baseline, remove it (CLAUDE.md rule).
-- Needs local SIE running (`./start_sie_local.sh`); $0.
+Full numbers: `docs/evals/MATCHING_ABLATION.md`.
 
-Last done: DAAVA-019 and DAAVA-021 (2026-12-01). Also fixed a rules-engine status bug the labels exposed (ineligible SKU with no invoices is NO_ENTITLEMENT, not ON_HOLD).
+Last done: DAAVA-051 (calibration on dev; min_sim 0.78, margin 0.095; deterministic pack-size cue) and DAAVA-052 (ablation on test, run once).
 
 ## After that (suggested)
 1. DAAVA-015: SQLite store + append-only audit log (claims are in memory today).
