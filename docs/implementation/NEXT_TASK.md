@@ -1,18 +1,18 @@
 # Next task
 
-**DAAVA-009: Money and quantity value types.** Waiting for "Execute DAAVA-009".
+**DAAVA-014: Export JSON Schemas for the dossier and outbound payload.** Waiting for "Execute DAAVA-014".
 
-Last done: DAAVA-008 (2026-12-01). DAAVA-030 (SIE smoke) also done, out of order. See IMPLEMENTATION_PROGRESS.md.
+Last done: DAAVA-013 (2026-12-01). DAAVA-009…013 (domain models) done in one run; DAAVA-030 (SIE smoke) done earlier. See IMPLEMENTATION_PROGRESS.md.
 
 ## Open user actions
 - Set `SIE_BASE_URL=http://127.0.0.1:8090` in `apps/daava/backend/.env`. The backend refuses to start until then (DAAVA-001 working as intended).
-- APPROVAL-D (local audio) in RISK_AND_BLOCKER_REGISTER.md.
+- APPROVAL-D (local audio) in RISK_AND_BLOCKER_REGISTER.md. Voice currently relies on Kapso's transcript (`TranscriptSource.KAPSO`).
 - DECISION-01, 02, 04, 05 in RISK_AND_BLOCKER_REGISTER.md (DECISION-03 resolved).
 
-## DAAVA-009 summary (full fields in TASK_BACKLOG.md)
-- **Change:** `apps/daava/backend/models/money.py` with `Money` (Decimal, INR, paise-exact) and `Quantity` (Decimal + unit case/piece). Parse via `kit.india.parse_amount`, format via `kit.india.fmt_inr`.
-- **Rules from RULES_SPEC.md §0:** floats rejected at construction; rounding ROUND_HALF_UP to 0.01 through one helper only; case quantities are whole numbers (a fractional case count is invalid input, not rounded).
-- **Done when:** `Money("12 hazaar") == Money("12000")`; float input raises; `fmt_inr` gives `₹12,000.00`; `test_money.py` covers parsing, rounding, float rejection, Devanagari digits.
+## DAAVA-014 summary (full fields in TASK_BACKLOG.md)
+- **Change:** generate JSON Schema from the Pydantic models (`Claim`, `OutboundMessage`, and the dossier once DAAVA-058 defines it) in `apps/daava/backend/models/schemas.py`; commit them under `apps/daava/schemas/*.json`.
+- **Note:** `Money` serialises as a string and `Quantity` as `{value, unit}`; the schema must say so (custom core schemas in `models/money.py`).
+- **Done when:** schemas committed and `test_schemas_in_sync.py` fails if a model changes without regenerating them.
 
 ## Execution protocol (every task)
 1. Re-verify the task's "Current state" against the code.
