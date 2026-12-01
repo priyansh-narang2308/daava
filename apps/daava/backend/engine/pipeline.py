@@ -27,6 +27,7 @@ from ..ingestion.world import World
 from ..matching.extract import detect_language, find_quantities
 from ..matching.index import EntityIndex
 from ..matching.matcher import Decision, Outcome, Policy, decide, resolve_choice
+from ..matching.scheme import SchemeResolution, resolve_scheme
 from ..messaging import guard, replies
 from ..messaging.outbox import DryRunOutbox
 from ..models.claim import Actor, ActorKind, Claim, ClaimLine, ClaimStatus
@@ -308,10 +309,15 @@ class Daava:
         return supported[0] if len(supported) == 1 else None
 
     # ------------------------------------------------------------------ rules + claim
-    def _scheme_for(self, sku: str):
-        schemes = list(self.world.schemes.values())
-        eligible = [s for s in schemes if sku in s.eligible_skus]
-        return (eligible or schemes)[0]
+    def _scheme_for(self, sku: str, *, party=None, claim_date: dt.date | None = None) -> SchemeResolution:
+        inv_lines = self.world.lines_for(party.id, sku) if party is not None else ()
+        return resolve_scheme(
+            self.world.schemes.values(),
+            sku_code=sku,
+            party=party,
+            invoice_lines=inv_lines,
+            claim_date=claim_date,
+        )
 
     def _ledger_view(self, party_id: str, sku: str) -> LedgerView:
         live, qty, entitled = {}, 0, Money(0)
@@ -332,8 +338,13 @@ class Daava:
     def _evaluate(self, msg, text, lang, party_id, party_how, sku, sku_decision, qty, refs, attachment, steps,
                   answered=None, voice_prov: Provenance | None = None) -> Result:
         party = self.world.parties[party_id]
-        scheme = self._scheme_for(sku)
         received = msg.received_at.astimezone(IST).date()
+        scheme_res = self._scheme_for(sku, party=party, claim_date=received)
+        if scheme_res.scheme is None:
+            steps.append({"step": "scheme_abstain", "reason": scheme_res.reason,
+                          "candidates": [s.id for s in scheme_res.candidates]})
+            return self._ask(msg, lang, "scheme", steps)
+        scheme = scheme_res.scheme
         dec = evaluate_line(scheme, LineInput(party, sku, qty, received, refs), self._ledger_view(party_id, sku))
         steps.append({"step": "rules", "scheme": scheme.id, "decision": dec.decision.value,
                       "results": [(r.rule_id, r.outcome.value, r.code) for r in dec.results]})
@@ -380,8 +391,12 @@ class Daava:
         with self._lock:
             steps: list[dict] = [{"step": "distributor_run", "party": party_id, "sku": sku}]
             party = self.world.parties[party_id]
-            scheme = self._scheme_for(sku)
-            dec = evaluate_line(scheme, LineInput(party, sku, None, as_of.astimezone(IST).date()),
+            as_of_date = as_of.astimezone(IST).date()
+            scheme_res = self._scheme_for(sku, party=party, claim_date=as_of_date)
+            if scheme_res.scheme is None:
+                raise ValueError(scheme_res.reason)
+            scheme = scheme_res.scheme
+            dec = evaluate_line(scheme, LineInput(party, sku, None, as_of_date),
                                 self._ledger_view(party_id, sku))
             evidence = [self.world.line_evidence[ln.key] for ln in dec.used_lines]
             claim_id = f"C-{next(self._ids):04d}"

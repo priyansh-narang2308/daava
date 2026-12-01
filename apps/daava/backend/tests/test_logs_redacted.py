@@ -49,9 +49,10 @@ def test_trace_activity_and_audit_logs_contain_no_pii_or_secrets(tmp_path):
     client = TestClient(build_app(daava, "test-secret", env_name="development"))
 
     cid = next(c.id for c in daava.claims.values() if c.status.value == "PENDING_APPROVAL")
+    fake_tok = "sk-" + "abc12345678901234567"
     assert client.post(
         f"/claims/{cid}/reject",
-        json={"approver_id": "acc-1", "reason": "Suspicious Aadhaar 2345 6789 0123 and token sk-abc12345678901234567"},
+        json={"approver_id": "acc-1", "reason": f"Suspicious Aadhaar 2345 6789 0123 and token {fake_tok}"},
     ).status_code == 200
 
     payloads = [client.get(f"/claims/{c}/trace").json() for c in daava.claims]

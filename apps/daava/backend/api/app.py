@@ -30,6 +30,7 @@ from kit.mocks import Deduper, parse_webhook, verify_signature
 from ..config import get_settings
 from ..engine.pipeline import Daava
 from ..extraction.circular import extract_circular
+from ..ingestion.ledger_csv import parse_ledger_csv
 from ..ingestion.pdf import InvalidPdfError, MAX_PDF_BYTES, NoTextLayer, ingest_pdf
 from ..ingestion.world import load_world
 from ..messaging.outbox import DryRunOutbox
@@ -42,6 +43,7 @@ from .webhooks import WebhookQueue, process_kapso_events
 
 FRONTEND_HTML = Path(__file__).resolve().parents[2] / "frontend" / "src" / "index.html"
 MAX_WEBHOOK_BYTES = 1 * 1024 * 1024  # 1 MiB webhook ceiling
+MAX_CSV_BYTES = 5 * 1024 * 1024  # 5 MiB ledger CSV ceiling
 
 
 def _strip_non_empty(value: str) -> str:
@@ -365,6 +367,30 @@ def build_app(
         effective_doc_id = (doc_id or "").strip() or f"circular-{doc.sha256[:12]}"
         result = extract_circular(doc, doc_id=effective_doc_id, sie=daava.sie)
         return result.to_dict()
+
+    @app.post("/ledger/import")
+    async def import_ledger_endpoint(request: Request, doc_id: str = ""):
+        """Validate and parse an ERP ledger CSV upload with row-level error reporting (DAAVA-043)."""
+        raw = await request.body()
+        if len(raw) > MAX_CSV_BYTES:
+            raise HTTPException(413, f"CSV exceeds {MAX_CSV_BYTES} byte limit")
+        try:
+            text = raw.decode("utf-8")
+        except UnicodeDecodeError as exc:
+            raise HTTPException(400, f"CSV must be valid UTF-8: {exc}") from exc
+        parsed = parse_ledger_csv(text, doc_id=(doc_id or "").strip() or "ledger:upload.csv", strict=False)
+        status_code = 422 if parsed.errors and not parsed.entries else 200
+        return JSONResponse(
+            {
+                "ok": parsed.ok,
+                "doc_id": parsed.doc_id,
+                "imported_invoices": len(parsed.invoice_lines),
+                "imported_entries": len(parsed.entries),
+                "invoice_keys": [ln.key for ln in parsed.invoice_lines],
+                "errors": [{"line": e.line, "reason": e.reason, "raw": e.raw} for e in parsed.errors],
+            },
+            status_code=status_code,
+        )
 
     @app.post("/demo/reset")
     def demo_reset():

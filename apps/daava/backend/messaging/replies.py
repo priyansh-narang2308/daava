@@ -68,7 +68,10 @@ WHAT = {"product": {Language.EN: "the product", Language.HI_LATN: "product", Lan
                   Language.HI_DEVA: "अटैचमेंट (लिंक की समय-सीमा खत्म हो गई, फिर से भेजिए)"},
         "voice": {Language.EN: "the voice note (no transcript arrived; please type it)",
                   Language.HI_LATN: "voice note (transcript nahi aaya, likh kar bhej dijiye)",
-                  Language.HI_DEVA: "वॉइस नोट (ट्रांसक्रिप्ट नहीं आया, लिखकर भेजिए)"}}
+                  Language.HI_DEVA: "वॉइस नोट (ट्रांसक्रिप्ट नहीं आया, लिखकर भेजिए)"},
+        "scheme": {Language.EN: "which trade scheme this claim belongs to",
+                   Language.HI_LATN: "yeh claim kis scheme ke liye hai",
+                   Language.HI_DEVA: "यह क्लेम किस स्कीम के लिए है"}}
 
 
 def render(kind: str, lang: Language, **kw) -> str:

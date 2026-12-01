@@ -15,6 +15,7 @@ from pathlib import Path
 from ..models.erp import InvoiceLine, LedgerEntry, LedgerKind, Party, Sku
 from ..models.evidence import EvidenceRef
 from ..models.scheme import Scheme
+from .ledger_csv import parse_ledger_csv
 from .pdf import pdf_pages
 
 
@@ -67,19 +68,12 @@ def load_world(data_dir: Path) -> World:
     lines, ledger, line_ev, docs = [], [], {}, {}
     for path in sorted((data_dir / "ledgers").glob("*.csv")):
         text = path.read_text(encoding="utf-8")
-        raw_rows = text.splitlines()[1:]
         doc_id = f"ledger:{path.name}"
         docs[doc_id] = text
-        for raw, r in zip(raw_rows, _rows(path)):
-            if r["kind"] == "invoice":
-                lines.append(InvoiceLine(invoice_no=r["ref"], line_no=int(r["line_no"]), invoice_date=r["date"],
-                                         party_id=r["party_id"], sku_code=r["sku_code"], qty=int(r["qty_cases"]),
-                                         unit_price=str(int(r["amount"]) // int(r["qty_cases"]))))
-                line_ev[lines[-1].key] = EvidenceRef.from_text(doc_id, text, raw)
-            ledger.append(LedgerEntry(ref=r["ref"], kind=r["kind"], date=r["date"], party_id=r["party_id"],
-                                      amount=r["amount"], sku_code=r["sku_code"] or None,
-                                      qty=int(r["qty_cases"]) if r["qty_cases"] else None,
-                                      settles=_split(r["settles"]), scheme_id=r["scheme_id"] or None))
+        parsed = parse_ledger_csv(text, doc_id=doc_id, strict=True)
+        lines.extend(parsed.invoice_lines)
+        ledger.extend(parsed.entries)
+        line_ev.update(parsed.line_evidence)
     schemes = {}
     for truth in sorted((data_dir / "circulars").glob("*.truth.json")):
         scheme, doc_id, text = load_scheme(truth.with_name(truth.name.replace(".truth.json", ".pdf")), truth)
