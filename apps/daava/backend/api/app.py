@@ -32,6 +32,7 @@ from ..engine.pipeline import Daava
 from ..ingestion.world import load_world
 from ..messaging.outbox import DryRunOutbox
 from ..models.claim import ClaimStatus
+from ..models.schemas import SCHEMA_MODELS
 from ..sie.client import FakeSIE, SIE
 from ..store.db import DaavaStore
 from .demo import DEMO_NOW, LocalFixtureMedia, build_demo_event, replay_demo_cases
@@ -287,6 +288,10 @@ def build_app(
     def outbox():
         return {"sent_dry_run": [m.model_dump(mode="json") for m in daava.outbox.sent],
                 "held": [m.model_dump(mode="json") for m in daava.outbox.held]}
+
+    @app.get("/schemas")
+    def schemas():
+        return {name: model.model_json_schema() for name, model in SCHEMA_MODELS.items()}
 
     @app.post("/demo/reset")
     def demo_reset():

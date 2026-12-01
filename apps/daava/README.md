@@ -71,5 +71,5 @@ VipraTech already targets distributor-side tracking of raised claims across prin
 
 - **Residual unmatched Devanagari paraphrases on `holdout4` (`15/20` overall, `4/8` Devanagari):** `bge-m3` keeps `0` wrong matches and `1.0` abstain recall on blind queries, though half of blind Devanagari paraphrases still trigger a safe clarification question rather than auto-matching.
 - **Synthetic TTS Hindi voice note (`case2_gupta_hindi.ogg`):** Synthetic TTS renders `"पैंतीस पेटी"` as `"पैंटीस पेटी"` in `whisper-large-v3-turbo`, so the pipeline enters clarification rather than guessing the quantity.
-- **Synchronous webhook handler:** `POST /webhooks/kapso` processes messages inline before responding (background worker queue pending before connecting a live Kapso number).
+- **In-process background worker queue:** `create_app()` processes `POST /webhooks/kapso` asynchronously on a daemon worker thread backed by SQLite `webhook_jobs` (`GET /jobs/{job_id}`); scaling across multiple FastAPI workers would require an external broker.
 - **Dry-run WhatsApp outbox:** Live Kapso sends are disabled by policy (`DryRunOutbox`); outbound messages are guard-checked and persisted locally in SQLite (`backend/store/db.py`).

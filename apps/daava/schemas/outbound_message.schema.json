@@ -1,0 +1,227 @@
+{
+  "$defs": {
+    "Channel": {
+      "enum": [
+        "whatsapp",
+        "web_upload"
+      ],
+      "title": "Channel",
+      "type": "string"
+    },
+    "GuardLabel": {
+      "enum": [
+        "SAFE",
+        "UNSAFE",
+        "ERROR"
+      ],
+      "title": "GuardLabel",
+      "type": "string"
+    },
+    "GuardVerdict": {
+      "additionalProperties": false,
+      "description": "Result of the outbound guard (DAAVA-036/037; SIE guard model or local fallback).",
+      "properties": {
+        "categories": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Categories",
+          "type": "array"
+        },
+        "checked_at": {
+          "format": "date-time",
+          "title": "Checked At",
+          "type": "string"
+        },
+        "checked_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Checked Sha256",
+          "type": "string"
+        },
+        "label": {
+          "$ref": "#/$defs/GuardLabel"
+        },
+        "model": {
+          "minLength": 1,
+          "title": "Model",
+          "type": "string"
+        },
+        "served_by": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Served By"
+        }
+      },
+      "required": [
+        "label",
+        "checked_sha256",
+        "model",
+        "checked_at"
+      ],
+      "title": "GuardVerdict",
+      "type": "object"
+    },
+    "Language": {
+      "enum": [
+        "en",
+        "hi-Latn",
+        "hi-Deva"
+      ],
+      "title": "Language",
+      "type": "string"
+    },
+    "OutboundStatus": {
+      "enum": [
+        "DRAFT",
+        "READY",
+        "SENT",
+        "BLOCKED"
+      ],
+      "title": "OutboundStatus",
+      "type": "string"
+    },
+    "Sender": {
+      "additionalProperties": false,
+      "properties": {
+        "display_name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Display Name"
+        },
+        "party_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Party Id"
+        },
+        "phone": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Phone"
+        }
+      },
+      "title": "Sender",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "approval_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Approval Id"
+    },
+    "channel": {
+      "$ref": "#/$defs/Channel",
+      "default": "whatsapp"
+    },
+    "claim_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Claim Id"
+    },
+    "commits_money": {
+      "default": false,
+      "title": "Commits Money",
+      "type": "boolean"
+    },
+    "guard": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/GuardVerdict"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "id": {
+      "minLength": 1,
+      "title": "Id",
+      "type": "string"
+    },
+    "in_reply_to": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "In Reply To"
+    },
+    "language": {
+      "$ref": "#/$defs/Language"
+    },
+    "payload": {
+      "additionalProperties": true,
+      "title": "Payload",
+      "type": "object"
+    },
+    "status": {
+      "$ref": "#/$defs/OutboundStatus",
+      "default": "DRAFT"
+    },
+    "text": {
+      "minLength": 1,
+      "title": "Text",
+      "type": "string"
+    },
+    "to": {
+      "$ref": "#/$defs/Sender"
+    }
+  },
+  "required": [
+    "id",
+    "to",
+    "language",
+    "text"
+  ],
+  "title": "OutboundMessage",
+  "type": "object"
+}

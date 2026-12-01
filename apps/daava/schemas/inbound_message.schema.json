@@ -1,0 +1,321 @@
+{
+  "$defs": {
+    "Channel": {
+      "enum": [
+        "whatsapp",
+        "web_upload"
+      ],
+      "title": "Channel",
+      "type": "string"
+    },
+    "KapsoMeta": {
+      "additionalProperties": false,
+      "properties": {
+        "conversation_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Conversation Id"
+        },
+        "idempotency_key": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Idempotency Key"
+        },
+        "is_history": {
+          "default": false,
+          "title": "Is History",
+          "type": "boolean"
+        },
+        "message_id": {
+          "minLength": 1,
+          "title": "Message Id",
+          "type": "string"
+        },
+        "phone_number_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Phone Number Id"
+        }
+      },
+      "required": [
+        "message_id"
+      ],
+      "title": "KapsoMeta",
+      "type": "object"
+    },
+    "Language": {
+      "enum": [
+        "en",
+        "hi-Latn",
+        "hi-Deva"
+      ],
+      "title": "Language",
+      "type": "string"
+    },
+    "MessageFormat": {
+      "enum": [
+        "text",
+        "voice",
+        "pdf",
+        "image",
+        "csv"
+      ],
+      "title": "MessageFormat",
+      "type": "string"
+    },
+    "RawRef": {
+      "additionalProperties": false,
+      "description": "Where the original bytes are. sha256 is known for text at once and for media after download.",
+      "properties": {
+        "content_type": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Content Type"
+        },
+        "doc_id": {
+          "minLength": 1,
+          "title": "Doc Id",
+          "type": "string"
+        },
+        "filename": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Filename"
+        },
+        "media_url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Media Url"
+        },
+        "media_url_expires_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Media Url Expires At"
+        },
+        "sha256": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sha256"
+        }
+      },
+      "required": [
+        "doc_id"
+      ],
+      "title": "RawRef",
+      "type": "object"
+    },
+    "Sender": {
+      "additionalProperties": false,
+      "properties": {
+        "display_name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Display Name"
+        },
+        "party_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Party Id"
+        },
+        "phone": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Phone"
+        }
+      },
+      "title": "Sender",
+      "type": "object"
+    },
+    "TranscriptSource": {
+      "enum": [
+        "kapso",
+        "sie_whisper"
+      ],
+      "title": "TranscriptSource",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "caption": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Caption"
+    },
+    "channel": {
+      "$ref": "#/$defs/Channel"
+    },
+    "format": {
+      "$ref": "#/$defs/MessageFormat"
+    },
+    "id": {
+      "minLength": 1,
+      "title": "Id",
+      "type": "string"
+    },
+    "kapso": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/KapsoMeta"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "language": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Language"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "raw": {
+      "$ref": "#/$defs/RawRef"
+    },
+    "received_at": {
+      "format": "date-time",
+      "title": "Received At",
+      "type": "string"
+    },
+    "script": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Script"
+    },
+    "sender": {
+      "$ref": "#/$defs/Sender"
+    },
+    "text": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Text"
+    },
+    "transcript_source": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/TranscriptSource"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    }
+  },
+  "required": [
+    "id",
+    "channel",
+    "format",
+    "received_at",
+    "sender",
+    "raw"
+  ],
+  "title": "InboundMessage",
+  "type": "object"
+}

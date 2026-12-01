@@ -277,6 +277,10 @@ class Quantity:
             validate,
             serialization=core_schema.plain_serializer_function_ser_schema(
                 lambda q: {"value": q.value, "unit": q.unit.value}),
+            json_schema_input_schema=core_schema.typed_dict_schema({
+                "value": core_schema.typed_dict_field(core_schema.int_schema(ge=0)),
+                "unit": core_schema.typed_dict_field(core_schema.literal_schema(["case", "piece"])),
+            }),
         )
 
 

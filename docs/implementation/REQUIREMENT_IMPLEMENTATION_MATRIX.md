@@ -57,3 +57,29 @@ Every "Ready" there should read **Not started** (see banner task DAAVA-006). The
 - `sie_inference/`, `normalizer.py`, `abstention.py`, `engine.py`, `explainer.py`, `responder.py`, `guard.py`
 
 None of its listed tests exist.
+
+---
+
+## Re-scored Status Snapshot (2026-12-01)
+
+Baseline table above preserves the `2026-11-30` (`9d28fb4`) initial audit. Below is the verified status after implementing the end-to-end vertical slice, frontend console, local Whisper/Guard models, blind `holdout-4`, SQLite persistence, async webhook queue, and JSON Schema contracts (`$0`, local SIE on `127.0.0.1:8090`).
+
+| ID | Status (2026-12-01) | Verified Implementation & Evidence |
+|---|---|---|
+| `REQ-01` | **Done (E)** | 4 active local SIE models in pipeline (`BAAI/bge-m3`, `urchade/gliner_multi_pii-v1`, `openai/whisper-large-v3-turbo`, `fastino/gliguard-LLMGuardrails-300M`) + `Qwen/Qwen3-Reranker-0.6B` benchmarked and retired by decision rule (`RERANKER_DECISION.md`). Proven via `uv run pytest -m live_local -v` (`15 passed`), `sie_smoke_*.json`, `vertical_slice_20261201_131023.json`. |
+| `REQ-02` | **Done (E)** | 4 input formats verified: WhatsApp text, voice (`.ogg` via local Whisper + Kapso transcript), text-layer PDF (`NTL-26-27-1290.pdf`, `SCH-KF-2026-11.pdf`), and ERP ledger CSV (`ledger_2026-11.csv`). Photo/scanned-doc OCR (`DAAVA-042`) remains P2/optional and `schemas` circular extraction uses truth JSON (`DAAVA-044` open). |
+| `REQ-03` | **Done (E)** | English, Hinglish (`hi-Latn`), and Hindi Devanagari (`hi-Deva`) verified across `test_message_fixtures.py` (`n=54`), `calibration_dev_20261201_181624.json`, and `matching_ablation_holdout4_20261201_182213.json`. |
+| `REQ-04` | **Done (E)** | Typed Pydantic models with `Decimal` money (`models/money.py`, `scheme.py`, `erp.py`, `claim.py`, `message.py`), deterministic number/date extraction (`matching/extract.py`), and `EvidenceRef` SHA-256/offset checks. (Circular PDF fields load from checked `.truth.json`; `DAAVA-044`/`046` automated circular extraction not started.) |
+| `REQ-05` | **Done (E)** | `EntityIndex` + `matcher.py` (`exact`, `BAAI/bge-m3`, size cues): blind `holdout-4` (`n=37`) reached `15/20` (`75%` coverage, `0` wrong, `1.0` abstain recall); `en 8/9`, `hi-Latn 3/3`, `hi-Deva 4/8`. |
+| `REQ-06` | **Done (E)** | Similarity cosine scores, candidate comparisons, match reasons, and ranks embedded in `ClaimDossier.sku.match` (`backend/engine/pipeline.py`) and rendered in [index.html](../../apps/daava/frontend/src/index.html). |
+| `REQ-07` | **Done (E)** | `Outcome.AMBIGUOUS` / `NO_MATCH` routes to `NEEDS_CLARIFICATION` (`ask_product` with 2 pack options) and resumes on follow-up reply (`test_pipeline.py`, `test_pipeline_live.py`, `test_store.py`; `1.0` abstain recall across `dev`, `holdout3`, `holdout4`). |
+| `REQ-08` | **Done (E)** | Deterministic Decimal engine (`R-101`..`R-105` in `rules/engine.py`) + ledger netting (`NTL` invoice lines & credit notes) + SQLite persistence (`store/db.py`) blocking post-restart duplicate claims (`test_rules_engine.py`, `test_store.py`). |
+| `REQ-09` | **Done (E)** | Templated multilingual rationale + per-rule evaluated parameters + verified `EvidenceRef` quotes and page numbers exposed in dossier JSON, trace exports (`engine/trace.py`), and console table. |
+| `REQ-10` | **Done (E)** | Replies rendered in detected inbound `Language` (`en`, `hi-Latn`, `hi-Deva` in `messaging/replies.py`). |
+| `REQ-11` | **Done (E)** | Two-stage fail-closed guard (`messaging/guard.py`): `fastino/gliguard-LLMGuardrails-300M` (`"safe"` required) + deterministic amount/quantity/promise/PII check (`test_guard.py`, `GUARD_MODEL.md`, `sie_smoke_20261201-130607.json`). |
+| `REQ-12` | **Done (E)** | `Claim.transition()` enforces human-only `APPROVED` / `REJECTED` bound to `approval_id` and `dossier_version`; high-value `SENIOR` tier (`>= ₹25,000`); persistent `approvals` and hash-chained `audit` tables (`test_claim_state_machine.py`, `test_console_api.py`, `test_audit_chain.py`). |
+| `REQ-13` | **Done (E)** | Canonical Pydantic JSON Schemas committed under `apps/daava/schemas/*.schema.json` (`claim`, `claim_dossier`, `inbound_message`, `outbound_message`), `GET /schemas` endpoint, drift/live validation tests (`test_schemas_in_sync.py`), and dry-run outbox JSON serialization. |
+| `README` | **Done (E)** | Root `README.md` and `apps/daava/README.md` open verbatim with `Workflow:`, `Input:`, `Action:`, `Proof:` (`test_readme_header.py`). |
+| `D1`–`D5` | **Done (E)** | 5 canonical demo cases across text, voice/transcript, PDF, and ERP CSV run end-to-end locally (`test_pipeline_live.py`, `demo_vertical_slice.py`, console `/demo/replay`). |
+| `D6` | **Done (E)** | Closely positioned against **VipraTech Claim Recovery for Distributors** with cited live URLs (`COMPETITOR_STATEMENT.md`, `README.md#what-already-exists`). |
+| Fallback Video & Final Submission Pass | **Pending** | `DAAVA-078`, `DAAVA-079`, `DAAVA-080`. |

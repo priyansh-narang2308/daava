@@ -1,0 +1,556 @@
+{
+  "$defs": {
+    "ClaimStatus": {
+      "enum": [
+        "DRAFT",
+        "NEEDS_CLARIFICATION",
+        "ON_HOLD",
+        "PENDING_APPROVAL",
+        "APPROVED",
+        "REJECTED",
+        "SUBMITTED",
+        "NO_ENTITLEMENT"
+      ],
+      "title": "ClaimStatus",
+      "type": "string"
+    },
+    "DossierApproval": {
+      "additionalProperties": false,
+      "properties": {
+        "approval_id": {
+          "minLength": 1,
+          "title": "Approval Id",
+          "type": "string"
+        },
+        "approver": {
+          "minLength": 1,
+          "title": "Approver",
+          "type": "string"
+        },
+        "at": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "At"
+        },
+        "dossier_version": {
+          "minimum": 1,
+          "title": "Dossier Version",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "approval_id",
+        "approver",
+        "dossier_version"
+      ],
+      "title": "DossierApproval",
+      "type": "object"
+    },
+    "DossierClarification": {
+      "additionalProperties": false,
+      "properties": {
+        "answer": {
+          "minLength": 1,
+          "title": "Answer",
+          "type": "string"
+        },
+        "question_for": {
+          "minLength": 1,
+          "title": "Question For",
+          "type": "string"
+        }
+      },
+      "required": [
+        "question_for",
+        "answer"
+      ],
+      "title": "DossierClarification",
+      "type": "object"
+    },
+    "DossierEvidence": {
+      "additionalProperties": false,
+      "properties": {
+        "doc": {
+          "minLength": 1,
+          "title": "Doc",
+          "type": "string"
+        },
+        "model": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Model"
+        },
+        "page": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Page"
+        },
+        "quote": {
+          "title": "Quote",
+          "type": "string"
+        },
+        "score": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Score"
+        },
+        "served_by": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Served By"
+        },
+        "source": {
+          "minLength": 1,
+          "title": "Source",
+          "type": "string"
+        }
+      },
+      "required": [
+        "doc",
+        "quote",
+        "source"
+      ],
+      "title": "DossierEvidence",
+      "type": "object"
+    },
+    "DossierMatchCandidate": {
+      "additionalProperties": false,
+      "properties": {
+        "alias": {
+          "default": "",
+          "title": "Alias",
+          "type": "string"
+        },
+        "bge_m3_cosine": {
+          "title": "Bge M3 Cosine",
+          "type": "number"
+        },
+        "cosine_on_phrase": {
+          "title": "Cosine On Phrase",
+          "type": "number"
+        },
+        "exact_alias": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Exact Alias"
+        },
+        "phrase": {
+          "default": "",
+          "title": "Phrase",
+          "type": "string"
+        },
+        "ranks": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "title": "Ranks",
+          "type": "object"
+        },
+        "reranker_logit": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reranker Logit"
+        },
+        "sku": {
+          "minLength": 1,
+          "title": "Sku",
+          "type": "string"
+        }
+      },
+      "required": [
+        "sku",
+        "bge_m3_cosine",
+        "cosine_on_phrase"
+      ],
+      "title": "DossierMatchCandidate",
+      "type": "object"
+    },
+    "DossierParty": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "matched_by": {
+          "minLength": 1,
+          "title": "Matched By",
+          "type": "string"
+        },
+        "name": {
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "matched_by"
+      ],
+      "title": "DossierParty",
+      "type": "object"
+    },
+    "DossierQuantity": {
+      "additionalProperties": false,
+      "properties": {
+        "claimed": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Claimed"
+        },
+        "eligible": {
+          "minimum": 0,
+          "title": "Eligible",
+          "type": "integer"
+        },
+        "excess": {
+          "minimum": 0,
+          "title": "Excess",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "eligible",
+        "excess"
+      ],
+      "title": "DossierQuantity",
+      "type": "object"
+    },
+    "DossierRejection": {
+      "additionalProperties": false,
+      "properties": {
+        "approver": {
+          "minLength": 1,
+          "title": "Approver",
+          "type": "string"
+        },
+        "at": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "At"
+        },
+        "dossier_version": {
+          "minimum": 1,
+          "title": "Dossier Version",
+          "type": "integer"
+        },
+        "reason": {
+          "minLength": 1,
+          "title": "Reason",
+          "type": "string"
+        }
+      },
+      "required": [
+        "approver",
+        "reason",
+        "dossier_version"
+      ],
+      "title": "DossierRejection",
+      "type": "object"
+    },
+    "DossierRule": {
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "minLength": 1,
+          "title": "Code",
+          "type": "string"
+        },
+        "evidence": {
+          "items": {
+            "$ref": "#/$defs/DossierEvidence"
+          },
+          "title": "Evidence",
+          "type": "array"
+        },
+        "outcome": {
+          "minLength": 1,
+          "title": "Outcome",
+          "type": "string"
+        },
+        "params": {
+          "additionalProperties": true,
+          "title": "Params",
+          "type": "object"
+        },
+        "rule": {
+          "minLength": 1,
+          "title": "Rule",
+          "type": "string"
+        }
+      },
+      "required": [
+        "rule",
+        "outcome",
+        "code"
+      ],
+      "title": "DossierRule",
+      "type": "object"
+    },
+    "DossierScheme": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "title": {
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "title"
+      ],
+      "title": "DossierScheme",
+      "type": "object"
+    },
+    "DossierSku": {
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "minLength": 1,
+          "title": "Code",
+          "type": "string"
+        },
+        "match": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DossierSkuMatch"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "name": {
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "name"
+      ],
+      "title": "DossierSku",
+      "type": "object"
+    },
+    "DossierSkuMatch": {
+      "additionalProperties": false,
+      "properties": {
+        "candidates": {
+          "items": {
+            "$ref": "#/$defs/DossierMatchCandidate"
+          },
+          "title": "Candidates",
+          "type": "array"
+        },
+        "outcome": {
+          "minLength": 1,
+          "title": "Outcome",
+          "type": "string"
+        },
+        "reason": {
+          "minLength": 1,
+          "title": "Reason",
+          "type": "string"
+        }
+      },
+      "required": [
+        "outcome",
+        "reason"
+      ],
+      "title": "DossierSkuMatch",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Canonical JSON schema for an accountant-ready claim dossier.",
+  "properties": {
+    "amount": {
+      "pattern": "^-?\\d+(?:\\.\\d{1,2})?$",
+      "title": "Amount",
+      "type": "string"
+    },
+    "approval": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/DossierApproval"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "approval_level": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Approval Level"
+    },
+    "claim_id": {
+      "minLength": 1,
+      "title": "Claim Id",
+      "type": "string"
+    },
+    "clarification": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/DossierClarification"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "evidence": {
+      "items": {
+        "$ref": "#/$defs/DossierEvidence"
+      },
+      "title": "Evidence",
+      "type": "array"
+    },
+    "held_amount": {
+      "pattern": "^-?\\d+(?:\\.\\d{1,2})?$",
+      "title": "Held Amount",
+      "type": "string"
+    },
+    "invoice_lines": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Invoice Lines",
+      "type": "array"
+    },
+    "party": {
+      "$ref": "#/$defs/DossierParty"
+    },
+    "quantity": {
+      "$ref": "#/$defs/DossierQuantity"
+    },
+    "rejection": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/DossierRejection"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "rules": {
+      "items": {
+        "$ref": "#/$defs/DossierRule"
+      },
+      "title": "Rules",
+      "type": "array"
+    },
+    "scheme": {
+      "$ref": "#/$defs/DossierScheme"
+    },
+    "sku": {
+      "$ref": "#/$defs/DossierSku"
+    },
+    "status": {
+      "$ref": "#/$defs/ClaimStatus"
+    },
+    "version": {
+      "minimum": 1,
+      "title": "Version",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "claim_id",
+    "version",
+    "status",
+    "party",
+    "scheme",
+    "sku",
+    "quantity",
+    "amount",
+    "held_amount"
+  ],
+  "title": "ClaimDossier",
+  "type": "object"
+}

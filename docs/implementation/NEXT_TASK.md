@@ -2,15 +2,15 @@
 
 > **Handoff 2026-12-01:** work moved to Antigravity. Start with [docs/HANDOFF_2026-12-01_ANTIGRAVITY.md](../HANDOFF_2026-12-01_ANTIGRAVITY.md).
 
-**Next: DAAVA-014 (JSON Schemas for `Claim`, `ClaimDossier`, and `OutboundMessage` + `test_schemas_in_sync.py` + update `REQUIREMENT_IMPLEMENTATION_MATRIX.md`).**
+**Next: DAAVA-079, DAAVA-078, DAAVA-080 (Submission Polish: Security Hardening Pass, Recorded Demo Video & Deck with Measured Numbers, Final Submission Verification).**
 
 Plan:
-1. Create `apps/daava/backend/models/schemas.py` with typed Pydantic models matching Daava's live dossier/claim/outbound JSON contracts and an export helper writing `apps/daava/schemas/*.json`.
-2. Export JSON Schemas via `model_json_schema()` and add `apps/daava/backend/tests/test_schemas_in_sync.py` enforcing zero schema drift and validating live generated dossiers + outbound messages.
-3. Update `docs/implementation/REQUIREMENT_IMPLEMENTATION_MATRIX.md` with current verified status across `REQ-01`..`REQ-13`, `D1`–`D6`, and `README`.
+1. Run `DAAVA-079` security hardening pass (config fail-closed checks, unauth/invalid-HMAC rejections, secret scan across full history, masked logs verification).
+2. Update `docs/DEMO_SCRIPT.md` replacing `[planned target]` planning figures with actual measured numbers from `evals/results/vertical_slice_*.json`, `matching_ablation_holdout4_*.json`, and `sie_smoke_*.json`, plus prepare the live console + dry-run/Kapso sandbox demo walkthrough (`DAAVA-078`).
+3. Run final verification (`./scripts/check.sh`, `uv run pytest -m live_local -v`, end-to-end vertical slice, `DAAVA-080`).
 
-## After that (priority order per handoff §5)
-1. **Submission polish (`DAAVA-078`, `DAAVA-079`, `DAAVA-080`):** Security pass, verification, recorded demo video + deck (`docs/DEMO_SCRIPT.md`).
+## After that (optional P2 / enhancements if time permits)
+1. **Automated circular PDF field extraction (`DAAVA-044` / `046`)** or **Scanned photo/challan ingestion (`DAAVA-042`)** if user approves any extra model download.
 
 ## Open user actions
 - Set `SIE_BASE_URL=http://127.0.0.1:8090` in `apps/daava/backend/.env` if still pointing to Serverless.
