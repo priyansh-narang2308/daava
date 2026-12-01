@@ -15,6 +15,11 @@
 | S11 | PyPI `sie-server` 0.11.1 (`[local]` extra), installed in `.sie-local/`; `sie_sdk/cache.py` read (HF download + ignore patterns), server log | 2026-11-19 | Self-hosting, local model list, disk-pressure eviction behaviour, `SIE_DISK_CACHE_ENABLED` | Package source + executed |
 | S12 | PyPI `anthropic` 2.10.0; `inspect.signature(beta.messages.create)` | 2026-11-19 | Confirms `fallbacks`, `output_config`, `betas` params used by `starter_kit/kit/llm.py` | Package (executed import) |
 | S13 | Claude API skill reference (bundled with Claude Code) | 2026-11-19 | Model IDs and prices, adaptive thinking on Opus 5.5, manual tool loop, stop reasons | Vendor docs |
+| S14 | https://vipratech.in/use-cases/distributor-claim-recovery/ | 2026-12-01 | "Claim Recovery for Distributors": tracks claims raised per principal, reconciles credit notes and principal ledgers, reads Tally exports/claim sheets/credit notes, prepares principal-format claim sheets/proofs | Competitor product page |
+| S15 | https://vipratech.in/use-cases/distributor-scheme-claims/ | 2026-12-01 | "Distributor Scheme Claims Settlement": brand-side trade marketing rule register for checking distributor claim sheets and display photos | Competitor product page |
+| S16 | https://bizom.com/trade-promotion-management/ | 2026-12-01 | Brand-side TPM ("retail trade promotions"): scheme design, smart assignment, budget control, and field execution | Competitor product page |
+| S17 | https://beatroute.io/platform/distributor-management-system/ | 2026-12-01 | "Distributor management software for Consumer Brands": connects brands and distributors for orders, billing, stock, schemes, and claims | Competitor product page |
+| S18 | https://www.fieldassist.com/agentic-ai-in-dms | 2026-12-01 | "FAi DMS Agent": AI DMS positioned for consumer brands and enterprises | Competitor product page |
 
 ## Executed artefacts (this phase)
 | Artefact | Produces |

@@ -2,12 +2,12 @@
 
 > **Handoff 2026-12-01:** work moved to Antigravity. Start with [docs/HANDOFF_2026-12-01_ANTIGRAVITY.md](../HANDOFF_2026-12-01_ANTIGRAVITY.md).
 
-**Next: DAAVA-077 + DAAVA-076 (Item 1 sub-step 3 + Item 2: "What already exists" competitor statement with cited URLs + repository README with mandatory 4 lines).**
+**Next: DAAVA-065 … 070 (Handoff §5 item 3: Approval Queue & Trace/Evidence Frontend Console).**
 
 Plan:
-1. Write `docs/implementation/COMPETITOR_STATEMENT.md` (and `research/pre_december_5/12_SOURCE_REGISTER.md` source rows) citing verified public URLs (`https://vipratech.in/use-cases/distributor-claim-recovery/`, `https://vipratech.in/use-cases/distributor-scheme-claims/`, `https://bizom.com/trade-promotion-management/`, `https://beatroute.io/platform/distributor-management-system/`, `https://www.fieldassist.com/agentic-ai-in-dms`), naming **VipraTech — Claim Recovery for Distributors** as closest existing product and stating strictly what Daava handles that it does not.
-2. Create root `README.md` (and `apps/daava/README.md`) opening verbatim with the 4 mandatory lines (`Workflow:`, `Input:`, `Action:`, `Proof:`), quickstart, verified local SIE architecture, measured numbers linked to result JSON files, and honest limitations.
-3. Add `apps/daava/backend/tests/test_readme_header.py` verifying the exact 4-line header contract.
+1. Resolve `DECISION-04` (Single-file HTML/CSS/JS served cleanly by FastAPI under `apps/daava/backend/api/` vs Next.js; inspect `starter_kit/app/static/index.html` pattern).
+2. Add static UI serving and any read-only trace/audit fields needed for claim status, source evidence, SKU match margin/rerank proof, guard labels, outbox drafts, and 1-click human approval/rejection.
+3. Add FastAPI/API tests verifying console HTML serving and approval/trace round-trips, then run `./scripts/check.sh`.
 
 ## After that (priority order per handoff §5)
 1. **Frontend (DAAVA-065…070):** approval queue + trace/evidence console in `apps/daava/frontend/`.
