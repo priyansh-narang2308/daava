@@ -17,7 +17,11 @@ class StubClient:
         return {"scores": [{"item_id": "1", "score": 2.0, "rank": 0}, {"item_id": "0", "score": -1.0, "rank": 1}],
                 "request": {"served_by": self.served_by}}
 
-    def extract(self, model, item, labels):
+    def extract(self, model, item, labels=None, options=None):
+        if getattr(item, "audio", None) is not None or (isinstance(item, dict) and "audio" in item):
+            return {"data": {"text": "35 peti crunchy bites", "language": "hi", "duration_ms": 2100,
+                             "segments": [{"id": 0, "start": 0.0, "end": 2.1, "text": "35 peti crunchy bites"}]},
+                    "request": {"served_by": self.served_by}}
         return {"entities": [{"label": "product", "text": "crunchy bites", "start": 0, "end": 13, "score": 0.9},
                              {"label": "person", "text": "x", "start": 0, "end": 1, "score": 0.1}],
                 "request": {"served_by": self.served_by}}
@@ -84,3 +88,14 @@ def test_fake_is_deterministic_and_labelled():
     ranked = f.score("crunchy bites bada pack", ["masala munch", "crunchy bites bada pack"])
     assert ranked[0] == Scored(1, ranked[0].logit) and ranked[0].logit > ranked[1].logit
     assert f.provenance("encode").model.startswith("FAKE:") and f.calls[0].served_by == "fake"
+
+
+def test_transcribe_records_call_and_validates_inputs():
+    s = sie()
+    tr = s.transcribe(b"OggS-audio", fmt="ogg", granularities=["segment"])
+    assert tr.text == "35 peti crunchy bites" and tr.duration_ms == 2100 and len(tr.segments) == 1
+    assert s.calls[-1].job == "transcribe" and s.calls[-1].model == MODELS["transcribe"]
+    with pytest.raises(ValueError, match="empty"):
+        s.transcribe(b"")
+    with pytest.raises(ValueError, match="unsupported audio format"):
+        s.transcribe(b"data", fmt="exe")

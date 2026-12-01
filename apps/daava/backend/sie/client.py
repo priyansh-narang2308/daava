@@ -36,7 +36,9 @@ MODELS = {
     "encode": "BAAI/bge-m3",
     "score": "Qwen/Qwen3-Reranker-0.6B",
     "extract": "urchade/gliner_multi_pii-v1",
+    "transcribe": "openai/whisper-large-v3-turbo",
 }
+AUDIO_FORMATS = frozenset({"ogg", "opus", "wav", "mp3", "m4a", "flac", "aac"})
 _LOCAL = {"127.0.0.1", "localhost", "::1"}
 
 
@@ -74,12 +76,22 @@ class Entity:
     score: float
 
 
+@dataclass(frozen=True)
+class TranscriptResult:
+    text: str
+    language: str | None = None
+    duration_ms: int | None = None
+    segments: tuple[dict[str, Any], ...] = ()
+
+
 class Perception(Protocol):
     calls: list[SIECall]
 
     def encode(self, texts: list[str], *, is_query: bool = False) -> np.ndarray: ...
     def score(self, query: str, docs: list[str]) -> list[Scored]: ...
     def extract(self, text: str, labels: list[str], *, threshold: float = 0.3) -> list[Entity]: ...
+    def transcribe(self, audio: bytes, fmt: str = "ogg", *, language: str | None = None,
+                   granularities: list[str] | None = None) -> TranscriptResult: ...
     def provenance(self, job: str, score: float | None = None) -> Provenance: ...
 
 
@@ -152,6 +164,34 @@ class SIE:
                 out.append(Entity(e["label"], e["text"], int(e["start"]), int(e["end"]), float(e["score"])))
         return out
 
+    def transcribe(self, audio: bytes, fmt: str = "ogg", *, language: str | None = None,
+                   granularities: list[str] | None = None) -> TranscriptResult:
+        from sie_sdk.types import Item
+
+        if not audio:
+            raise ValueError("audio payload is empty")
+        fmt_clean = fmt.lower().lstrip(".")
+        if fmt_clean not in AUDIO_FORMATS:
+            raise ValueError(f"unsupported audio format {fmt!r}")
+        opts: dict[str, Any] = {}
+        if language:
+            opts["language"] = language
+        if granularities:
+            opts["timestamp_granularities"] = list(granularities)
+        res = self._run("transcribe", 1, lambda m: self.client.extract(
+            m, Item(audio={"data": audio, "format": fmt_clean}), options=opts or None))
+        data = res.get("data") if isinstance(res, dict) else None
+        if not isinstance(data, dict):
+            raise SIEError("transcribe returned no data object")
+        segs = tuple(data.get("segments") or ())
+        dur = data.get("duration_ms")
+        return TranscriptResult(
+            text=str(data.get("text") or "").strip(),
+            language=data.get("language"),
+            duration_ms=int(dur) if dur is not None else None,
+            segments=segs,
+        )
+
     def provenance(self, job: str, score: float | None = None) -> Provenance:
         return Provenance(source=Source.SIE_MODEL, model=self.models[job], served_by="local", score=score)
 
@@ -165,6 +205,7 @@ class FakeSIE:
 
     calls: list[SIECall] = field(default_factory=list)
     entities: dict[str, list[Entity]] = field(default_factory=dict)  # canned extract results by text
+    transcripts: dict[str, str] = field(default_factory=dict)       # canned transcripts by audio sha256 or "default"
 
     def _log(self, job: str, n: int) -> None:
         self.calls.append(SIECall(job, f"FAKE:{MODELS[job]}", "fake", 0.0, n))
@@ -183,6 +224,19 @@ class FakeSIE:
     def extract(self, text: str, labels: list[str], *, threshold: float = 0.3) -> list[Entity]:
         self._log("extract", 1)
         return [e for e in self.entities.get(text, []) if e.label in labels and e.score >= threshold]
+
+    def transcribe(self, audio: bytes, fmt: str = "ogg", *, language: str | None = None,
+                   granularities: list[str] | None = None) -> TranscriptResult:
+        if not audio:
+            raise ValueError("audio payload is empty")
+        fmt_clean = fmt.lower().lstrip(".")
+        if fmt_clean not in AUDIO_FORMATS:
+            raise ValueError(f"unsupported audio format {fmt!r}")
+        self._log("transcribe", 1)
+        digest = hashlib.sha256(audio).hexdigest()
+        text = self.transcripts.get(digest) or self.transcripts.get("default", "")
+        segs = ({"id": 0, "start": 0.0, "end": 1.0, "text": text},) if (text and granularities) else ()
+        return TranscriptResult(text=text, language=language, duration_ms=1000 if text else 0, segments=segs)
 
     def provenance(self, job: str, score: float | None = None) -> Provenance:
         return Provenance(source=Source.SIE_MODEL, model=f"FAKE:{MODELS[job]}", served_by="fake", score=score)

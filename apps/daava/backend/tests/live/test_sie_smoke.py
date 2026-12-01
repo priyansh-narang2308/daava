@@ -48,3 +48,14 @@ def test_score_qwen3_reranker_orders_relevant_first(client):
     ranked = sorted(r["scores"], key=lambda s: s["rank"])
     assert ranked[0]["item_id"] == "0"
     assert r["request"]["served_by"] == "local"
+
+
+def test_transcribe_whisper_ogg_local():
+    from pathlib import Path
+    from apps.daava.backend.sie.client import SIE
+
+    ogg = Path(__file__).resolve().parents[3] / "data" / "audio" / "case2_gupta_hindi.ogg"
+    res = SIE().transcribe(ogg.read_bytes(), fmt="ogg", granularities=["segment"])
+    assert res.text and "क्रंची बाइट्स" in res.text
+    assert res.duration_ms and res.duration_ms > 0
+    assert res.segments

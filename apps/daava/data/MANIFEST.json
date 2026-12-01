@@ -1,6 +1,8 @@
 {
   "files": {
     "README.md": "89ad5ab341b971e3d5c102f7916437bcf819ed66abe4454895e5ecc154497d0c",
+    "audio/SYNTHETIC_README.md": "ea45e4b2108e6bcc5caf7bfe313ebd82dbc3303bf3fc7a2b908105e4337066ad",
+    "audio/case2_gupta_hindi.ogg": "e8be0633054b536884dadb8b8ab1b9da0e273f0a8b2439deb66e8a536ffc07f7",
     "catalogs/parties.csv": "c2dcd681db5d24aeeb3cfaa2c8ba50be8edbd648fea7cc9343ad5ad3f4872d1d",
     "catalogs/skus.csv": "5504bc39727ff7bd092c9e7cdc343c226ee30b14099d7ceb825cefbac5bcf28b",
     "circulars/SCH-KF-2026-11.pdf": "af73c11c87d6a77c01275b1d71d16071775987a8e361d73bbc87697b45818f13",

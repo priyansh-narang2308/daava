@@ -1,0 +1,56 @@
+{
+ "when": "2026-12-01T06:23:17.010320+00:00",
+ "base_url": "http://127.0.0.1:8090",
+ "host": "Darwin arm64",
+ "sie_sdk": "0.11.1",
+ "spend_usd": 0,
+ "checks": {
+  "transcribe": {
+   "model": "openai/whisper-large-v3-turbo",
+   "status": "OK",
+   "first_call_s": 33.83,
+   "warm_call_s": 6.247,
+   "shape": {
+    "entities": [
+     0
+    ],
+    "relations": [
+     0
+    ],
+    "classifications": [
+     0
+    ],
+    "objects": [
+     0
+    ],
+    "id": "str",
+    "data": {
+     "text": "str",
+     "language": "NoneType",
+     "duration_ms": "int"
+    },
+    "model": "str",
+    "request": {
+     "served_by": "str"
+    }
+   },
+   "raw": {
+    "entities": [],
+    "relations": [],
+    "classifications": [],
+    "objects": [],
+    "id": "item-0",
+    "data": {
+     "text": " पेमेंट नेक्स्ट मंडे तक कार देंज, चोवन हैसर वाला बिल,",
+     "language": null,
+     "duration_ms": 3600
+    },
+    "model": "openai/whisper-large-v3-turbo",
+    "request": {
+     "served_by": "local"
+    }
+   },
+   "note": "synthetic macOS TTS clip; pipeline smoke only, not an ASR quality measure"
+  }
+ }
+}

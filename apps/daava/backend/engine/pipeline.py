@@ -21,6 +21,7 @@ from dataclasses import dataclass, field
 from typing import Protocol
 
 from ..ingestion.pdf import NoTextLayer, find_invoice_numbers, pdf_pages
+from ..ingestion.voice import resolve_voice
 from ..ingestion.world import World
 from ..matching.extract import detect_language, find_quantities
 from ..matching.index import EntityIndex
@@ -106,11 +107,18 @@ class Daava:
             steps.append({"step": "ignored", "why": "history_sync replay"})
             return Result("IGNORED", None, steps=steps)
         text = msg.text or msg.caption or ""
+        voice_prov: Provenance | None = None
+        if msg.format is MessageFormat.VOICE:
+            vr = resolve_voice(msg, self.sie, self.media)
+            steps.append({"step": "voice", "source": vr.source.value if vr.source else None,
+                          "duration_ms": vr.duration_ms, "sha256": vr.sha256, "error": vr.error})
+            if not vr.text:
+                return self._ask(msg, Language.EN, "voice", steps)
+            text = vr.text
+            voice_prov = vr.provenance
+
         lang = detect_language(text) if text else Language.EN
         steps.append({"step": "language", "language": lang.value, "script": msg.script})
-
-        if msg.format is MessageFormat.VOICE and not msg.text:
-            return self._ask(msg, lang, "voice", steps)
 
         # follow-up to an open question
         phone = msg.sender.phone or ""
@@ -162,7 +170,7 @@ class Daava:
         if qty is None and not invoice_refs:
             return self._ask(msg, lang, "quantity", steps)
         return self._evaluate(msg, text, lang, party_id, party_how, sku, sku_decision, qty, tuple(invoice_refs),
-                              attachment, steps)
+                              attachment, steps, voice_prov=voice_prov)
 
     def _answer(self, msg: InboundMessage, text: str, steps: list[dict]) -> Result:
         p = self.pending[msg.sender.phone]
@@ -224,7 +232,7 @@ class Daava:
                           line_evidence=self.world.line_evidence)
 
     def _evaluate(self, msg, text, lang, party_id, party_how, sku, sku_decision, qty, refs, attachment, steps,
-                  answered=None) -> Result:
+                  answered=None, voice_prov: Provenance | None = None) -> Result:
         party = self.world.parties[party_id]
         scheme = self._scheme_for(sku)
         received = msg.received_at.astimezone(IST).date()
@@ -232,7 +240,7 @@ class Daava:
         steps.append({"step": "rules", "scheme": scheme.id, "decision": dec.decision.value,
                       "results": [(r.rule_id, r.outcome.value, r.code) for r in dec.results]})
 
-        evidence = self._message_evidence(msg, text, sku_decision, qty)
+        evidence = self._message_evidence(msg, text, sku_decision, qty, voice_prov=voice_prov)
         if attachment:
             doc_id, body = attachment
             for _, quote in find_invoice_numbers(body):
@@ -333,10 +341,11 @@ class Daava:
         return self.outbox.submit(out)
 
     # ------------------------------------------------------------------ dossier
-    def _message_evidence(self, msg, text, sku_decision: Decision | None, qty) -> list[EvidenceRef]:
+    def _message_evidence(self, msg, text, sku_decision: Decision | None, qty,
+                          *, voice_prov: Provenance | None = None) -> list[EvidenceRef]:
         ev: list[EvidenceRef] = []
         doc = f"{msg.raw.doc_id}:text"
-        src = Provenance(source=Source.KAPSO) if msg.transcript_source else Provenance()
+        src = voice_prov or (Provenance(source=Source.KAPSO) if msg.transcript_source else Provenance())
         top = sku_decision.top if sku_decision else None
         if top and top.window and top.window in text:
             prov = (self.sie.provenance("encode", score=round(top.dense, 4)) if not top.exact else src)
