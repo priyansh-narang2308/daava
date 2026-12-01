@@ -82,6 +82,12 @@ class EntityIndex:
         self.owners = [o for o, _ in self.entries]
         self.bm25 = BM25(self.texts)
         self.vecs = self.sie.encode(self.texts) if self.use_dense and self.texts else None
+        # A text carried by several owners (a family name such as "masala munch") cannot tell them
+        # apart, so dense similarity ignores it; exact matching still uses it to narrow to the family.
+        holders: dict[str, set[str]] = {}
+        for o, t in zip(self.owners, self.texts):
+            holders.setdefault(t, set()).add(o)
+        self.shared = {t for t, os in holders.items() if len(os) > 1}
 
     def search(self, message: str, extra_windows: list[str] | None = None) -> list[Candidate]:
         msg = normalise_alias(message)
@@ -106,6 +112,8 @@ class EntityIndex:
             wv = self.sie.encode(windows, is_query=True)
             sim = wv @ self.vecs.T                         # windows x aliases
             for j, o in enumerate(self.owners):
+                if self.texts[j] in self.shared:
+                    continue
                 i = int(np.argmax(sim[:, j]))
                 if float(sim[i, j]) > by_owner[o].dense:
                     c = by_owner[o]
@@ -121,7 +129,8 @@ class EntityIndex:
             if lead_window in windows:
                 row = sim[windows.index(lead_window)]
                 for j, o in enumerate(self.owners):
-                    by_owner[o].at_window = max(by_owner[o].at_window, float(row[j]))
+                    if self.texts[j] not in self.shared:
+                        by_owner[o].at_window = max(by_owner[o].at_window, float(row[j]))
 
         # rerank the leading candidates with the best window as the query
         if self.use_rerank and self.vecs is not None:

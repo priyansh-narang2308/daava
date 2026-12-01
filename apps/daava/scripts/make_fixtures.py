@@ -20,16 +20,26 @@ from kit.india import gstin_check_char  # noqa: E402
 
 DATA = ROOT / "data"
 
+# Family names say WHICH PRODUCT but not WHICH PACK, so every pack in the family
+# carries them. An exact hit on one is therefore ambiguous until something else
+# (a size word, bge-m3 on the size phrase, the ledger) decides. Until 2026-12-01
+# these sat on the small pack only; holdout-2 showed that sent "the larger Masala
+# Munch pack" to 150 g (docs/evals/MATCHING_ABLATION.md §3).
+FAMILY = {
+    "choco wafer": ["choco wafer", "chocolate wafer", "चॉको वेफर"],
+    "masala munch": ["masala munch", "namkeen", "मसाला मंच नमकीन"],
+}
+
 SKUS = [
     # code, name, pack, aliases
     ("KF-CB-200", "Crunchy Bites Biscuit 200 g", 24,
      ["crunchy bites bada pack", "bade wale crunchy", "crunchy bites 200g", "क्रंची बाइट्स बड़ा पैक"]),
     ("KF-CB-075", "Crunchy Bites Biscuit 75 g", 48,
      ["crunchy bites chhota pack", "chhote wale crunchy", "crunchy bites 75g", "क्रंची बाइट्स छोटा पैक"]),
-    ("KF-CW-060", "Choco Crème Wafer 60 g", 36, ["choco wafer", "chocolate wafer", "चॉको वेफर"]),
-    ("KF-CW-120", "Choco Crème Wafer 120 g", 24, ["choco wafer family pack", "bada choco wafer"]),
-    ("KF-MM-150", "Masala Munch Namkeen 150 g", 30, ["masala munch", "namkeen", "मसाला मंच नमकीन"]),
-    ("KF-MM-400", "Masala Munch Namkeen 400 g", 12, ["masala munch bada", "namkeen family pack"]),
+    ("KF-CW-060", "Choco Crème Wafer 60 g", 36, [*FAMILY["choco wafer"]]),
+    ("KF-CW-120", "Choco Crème Wafer 120 g", 24, [*FAMILY["choco wafer"], "choco wafer family pack", "bada choco wafer"]),
+    ("KF-MM-150", "Masala Munch Namkeen 150 g", 30, [*FAMILY["masala munch"]]),
+    ("KF-MM-400", "Masala Munch Namkeen 400 g", 12, [*FAMILY["masala munch"], "masala munch bada", "namkeen family pack"]),
 ]
 
 PARTIES = [

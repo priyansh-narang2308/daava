@@ -108,8 +108,14 @@ def _judge(cands: list[Candidate], policy: Policy, mode: Mode) -> Decision:
         best = [c for c in exact if len(c.exact) == longest]
         if len(best) == 1:
             return Decision(Outcome.MATCH, best[0].owner, cands, f"exact alias '{best[0].exact}'")
-        return Decision(Outcome.AMBIGUOUS, None, cands, "same alias names several entries",
-                        options=[c.owner for c in best])
+        # A family name ("masala munch") narrows to its packs; bge-m3 may then pick the pack from the
+        # size phrase, under the same thresholds, else Daava asks.
+        tied = [c.owner for c in best]
+        if mode in (Mode.DENSE, Mode.DENSE_RERANK):
+            sub = _judge_dense([c for c in cands if c.owner in tied], policy, mode)
+            if sub.outcome is Outcome.MATCH:
+                return Decision(Outcome.MATCH, sub.owner, cands, f"family alias '{best[0].exact}'; {sub.reason}")
+        return Decision(Outcome.AMBIGUOUS, None, cands, f"'{best[0].exact}' names several packs", options=tied)
 
     if mode is Mode.EXACT:
         return Decision(Outcome.NO_MATCH, None, cands, "no exact alias (exact-only mode)")
@@ -124,6 +130,10 @@ def _judge(cands: list[Candidate], policy: Policy, mode: Mode) -> Decision:
             return Decision(Outcome.AMBIGUOUS, None, cands, f"BM25 margin {ratio:.3f} < {policy.bm25_ratio}",
                             options=near)
         return Decision(Outcome.MATCH, by_bm[0].owner, cands, f"BM25 margin {ratio:.3f}")
+    return _judge_dense(cands, policy, mode)
+
+
+def _judge_dense(cands: list[Candidate], policy: Policy, mode: Mode) -> Decision:
     if all(c.dense == 0.0 for c in cands):
         return Decision(Outcome.NO_MATCH, None, cands, "no exact alias and dense matching is off")
 
