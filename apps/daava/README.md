@@ -71,5 +71,5 @@ VipraTech already targets distributor-side tracking of raised claims across prin
 
 - **Residual unmatched Devanagari paraphrases on `holdout4` (`15/20` overall, `4/8` Devanagari):** `bge-m3` keeps `0` wrong matches and `1.0` abstain recall on blind queries, though half of blind Devanagari paraphrases still trigger a safe clarification question rather than auto-matching.
 - **Synthetic TTS Hindi voice note (`case2_gupta_hindi.ogg`):** Synthetic TTS renders `"पैंतीस पेटी"` as `"पैंटीस पेटी"` in `whisper-large-v3-turbo`, so the pipeline enters clarification rather than guessing the quantity.
-- **In-memory claim/outbox state:** Claims and outbox records currently live in memory (`DAAVA-015` SQLite persistence pending).
-- **Dry-run WhatsApp outbox:** Live Kapso sends are disabled by policy (`DryRunOutbox`); outbound messages are guard-checked and logged locally.
+- **Synchronous webhook handler:** `POST /webhooks/kapso` processes messages inline before responding (background worker queue pending before connecting a live Kapso number).
+- **Dry-run WhatsApp outbox:** Live Kapso sends are disabled by policy (`DryRunOutbox`); outbound messages are guard-checked and persisted locally in SQLite (`backend/store/db.py`).

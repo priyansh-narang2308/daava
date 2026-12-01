@@ -31,6 +31,12 @@ dist/
 hf-cache/
 runs/
 
+# SQLite runtime state
+*.db
+*.db-wal
+*.db-shm
+*.sqlite*
+
 # Cloned research vendor repositories
 research/_sources/cookbook/
 research/_sources/sie/

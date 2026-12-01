@@ -36,6 +36,7 @@ from ..models.money import Money
 from ..rules.engine import (SENIOR_APPROVAL_INR, ApprovalLevel, LedgerView, LineDecision, LineInput,
                             approval_level, claim_status, evaluate_line)
 from ..sie.client import Perception
+from ..store.db import DaavaStore
 from .trace import build_claim_trace, redact_value
 
 IST = dt.timezone(dt.timedelta(hours=5, minutes=30))
@@ -74,25 +75,40 @@ class Result:
 class Daava:
     def __init__(self, world: World, sie: Perception, *, policy: Policy | None = None,
                  outbox: DryRunOutbox | None = None, media: MediaStore | None = None,
-                 senior_at: Money = SENIOR_APPROVAL_INR, use_rerank: bool = False):
+                 senior_at: Money = SENIOR_APPROVAL_INR, use_rerank: bool = False,
+                 store: DaavaStore | None = None):
         self.world, self.sie, self.policy = world, sie, policy or Policy()
         self.outbox = outbox or DryRunOutbox()
         self.media = media
         self.senior_at = senior_at
+        self.store = store
         t0 = time.perf_counter()
         self.sku_index = EntityIndex([(c, t) for c, s in world.skus.items() for t in s.search_texts], sie,
                                      use_rerank=use_rerank)
         self.party_index = EntityIndex([(p, t) for p, x in world.parties.items() for t in x.search_texts], sie,
                                        use_rerank=False)
         self.index_ms = round((time.perf_counter() - t0) * 1000, 1)
-        self.claims: dict[str, Claim] = {}
-        self.dossiers: dict[str, dict] = {}
-        self.decisions: dict[str, list[LineDecision]] = {}
-        self.pending: dict[str, Pending] = {}
-        self.traces: dict[str, list[dict]] = {}
-        self.activity: list[dict] = []
-        self._ids = itertools.count(1)
-        self._out_ids = itertools.count(1)
+        if store is not None:
+            loaded = store.load_state(world)
+            self.claims = loaded["claims"]
+            self.dossiers = loaded["dossiers"]
+            self.decisions = loaded["decisions"]
+            self.pending = loaded["pending"]
+            self.traces = loaded["traces"]
+            self.activity = loaded["activity"]
+            self.outbox.sent.extend(loaded["outbox_sent"])
+            self.outbox.held.extend(loaded["outbox_held"])
+            self._ids = itertools.count(loaded["next_claim_seq"])
+            self._out_ids = itertools.count(loaded["next_out_seq"])
+        else:
+            self.claims: dict[str, Claim] = {}
+            self.dossiers: dict[str, dict] = {}
+            self.decisions: dict[str, list[LineDecision]] = {}
+            self.pending: dict[str, Pending] = {}
+            self.traces: dict[str, list[dict]] = {}
+            self.activity: list[dict] = []
+            self._ids = itertools.count(1)
+            self._out_ids = itertools.count(1)
 
     def reset(self) -> None:
         """Clear runtime claims, dossiers, pending clarifications, traces, and outbox (DAAVA-070)."""
@@ -108,6 +124,8 @@ class Daava:
         self.outbox.held.clear()
         if hasattr(self.sie, "calls") and isinstance(self.sie.calls, list):
             self.sie.calls.clear()
+        if self.store is not None:
+            self.store.reset_demo_state()
 
     def claim_trace(self, claim_id: str) -> dict:
         """Return PII-redacted execution trace and audit history for one claim (DAAVA-065)."""
@@ -122,7 +140,7 @@ class Daava:
                          at: dt.datetime, claim_id: str | None = None,
                          steps: list[dict] | None = None,
                          reply: OutboundMessage | None = None) -> None:
-        self.activity.append({
+        entry = {
             "at": at.isoformat(),
             "kind": kind,
             "status": status,
@@ -132,7 +150,10 @@ class Daava:
             "reply_status": reply.status.value if reply else None,
             "guard_label": reply.guard.label.value if reply and reply.guard else None,
             "steps": redact_value(steps or []),
-        })
+        }
+        self.activity.append(entry)
+        if self.store is not None:
+            self.store.append_activity(entry)
 
     # ------------------------------------------------------------------ inbound
     def handle(self, msg: InboundMessage) -> Result:
@@ -148,6 +169,16 @@ class Daava:
                 for c in self.sie.calls[n_calls:]]})
             if res and res.claim:
                 self.traces[res.claim.id] = steps
+            if self.store is not None:
+                self.store.record_inbound_message(msg, status=res.status if res else "ERROR")
+                if res and res.claim and res.dossier is not None:
+                    self.store.save_claim(
+                        res.claim,
+                        res.dossier,
+                        steps,
+                        self.decisions[res.claim.id][0],
+                        updated_at=msg.received_at,
+                    )
             self._record_activity(
                 kind=f"whatsapp:{msg.format.value}",
                 status=res.status if res else "ERROR",
@@ -221,6 +252,8 @@ class Daava:
                 phrase = sku_decision.top.window if sku_decision.top else text
                 options = {o: self.world.skus[o].name for o in sku_decision.options}
                 self.pending[phone] = Pending(party_id, options, qty, tuple(invoice_refs), lang, phrase, msg.id, text)
+                if self.store is not None:
+                    self.store.save_pending(self.pending[phone], phone, at=msg.received_at)
                 return self._ask_product(msg, lang, phrase, options, steps)
         if sku is None:
             return self._ask(msg, lang, "product", steps)
@@ -240,6 +273,8 @@ class Daava:
         if choice is None:
             return self._ask_product(msg, p.language, p.phrase, p.options, steps)
         del self.pending[msg.sender.phone]
+        if self.store is not None:
+            self.store.delete_pending(msg.sender.phone)
         merged = f"{p.source_text}\n{text}"
         return self._evaluate(msg, merged, p.language, p.party_id, "sender phone", choice, None, p.qty,
                               p.invoice_refs, None, steps, answered=(p.source_message_id, text))
@@ -355,6 +390,8 @@ class Daava:
         dossier = self._dossier(claim, dec, scheme, "distributor run", None, steps, None)
         self.dossiers[claim_id] = dossier
         self.traces[claim_id] = steps
+        if self.store is not None:
+            self.store.save_claim(claim, dossier, steps, dec, updated_at=when)
         self._record_activity(
             kind="ledger_run",
             status=status.value,
@@ -386,6 +423,17 @@ class Daava:
             "step": "human_approval", "approver": approver_id, "approval_id": approval_id,
             "dossier_version": claim.version, "at": now.isoformat(),
         })
+        if self.store is not None:
+            self.store.save_approval(
+                claim,
+                self.dossiers[claim_id],
+                self.traces[claim_id],
+                action="APPROVED",
+                approver_id=approver_id,
+                approval_id=approval_id,
+                reason="approved in console",
+                at=now,
+            )
         self._record_activity(
             kind="human_approval", status=claim.status.value, sender=approver_id,
             text=f"Approved {claim_id} (ref {approval_id})", at=now, claim_id=claim_id, reply=reply,
@@ -410,6 +458,17 @@ class Daava:
             "step": "human_rejection", "approver": approver_id, "reason": redact_value(clean_reason),
             "dossier_version": claim.version, "at": now.isoformat(),
         })
+        if self.store is not None:
+            self.store.save_approval(
+                claim,
+                self.dossiers[claim_id],
+                self.traces[claim_id],
+                action="REJECTED",
+                approver_id=approver_id,
+                approval_id=None,
+                reason=clean_reason,
+                at=now,
+            )
         self._record_activity(
             kind="human_rejection", status=claim.status.value, sender=approver_id,
             text=f"Rejected {claim_id}: {clean_reason}", at=now, claim_id=claim_id, reply=reply,
@@ -444,7 +503,10 @@ class Daava:
         out = out.with_guard(verdict)
         if out.sendable:
             out = out.mark_sendable()
-        return self.outbox.submit(out)
+        submitted = self.outbox.submit(out)
+        if self.store is not None:
+            self.store.record_outbound_message(submitted, at=now)
+        return submitted
 
     # ------------------------------------------------------------------ dossier
     def _message_evidence(self, msg, text, sku_decision: Decision | None, qty,

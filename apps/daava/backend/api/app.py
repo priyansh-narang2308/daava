@@ -33,6 +33,7 @@ from ..messaging.outbox import DryRunOutbox
 from ..models.claim import ClaimStatus
 from ..models.message import InboundMessage, UnsupportedMessage
 from ..sie.client import FakeSIE, SIE
+from ..store.db import DaavaStore
 from .demo import DEMO_NOW, LocalFixtureMedia, build_demo_event, replay_demo_cases
 
 FRONTEND_HTML = Path(__file__).resolve().parents[2] / "frontend" / "src" / "index.html"
@@ -92,11 +93,16 @@ def build_app(
             if isinstance(daava.sie, FakeSIE)
             else f"local SIE ({getattr(daava.sie, 'base_url', 'http://127.0.0.1:8090')})"
         )
+        audit_info = {"persisted": False, "verified": True, "count": 0}
+        if daava.store is not None:
+            v = daava.store.verify_audit_chain()
+            audit_info = {"persisted": True, "verified": v.ok, "count": v.count}
         return {
             "env": active_env,
             "demo_controls_enabled": allow_demo,
             "live_send_enabled": False,
             "sie_backend": sie_backend,
+            "audit": audit_info,
             "counts": {
                 "claims": len(daava.claims),
                 "pending_approval": sum(1 for s in statuses if s is ClaimStatus.PENDING_APPROVAL),
@@ -140,7 +146,8 @@ def build_app(
         if not verify_signature(raw, request.headers.get("X-Webhook-Signature"), webhook_secret):
             raise HTTPException(401, "bad signature")
         key = request.headers.get("X-Idempotency-Key")
-        if not dedupe.first_time(key):
+        first = daava.store.record_idempotency_key(key, now=clock()) if daava.store is not None else dedupe.first_time(key)
+        if not first:
             return {"ok": True, "duplicate": True, "results": []}
         out = []
         for event in parse_webhook(raw):
@@ -204,6 +211,20 @@ def build_app(
     @app.get("/activity")
     def activity():
         return list(reversed(daava.activity))
+
+    @app.get("/audit")
+    def audit():
+        if daava.store is None:
+            return {"persisted": False, "verified": True, "count": 0, "broken_seq": None, "events": []}
+        v = daava.store.verify_audit_chain()
+        return {
+            "persisted": True,
+            "verified": v.ok,
+            "count": v.count,
+            "broken_seq": v.broken_seq,
+            "reason": v.reason,
+            "events": daava.store.list_audit(),
+        }
 
     @app.post("/claims/{claim_id}/approve")
     def approve(claim_id: str, body: ApproveBody):
@@ -296,5 +317,6 @@ def create_app() -> FastAPI:
     sie = FakeSIE() if use_fake else SIE(base_url=settings.sie_base_url, timeout_s=settings.sie_timeout_seconds)
     media = LocalFixtureMedia(settings.data_dir) if settings.env == "development" else None
     secret = settings.kapso_webhook_secret or ("demo-webhook-secret-not-real" if settings.env == "development" else "")
-    daava = Daava(world, sie, outbox=DryRunOutbox(), media=media)
+    store = DaavaStore.from_database_url(settings.database_url)
+    daava = Daava(world, sie, outbox=DryRunOutbox(), media=media, store=store)
     return build_app(daava, secret, env_name=settings.env)

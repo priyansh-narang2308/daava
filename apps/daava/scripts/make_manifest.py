@@ -18,7 +18,7 @@ from pathlib import Path
 
 DATA = Path(__file__).resolve().parents[1] / "data"
 MANIFEST = DATA / "MANIFEST.json"
-SKIP = {"MANIFEST.json", ".DS_Store"}
+SKIP = {"MANIFEST.json", ".DS_Store", "daava.db", "daava.db-wal", "daava.db-shm"}
 
 
 def sha(p: Path) -> str:

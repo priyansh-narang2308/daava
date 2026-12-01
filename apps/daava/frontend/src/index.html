@@ -434,8 +434,13 @@ function renderTop() {
   const m = state.meta;
   if (!m) return;
   $('#subtitle').textContent = `Env: ${m.env} · Inference: ${m.sie_backend} · Schemes loaded: ${m.schemes.length}`;
+  const audit = m.audit || {persisted: false, verified: true, count: 0};
+  const auditPill = audit.persisted
+    ? `<span class="pill ${audit.verified ? 'safe' : 'warn'}">${audit.verified ? 'SQLite Audit Verified' : 'Audit Tampered'} (${audit.count})</span>`
+    : `<span class="pill">Memory Store</span>`;
   $('#envPills').innerHTML = `
     <span class="pill ${m.live_send_enabled ? 'warn' : 'safe'}">${m.live_send_enabled ? 'Live WhatsApp ON' : 'Dry-Run Outbox · Live Send Disabled'}</span>
+    ${auditPill}
     <span class="pill">Zero-Spend Local Mode</span>
   `;
   const c = m.counts;
