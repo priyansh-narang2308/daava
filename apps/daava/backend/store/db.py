@@ -184,6 +184,17 @@ class DaavaStore:
                 payload_json TEXT NOT NULL
             );
 
+            CREATE TABLE IF NOT EXISTS webhook_jobs (
+                id TEXT PRIMARY KEY,
+                idempotency_key TEXT,
+                status TEXT NOT NULL,
+                received_at TEXT NOT NULL,
+                started_at TEXT,
+                finished_at TEXT,
+                results_json TEXT,
+                error TEXT
+            );
+
             CREATE TABLE IF NOT EXISTS audit (
                 seq INTEGER PRIMARY KEY AUTOINCREMENT,
                 event_type TEXT NOT NULL,
@@ -223,6 +234,7 @@ class DaavaStore:
                 DROP TABLE IF EXISTS idempotency_keys;
                 DROP TABLE IF EXISTS pending_clarifications;
                 DROP TABLE IF EXISTS activity_log;
+                DROP TABLE IF EXISTS webhook_jobs;
                 DROP TABLE IF EXISTS claims;
                 DROP TABLE IF EXISTS audit;
                 """
@@ -445,6 +457,86 @@ class DaavaStore:
                 (str(entry.get("at") or ""), _canonical_json(entry)),
             )
             self.conn.commit()
+
+    # ------------------------------------------------------------------ webhook jobs
+    def create_webhook_job(self, job_id: str, idempotency_key: str | None, *, received_at: dt.datetime) -> None:
+        with self._lock:
+            self.conn.execute(
+                """
+                INSERT INTO webhook_jobs (id, idempotency_key, status, received_at, results_json)
+                VALUES (?, ?, 'QUEUED', ?, '[]')
+                """,
+                (job_id, idempotency_key, received_at.isoformat()),
+            )
+            self.conn.commit()
+
+    def update_webhook_job(
+        self,
+        job_id: str,
+        status: str,
+        *,
+        started_at: dt.datetime | None = None,
+        finished_at: dt.datetime | None = None,
+        results: list[dict[str, Any]] | None = None,
+        error: str | None = None,
+    ) -> None:
+        with self._lock:
+            self.conn.execute(
+                """
+                UPDATE webhook_jobs
+                SET status = ?,
+                    started_at = COALESCE(?, started_at),
+                    finished_at = COALESCE(?, finished_at),
+                    results_json = COALESCE(?, results_json),
+                    error = COALESCE(?, error)
+                WHERE id = ?
+                """,
+                (
+                    status,
+                    started_at.isoformat() if started_at else None,
+                    finished_at.isoformat() if finished_at else None,
+                    _canonical_json(results) if results is not None else None,
+                    error,
+                    job_id,
+                ),
+            )
+            self.conn.commit()
+
+    def get_webhook_job(self, job_id: str) -> dict[str, Any] | None:
+        with self._lock:
+            r = self.conn.execute("SELECT * FROM webhook_jobs WHERE id = ?", (job_id,)).fetchone()
+        if not r:
+            return None
+        return {
+            "job_id": r["id"],
+            "idempotency_key": r["idempotency_key"],
+            "status": r["status"],
+            "received_at": r["received_at"],
+            "started_at": r["started_at"],
+            "finished_at": r["finished_at"],
+            "results": json.loads(r["results_json"] or "[]"),
+            "error": r["error"],
+        }
+
+    def list_webhook_jobs(self, limit: int = 50) -> list[dict[str, Any]]:
+        with self._lock:
+            rows = self.conn.execute(
+                "SELECT * FROM webhook_jobs ORDER BY rowid DESC LIMIT ?",
+                (limit,),
+            ).fetchall()
+        return [
+            {
+                "job_id": r["id"],
+                "idempotency_key": r["idempotency_key"],
+                "status": r["status"],
+                "received_at": r["received_at"],
+                "started_at": r["started_at"],
+                "finished_at": r["finished_at"],
+                "results": json.loads(r["results_json"] or "[]"),
+                "error": r["error"],
+            }
+            for r in rows
+        ]
 
     # ------------------------------------------------------------------ hash-chained audit
     def _append_audit_unlocked(

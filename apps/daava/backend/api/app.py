@@ -14,6 +14,7 @@ POST /demo/{reset,replay,message} - Repeatable demo controls (DAAVA_ENV=developm
 """
 from __future__ import annotations
 
+from contextlib import asynccontextmanager
 import datetime as dt
 import json
 import os
@@ -31,10 +32,10 @@ from ..engine.pipeline import Daava
 from ..ingestion.world import load_world
 from ..messaging.outbox import DryRunOutbox
 from ..models.claim import ClaimStatus
-from ..models.message import InboundMessage, UnsupportedMessage
 from ..sie.client import FakeSIE, SIE
 from ..store.db import DaavaStore
 from .demo import DEMO_NOW, LocalFixtureMedia, build_demo_event, replay_demo_cases
+from .webhooks import WebhookQueue, process_kapso_events
 
 FRONTEND_HTML = Path(__file__).resolve().parents[2] / "frontend" / "src" / "index.html"
 
@@ -68,8 +69,21 @@ def build_app(
     *,
     env_name: str | None = None,
     demo_enabled: bool | None = None,
+    async_webhooks: bool = False,
 ) -> FastAPI:
-    app = FastAPI(title="Daava", version="0.1.0")
+    webhook_queue = WebhookQueue(daava, clock=clock)
+
+    @asynccontextmanager
+    async def _lifespan(_app: FastAPI):
+        if async_webhooks:
+            webhook_queue.ensure_started()
+        try:
+            yield
+        finally:
+            webhook_queue.shutdown(wait=True, timeout=3.0)
+
+    app = FastAPI(title="Daava", version="0.1.0", lifespan=_lifespan)
+    app.state.webhook_queue = webhook_queue
     dedupe = Deduper()
     active_env = env_name if env_name is not None else os.environ.get("DAAVA_ENV", "development")
     allow_demo = (active_env == "development") if demo_enabled is None else demo_enabled
@@ -101,6 +115,7 @@ def build_app(
             "env": active_env,
             "demo_controls_enabled": allow_demo,
             "live_send_enabled": False,
+            "async_webhooks": async_webhooks,
             "sie_backend": sie_backend,
             "audit": audit_info,
             "counts": {
@@ -139,28 +154,39 @@ def build_app(
         }
 
     @app.post("/webhooks/kapso")
-    async def kapso_webhook(request: Request):
+    async def kapso_webhook(request: Request, mode: str | None = None):
         if not webhook_secret:
             raise HTTPException(503, "KAPSO_WEBHOOK_SECRET is not set; refusing unsigned traffic")
+        if mode is not None and mode not in {"async", "sync"}:
+            raise HTTPException(400, f"unsupported processing mode: {mode!r}")
         raw = await request.body()
         if not verify_signature(raw, request.headers.get("X-Webhook-Signature"), webhook_secret):
             raise HTTPException(401, "bad signature")
         key = request.headers.get("X-Idempotency-Key")
         first = daava.store.record_idempotency_key(key, now=clock()) if daava.store is not None else dedupe.first_time(key)
         if not first:
-            return {"ok": True, "duplicate": True, "results": []}
-        out = []
-        for event in parse_webhook(raw):
-            try:
-                msg = InboundMessage.from_kapso(event, received_at=clock(), idempotency_key=key)
-            except UnsupportedMessage as e:
-                out.append({"status": "UNSUPPORTED", "detail": str(e)})
-                continue
-            r = daava.handle(msg)
-            out.append({"message_id": msg.id, "status": r.status, "claim_id": r.claim.id if r.claim else None,
-                        "reply": r.reply.text if r.reply else None,
-                        "reply_status": r.reply.status.value if r.reply else None})
-        return {"ok": True, "duplicate": False, "results": out}
+            return {"ok": True, "duplicate": True, "queued": False, "results": []}
+        events = parse_webhook(raw)
+        use_async = async_webhooks if mode is None else (mode == "async")
+        if use_async:
+            job = webhook_queue.enqueue(events, received_at=clock(), idempotency_key=key)
+            return JSONResponse(
+                {"ok": True, "duplicate": False, "queued": True, "job_id": job["job_id"], "status": job["status"], "results": []},
+                status_code=202,
+            )
+        out = process_kapso_events(daava, events, received_at=clock(), idempotency_key=key)
+        return {"ok": True, "duplicate": False, "queued": False, "results": out}
+
+    @app.get("/jobs")
+    def jobs():
+        return webhook_queue.list()
+
+    @app.get("/jobs/{job_id}")
+    def job_status(job_id: str):
+        job = webhook_queue.get(job_id)
+        if job is None:
+            raise HTTPException(404, "no such webhook job")
+        return job
 
     @app.get("/claims")
     def claims():
@@ -267,6 +293,7 @@ def build_app(
         nonlocal dedupe
         _require_demo()
         daava.reset()
+        webhook_queue.reset()
         dedupe = Deduper()
         return {"ok": True, "claims": 0}
 
@@ -274,6 +301,7 @@ def build_app(
     def demo_replay():
         nonlocal dedupe
         _require_demo()
+        webhook_queue.reset()
         dedupe = Deduper()
         results = replay_demo_cases(daava, clock=lambda: DEMO_NOW)
         return {"ok": True, "results": results, "claims": len(daava.claims)}
@@ -293,17 +321,12 @@ def build_app(
             media_filename=body.media_filename,
         )
         raw = json.dumps(payload, ensure_ascii=False).encode("utf-8")
-        out = []
-        for event in parse_webhook(raw):
-            msg = InboundMessage.from_kapso(event, received_at=clock(), idempotency_key=f"ui-demo-{demo_seq}")
-            r = daava.handle(msg)
-            out.append({
-                "message_id": msg.id,
-                "status": r.status,
-                "claim_id": r.claim.id if r.claim else None,
-                "reply": r.reply.text if r.reply else None,
-                "reply_status": r.reply.status.value if r.reply else None,
-            })
+        out = process_kapso_events(
+            daava,
+            parse_webhook(raw),
+            received_at=clock(),
+            idempotency_key=f"ui-demo-{demo_seq}",
+        )
         return {"ok": True, "results": out}
 
     return app
@@ -319,4 +342,4 @@ def create_app() -> FastAPI:
     secret = settings.kapso_webhook_secret or ("demo-webhook-secret-not-real" if settings.env == "development" else "")
     store = DaavaStore.from_database_url(settings.database_url)
     daava = Daava(world, sie, outbox=DryRunOutbox(), media=media, store=store)
-    return build_app(daava, secret, env_name=settings.env)
+    return build_app(daava, secret, env_name=settings.env, async_webhooks=True)

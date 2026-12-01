@@ -2,16 +2,15 @@
 
 > **Handoff 2026-12-01:** work moved to Antigravity. Start with [docs/HANDOFF_2026-12-01_ANTIGRAVITY.md](../HANDOFF_2026-12-01_ANTIGRAVITY.md).
 
-**Next: Handoff §5 item 6 — Webhook Background Queue (`POST /webhooks/kapso` async worker queue so Kapso never triggers `+0/+10/+40s` retries on slow local Whisper/SIE calls).**
+**Next: DAAVA-014 (JSON Schemas for `Claim`, `ClaimDossier`, and `OutboundMessage` + `test_schemas_in_sync.py` + update `REQUIREMENT_IMPLEMENTATION_MATRIX.md`).**
 
 Plan:
-1. Add an in-process background worker / queue (or `FastAPI.BackgroundTasks` / persisted job table in `DaavaStore`) plus optional `sync=true` query/mode or synchronous `demo` mode so unit tests remain deterministic while real webhooks immediately enqueue, acknowledge `202` / `200 queued` with `job_id`, and publish job status (`GET /jobs/{job_id}`).
-2. Verify HMAC signature + SQLite idempotency dedupe BEFORE enqueueing so duplicate retries return immediately without duplicate work.
-3. Add tests (`test_webhook_queue.py`) covering enqueue + background completion + retry deduplication, run `./scripts/check.sh`, update docs, and commit.
+1. Create `apps/daava/backend/models/schemas.py` with typed Pydantic models matching Daava's live dossier/claim/outbound JSON contracts and an export helper writing `apps/daava/schemas/*.json`.
+2. Export JSON Schemas via `model_json_schema()` and add `apps/daava/backend/tests/test_schemas_in_sync.py` enforcing zero schema drift and validating live generated dossiers + outbound messages.
+3. Update `docs/implementation/REQUIREMENT_IMPLEMENTATION_MATRIX.md` with current verified status across `REQ-01`..`REQ-13`, `D1`–`D6`, and `README`.
 
 ## After that (priority order per handoff §5)
-1. **DAAVA-014:** JSON Schemas for structured output + update `REQUIREMENT_IMPLEMENTATION_MATRIX.md`.
-2. **Submission polish (`DAAVA-078`, `DAAVA-079`, `DAAVA-080`):** Security pass, verification, recorded demo video + deck (`docs/DEMO_SCRIPT.md`).
+1. **Submission polish (`DAAVA-078`, `DAAVA-079`, `DAAVA-080`):** Security pass, verification, recorded demo video + deck (`docs/DEMO_SCRIPT.md`).
 
 ## Open user actions
 - Set `SIE_BASE_URL=http://127.0.0.1:8090` in `apps/daava/backend/.env` if still pointing to Serverless.

@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import datetime as dt
 import itertools
+import threading
 import time
 from dataclasses import dataclass, field
 from typing import Protocol
@@ -82,6 +83,7 @@ class Daava:
         self.media = media
         self.senior_at = senior_at
         self.store = store
+        self._lock = threading.RLock()
         t0 = time.perf_counter()
         self.sku_index = EntityIndex([(c, t) for c, s in world.skus.items() for t in s.search_texts], sie,
                                      use_rerank=use_rerank)
@@ -112,29 +114,31 @@ class Daava:
 
     def reset(self) -> None:
         """Clear runtime claims, dossiers, pending clarifications, traces, and outbox (DAAVA-070)."""
-        self.claims.clear()
-        self.dossiers.clear()
-        self.decisions.clear()
-        self.pending.clear()
-        self.traces.clear()
-        self.activity.clear()
-        self._ids = itertools.count(1)
-        self._out_ids = itertools.count(1)
-        self.outbox.sent.clear()
-        self.outbox.held.clear()
-        if hasattr(self.sie, "calls") and isinstance(self.sie.calls, list):
-            self.sie.calls.clear()
-        if self.store is not None:
-            self.store.reset_demo_state()
+        with self._lock:
+            self.claims.clear()
+            self.dossiers.clear()
+            self.decisions.clear()
+            self.pending.clear()
+            self.traces.clear()
+            self.activity.clear()
+            self._ids = itertools.count(1)
+            self._out_ids = itertools.count(1)
+            self.outbox.sent.clear()
+            self.outbox.held.clear()
+            if hasattr(self.sie, "calls") and isinstance(self.sie.calls, list):
+                self.sie.calls.clear()
+            if self.store is not None:
+                self.store.reset_demo_state()
 
     def claim_trace(self, claim_id: str) -> dict:
         """Return PII-redacted execution trace and audit history for one claim (DAAVA-065)."""
-        return build_claim_trace(
-            self.claims[claim_id],
-            self.traces.get(claim_id, []),
-            self.outbox.sent,
-            self.outbox.held,
-        )
+        with self._lock:
+            return build_claim_trace(
+                self.claims[claim_id],
+                self.traces.get(claim_id, []),
+                self.outbox.sent,
+                self.outbox.held,
+            )
 
     def _record_activity(self, *, kind: str, status: str, sender: str, text: str,
                          at: dt.datetime, claim_id: str | None = None,
@@ -157,38 +161,39 @@ class Daava:
 
     # ------------------------------------------------------------------ inbound
     def handle(self, msg: InboundMessage) -> Result:
-        steps: list[dict] = []
-        n_calls = len(self.sie.calls)
-        res: Result | None = None
-        try:
-            res = self._handle(msg, steps)
-            return res
-        finally:
-            steps.append({"step": "sie_calls", "calls": [
-                {"job": c.job, "model": c.model, "served_by": c.served_by, "ms": c.ms, "items": c.n_items, "credits": 0}
-                for c in self.sie.calls[n_calls:]]})
-            if res and res.claim:
-                self.traces[res.claim.id] = steps
-            if self.store is not None:
-                self.store.record_inbound_message(msg, status=res.status if res else "ERROR")
-                if res and res.claim and res.dossier is not None:
-                    self.store.save_claim(
-                        res.claim,
-                        res.dossier,
-                        steps,
-                        self.decisions[res.claim.id][0],
-                        updated_at=msg.received_at,
-                    )
-            self._record_activity(
-                kind=f"whatsapp:{msg.format.value}",
-                status=res.status if res else "ERROR",
-                sender=msg.sender.masked,
-                text=msg.text or msg.caption or "",
-                at=msg.received_at,
-                claim_id=res.claim.id if res and res.claim else None,
-                steps=steps,
-                reply=res.reply if res else None,
-            )
+        with self._lock:
+            steps: list[dict] = []
+            n_calls = len(self.sie.calls)
+            res: Result | None = None
+            try:
+                res = self._handle(msg, steps)
+                return res
+            finally:
+                steps.append({"step": "sie_calls", "calls": [
+                    {"job": c.job, "model": c.model, "served_by": c.served_by, "ms": c.ms, "items": c.n_items, "credits": 0}
+                    for c in self.sie.calls[n_calls:]]})
+                if res and res.claim:
+                    self.traces[res.claim.id] = steps
+                if self.store is not None:
+                    self.store.record_inbound_message(msg, status=res.status if res else "ERROR")
+                    if res and res.claim and res.dossier is not None:
+                        self.store.save_claim(
+                            res.claim,
+                            res.dossier,
+                            steps,
+                            self.decisions[res.claim.id][0],
+                            updated_at=msg.received_at,
+                        )
+                self._record_activity(
+                    kind=f"whatsapp:{msg.format.value}",
+                    status=res.status if res else "ERROR",
+                    sender=msg.sender.masked,
+                    text=msg.text or msg.caption or "",
+                    at=msg.received_at,
+                    claim_id=res.claim.id if res and res.claim else None,
+                    steps=steps,
+                    reply=res.reply if res else None,
+                )
 
     def _handle(self, msg: InboundMessage, steps: list[dict]) -> Result:
         if not msg.should_process:
@@ -371,109 +376,112 @@ class Daava:
 
     def run_distributor(self, party_id: str, sku: str, *, as_of: dt.datetime) -> Result:
         """Distributor-initiated run over the ledger (DEMO case 5): claim everything available."""
-        steps: list[dict] = [{"step": "distributor_run", "party": party_id, "sku": sku}]
-        party = self.world.parties[party_id]
-        scheme = self._scheme_for(sku)
-        dec = evaluate_line(scheme, LineInput(party, sku, None, as_of.astimezone(IST).date()),
-                            self._ledger_view(party_id, sku))
-        evidence = [self.world.line_evidence[ln.key] for ln in dec.used_lines]
-        claim_id = f"C-{next(self._ids):04d}"
-        claim = Claim(id=claim_id, scheme_id=scheme.id, party_id=party_id, received_on=as_of.astimezone(IST).date(),
-                      lines=[ClaimLine(line_id="L1", sku_code=sku, claimed_qty=None, evidence=evidence,
-                                       eligible_qty=dec.eligible_qty, amount=dec.amount,
-                                       held_amount=dec.held_amount, reason_codes=dec.reason_codes)])
-        status = claim_status([dec])
-        when = as_of if as_of.tzinfo else as_of.replace(tzinfo=dt.timezone.utc)
-        claim.transition(status, SYSTEM, ", ".join(dec.reason_codes) or "all rules passed", at=when)
-        self.claims[claim_id], self.decisions[claim_id] = claim, [dec]
-        steps.append({"step": "sie_calls", "calls": []})
-        dossier = self._dossier(claim, dec, scheme, "distributor run", None, steps, None)
-        self.dossiers[claim_id] = dossier
-        self.traces[claim_id] = steps
-        if self.store is not None:
-            self.store.save_claim(claim, dossier, steps, dec, updated_at=when)
-        self._record_activity(
-            kind="ledger_run",
-            status=status.value,
-            sender=party.id,
-            text=f"Distributor ledger run: {party.name} / {sku}",
-            at=when,
-            claim_id=claim_id,
-            steps=steps,
-        )
-        return Result(status.value, None, claim, dossier, steps)
+        with self._lock:
+            steps: list[dict] = [{"step": "distributor_run", "party": party_id, "sku": sku}]
+            party = self.world.parties[party_id]
+            scheme = self._scheme_for(sku)
+            dec = evaluate_line(scheme, LineInput(party, sku, None, as_of.astimezone(IST).date()),
+                                self._ledger_view(party_id, sku))
+            evidence = [self.world.line_evidence[ln.key] for ln in dec.used_lines]
+            claim_id = f"C-{next(self._ids):04d}"
+            claim = Claim(id=claim_id, scheme_id=scheme.id, party_id=party_id, received_on=as_of.astimezone(IST).date(),
+                          lines=[ClaimLine(line_id="L1", sku_code=sku, claimed_qty=None, evidence=evidence,
+                                           eligible_qty=dec.eligible_qty, amount=dec.amount,
+                                           held_amount=dec.held_amount, reason_codes=dec.reason_codes)])
+            status = claim_status([dec])
+            when = as_of if as_of.tzinfo else as_of.replace(tzinfo=dt.timezone.utc)
+            claim.transition(status, SYSTEM, ", ".join(dec.reason_codes) or "all rules passed", at=when)
+            self.claims[claim_id], self.decisions[claim_id] = claim, [dec]
+            steps.append({"step": "sie_calls", "calls": []})
+            dossier = self._dossier(claim, dec, scheme, "distributor run", None, steps, None)
+            self.dossiers[claim_id] = dossier
+            self.traces[claim_id] = steps
+            if self.store is not None:
+                self.store.save_claim(claim, dossier, steps, dec, updated_at=when)
+            self._record_activity(
+                kind="ledger_run",
+                status=status.value,
+                sender=party.id,
+                text=f"Distributor ledger run: {party.name} / {sku}",
+                at=when,
+                claim_id=claim_id,
+                steps=steps,
+            )
+            return Result(status.value, None, claim, dossier, steps)
 
     def approve(self, claim_id: str, approver_id: str, approval_id: str, *, now: dt.datetime) -> Result:
         """A named person approves the exact dossier version; only then may a money message go out."""
-        claim = self.claims[claim_id]
-        claim.transition(ClaimStatus.APPROVED, Actor(kind=ActorKind.HUMAN, id=approver_id), "approved in console",
-                         approval_id=approval_id, dossier_version=claim.version, at=now)
-        party = self.world.parties[claim.party_id]
-        dec = self.decisions[claim_id][0]
-        scheme = self.world.schemes[claim.scheme_id]
-        text = replies.render("approved", Language.EN, scheme=scheme.title, amount=dec.amount,
-                              qty=dec.eligible_qty, approval=approval_id)
-        reply = self._send(Sender(phone=party.phone, party_id=party.id), Language.EN, text, claim_id=claim_id,
-                           in_reply_to=None, amounts={dec.amount}, quantities={dec.eligible_qty},
-                           commits_money=True, approval_id=approval_id, now=now)
-        self.dossiers[claim_id]["status"] = claim.status.value
-        self.dossiers[claim_id]["approval"] = {"approval_id": approval_id, "approver": approver_id,
-                                               "dossier_version": claim.version, "at": now.isoformat()}
-        self.traces.setdefault(claim_id, []).append({
-            "step": "human_approval", "approver": approver_id, "approval_id": approval_id,
-            "dossier_version": claim.version, "at": now.isoformat(),
-        })
-        if self.store is not None:
-            self.store.save_approval(
-                claim,
-                self.dossiers[claim_id],
-                self.traces[claim_id],
-                action="APPROVED",
-                approver_id=approver_id,
-                approval_id=approval_id,
-                reason="approved in console",
-                at=now,
+        with self._lock:
+            claim = self.claims[claim_id]
+            claim.transition(ClaimStatus.APPROVED, Actor(kind=ActorKind.HUMAN, id=approver_id), "approved in console",
+                             approval_id=approval_id, dossier_version=claim.version, at=now)
+            party = self.world.parties[claim.party_id]
+            dec = self.decisions[claim_id][0]
+            scheme = self.world.schemes[claim.scheme_id]
+            text = replies.render("approved", Language.EN, scheme=scheme.title, amount=dec.amount,
+                                  qty=dec.eligible_qty, approval=approval_id)
+            reply = self._send(Sender(phone=party.phone, party_id=party.id), Language.EN, text, claim_id=claim_id,
+                               in_reply_to=None, amounts={dec.amount}, quantities={dec.eligible_qty},
+                               commits_money=True, approval_id=approval_id, now=now)
+            self.dossiers[claim_id]["status"] = claim.status.value
+            self.dossiers[claim_id]["approval"] = {"approval_id": approval_id, "approver": approver_id,
+                                                   "dossier_version": claim.version, "at": now.isoformat()}
+            self.traces.setdefault(claim_id, []).append({
+                "step": "human_approval", "approver": approver_id, "approval_id": approval_id,
+                "dossier_version": claim.version, "at": now.isoformat(),
+            })
+            if self.store is not None:
+                self.store.save_approval(
+                    claim,
+                    self.dossiers[claim_id],
+                    self.traces[claim_id],
+                    action="APPROVED",
+                    approver_id=approver_id,
+                    approval_id=approval_id,
+                    reason="approved in console",
+                    at=now,
+                )
+            self._record_activity(
+                kind="human_approval", status=claim.status.value, sender=approver_id,
+                text=f"Approved {claim_id} (ref {approval_id})", at=now, claim_id=claim_id, reply=reply,
             )
-        self._record_activity(
-            kind="human_approval", status=claim.status.value, sender=approver_id,
-            text=f"Approved {claim_id} (ref {approval_id})", at=now, claim_id=claim_id, reply=reply,
-        )
-        return Result(claim.status.value, reply, claim, self.dossiers[claim_id])
+            return Result(claim.status.value, reply, claim, self.dossiers[claim_id])
 
     def reject(self, claim_id: str, approver_id: str, reason: str, *, now: dt.datetime) -> Result:
         """A named person rejects a pending or held claim with an explicit reason (DAAVA-068)."""
-        claim = self.claims[claim_id]
-        clean_reason = reason.strip()
-        claim.transition(ClaimStatus.REJECTED, Actor(kind=ActorKind.HUMAN, id=approver_id), clean_reason, at=now)
-        party = self.world.parties[claim.party_id]
-        scheme = self.world.schemes[claim.scheme_id]
-        sku_name = self.world.skus[claim.lines[0].sku_code].name
-        text = replies.render("rejected", Language.EN, scheme=scheme.title, claim_id=claim_id, sku=sku_name)
-        reply = self._send(Sender(phone=party.phone, party_id=party.id), Language.EN, text, claim_id=claim_id,
-                           in_reply_to=None, amounts=set(), quantities=set(), commits_money=False, now=now)
-        self.dossiers[claim_id]["status"] = claim.status.value
-        self.dossiers[claim_id]["rejection"] = {"approver": approver_id, "reason": redact_value(clean_reason),
-                                                "dossier_version": claim.version, "at": now.isoformat()}
-        self.traces.setdefault(claim_id, []).append({
-            "step": "human_rejection", "approver": approver_id, "reason": redact_value(clean_reason),
-            "dossier_version": claim.version, "at": now.isoformat(),
-        })
-        if self.store is not None:
-            self.store.save_approval(
-                claim,
-                self.dossiers[claim_id],
-                self.traces[claim_id],
-                action="REJECTED",
-                approver_id=approver_id,
-                approval_id=None,
-                reason=clean_reason,
-                at=now,
+        with self._lock:
+            claim = self.claims[claim_id]
+            clean_reason = reason.strip()
+            claim.transition(ClaimStatus.REJECTED, Actor(kind=ActorKind.HUMAN, id=approver_id), clean_reason, at=now)
+            party = self.world.parties[claim.party_id]
+            scheme = self.world.schemes[claim.scheme_id]
+            sku_name = self.world.skus[claim.lines[0].sku_code].name
+            text = replies.render("rejected", Language.EN, scheme=scheme.title, claim_id=claim_id, sku=sku_name)
+            reply = self._send(Sender(phone=party.phone, party_id=party.id), Language.EN, text, claim_id=claim_id,
+                               in_reply_to=None, amounts=set(), quantities=set(), commits_money=False, now=now)
+            self.dossiers[claim_id]["status"] = claim.status.value
+            self.dossiers[claim_id]["rejection"] = {"approver": approver_id, "reason": redact_value(clean_reason),
+                                                    "dossier_version": claim.version, "at": now.isoformat()}
+            self.traces.setdefault(claim_id, []).append({
+                "step": "human_rejection", "approver": approver_id, "reason": redact_value(clean_reason),
+                "dossier_version": claim.version, "at": now.isoformat(),
+            })
+            if self.store is not None:
+                self.store.save_approval(
+                    claim,
+                    self.dossiers[claim_id],
+                    self.traces[claim_id],
+                    action="REJECTED",
+                    approver_id=approver_id,
+                    approval_id=None,
+                    reason=clean_reason,
+                    at=now,
+                )
+            self._record_activity(
+                kind="human_rejection", status=claim.status.value, sender=approver_id,
+                text=f"Rejected {claim_id}: {clean_reason}", at=now, claim_id=claim_id, reply=reply,
             )
-        self._record_activity(
-            kind="human_rejection", status=claim.status.value, sender=approver_id,
-            text=f"Rejected {claim_id}: {clean_reason}", at=now, claim_id=claim_id, reply=reply,
-        )
-        return Result(claim.status.value, reply, claim, self.dossiers[claim_id])
+            return Result(claim.status.value, reply, claim, self.dossiers[claim_id])
 
     # ------------------------------------------------------------------ replies
     def _ask_product(self, msg, lang, phrase, options, steps) -> Result:
