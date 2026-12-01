@@ -68,4 +68,4 @@ def test_case4_pdf_out_of_window_held(run):
 def test_every_sie_call_was_served_locally(run):
     _, _, sie, _ = run
     assert sie.calls and all(c.served_by == "local" and c.ok for c in sie.calls)
-    assert {c.job for c in sie.calls} >= {"encode", "score", "extract", "guard"}
+    assert {c.job for c in sie.calls} >= {"encode", "extract", "guard"}

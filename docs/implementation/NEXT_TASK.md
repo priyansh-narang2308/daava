@@ -2,18 +2,17 @@
 
 > **Handoff 2026-12-01:** work moved to Antigravity. Start with [docs/HANDOFF_2026-12-01_ANTIGRAVITY.md](../HANDOFF_2026-12-01_ANTIGRAVITY.md).
 
-**Next: Handoff §5 item 4 — Raise SKU matching coverage without adding wrong matches (dev tuning + single-shot blind holdout-4 + reranker decision).**
+**Next: DAAVA-015 (Handoff §5 item 5: SQLite Store + Append-Only Audit Log + Outbox Persistence).**
 
 Plan:
-1. Analyze failure modes on `dev` (`n=25`) and known post-hoc `holdout2` blind misses (without ever tuning on `test`, `holdout2`, or `holdout3`), focusing on why 18/23 blind answerable queries in `holdout3` abstained instead of matching cleanly.
-2. Experiment only on `dev` (`calibrate_abstention.py` / normalization / multilingual token overlap or span windowing) keeping zero wrong matches (`0` false positives) and high abstain recall.
-3. Generate and freeze a fresh blind `holdout-4`, score once, and record the reranker keep/drop decision (`DAAVA-052` follow-up) plus results in `docs/evals/MATCHING_ABLATION.md`.
+1. Check `apps/daava/backend/config.py` (`database_url`) and `apps/daava/backend/models/claim.py` / `message.py` to design a minimal SQLite repository module (`apps/daava/backend/storage/sqlite.py`) storing claims, dossiers, append-only transition/audit events, pending clarifications, traces, and outbox records across server restarts.
+2. Wire optional SQLite persistence into `Daava` & `create_app()` (while keeping fast isolated `:memory:` / temp DBs in tests and clean `reset()` in dev demo mode).
+3. Add persistence & append-only audit log tests (`test_storage.py`), run `./scripts/check.sh`, update docs, and commit.
 
 ## After that (priority order per handoff §5)
-1. **DAAVA-015:** SQLite store + append-only audit log.
-2. **Webhook background queue** (Kapso retries at +0/+10/+40 s).
-3. **DAAVA-014:** JSON Schemas for structured output.
-4. **Video & deck** (`docs/DEMO_SCRIPT.md` updated with measured numbers).
+1. **Webhook background queue** (Kapso retries at +0/+10/+40 s).
+2. **DAAVA-014:** JSON Schemas for structured output.
+3. **Video & deck** (`docs/DEMO_SCRIPT.md` updated with measured numbers).
 
 ## Open user actions
 - Set `SIE_BASE_URL=http://127.0.0.1:8090` in `apps/daava/backend/.env` if still pointing to Serverless.

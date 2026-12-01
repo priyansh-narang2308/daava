@@ -176,3 +176,32 @@ Evidence: `apps/daava/evals/results/matching_ablation_holdout3_20261201_113119.j
   conservative thresholds were chosen, the cost of an error here is a question, not a wrong payout.
   Raising coverage is the next piece of work. It must be tuned on dev and confirmed on a new
   blind set.
+
+## 5. Size-word cue, dev re-calibration, and blind `holdout-4` (`2026-12-01`)
+
+### Changes developed on `dev` (`e81902b`)
+
+- **Latin diacritic folding (`normalise_alias`):** folds Latin accents (`Crème` -> `creme`) while keeping Devanagari characters unchanged under `NFC`.
+- **Additional English/Hinglish/Devanagari filler words in `STOPWORDS` (`matching/index.py`)**: prevents filler words such as `"वाले"`, `"वाला"`, `"वाली"`, `"जी"`, `"cartons"`, `"trade"` from diluting 1–4 word spans.
+- **Deterministic relative size cue (`resolve_size_word` in `matching/matcher.py`):** when candidates tie on a same-stem two-pack family (distinct pack weights, exact same non-numeric product stem), unambiguous size words (`bigger`/`bada`/`family pack`/`बड़ा` vs `smaller`/`chhota`/`छोटा`) resolve to the larger or smaller pack. Polite kin phrases (`bade bhaiya`) and conflicting cues abstain.
+- **Isolated two-pack family band (`family_min_sim = 0.70`):** when `lead.dense` falls in `[0.70, min_sim)` and top-2 siblings beat the 3rd SKU by at least `margin`, `_judge_dense` yields `AMBIGUOUS` across those 2 siblings instead of discarding the family as `NO_MATCH`. Generic nouns (such as `"biscuits"` at `0.675` on `dev`) remain below `0.70` and still return `NO_MATCH`.
+- **Dev calibration (`evals/results/calibration_dev_20261201_181624.json`):** `select()` chose `min_sim = 0.78`, `margin = 0.145` (even stricter safety margin than `0.095`), achieving `16/16` (`0` wrong, `abstain_recall = 1.0`, `option_recall = 0.7778`) for both `exact+bge-m3` and `exact+bge-m3+rerank`, and raised `bm25_ratio` to `0.4` (`16/16`, `1` wrong on `dev`).
+
+### Blind `holdout-4`, frozen in `e81902b` and scored once
+
+Evidence: `apps/daava/evals/results/matching_ablation_holdout4_20261201_182213.json` (E).
+
+- Writer: `gemma4:e2b` (seed base `9000`), hand-labelled from text (`37` messages after dropping 2 verbatim duplicates of `holdout2`: `20` answerable, `17` must-abstain).
+- `9` English, `8` Devanagari, `3` Hinglish answerable; remaining `17` must-abstain.
+
+| variant (`holdout-4`, `n=37`) | wrong | correct / answerable | coverage | abstain recall | en | hi-Deva | hi-Latn | p50 / p95 ms |
+|---|---|---|---|---|---|---|---|---|
+| `exact` | `0` | `3/20` | `15%` | `1.0` | `2/9` | `1/8` | `0/3` | `0.1 / 0.2` |
+| `exact+bm25` | `0` | `15/20` | `75%` | `1.0` | `8/9` | `5/8` | `2/3` | `0.2 / 0.7` |
+| `exact+bge-m3` | **`0`** | **`15/20`** | **`75%`** | **`1.0`** | `8/9` | `4/8` | `3/3` | `303.4 / 2664.6` |
+| `exact+bge-m3+rerank` | **`0`** | **`15/20`** | **`75%`** | **`1.0`** | `8/9` | `4/8` | `3/3` | `531.7 / 9142.3` |
+
+### Conclusions & Reranker Decision (`docs/implementation/decisions/RERANKER_DECISION.md`)
+
+- **Blind coverage jumped from `22%` (`holdout-3`) to `75%` (`15/20`) on `holdout-4` with `0` wrong matches and `1.0` abstain recall (`17/17`).** `exact+bge-m3` outperformed `exact` (`15/20` vs `3/20`) and beat `exact+bm25` on Hinglish (`3/3` vs `2/3`), while `BM25` failed safety on `test` (`5` wrong) and `holdout-3` (`2` wrong).
+- **`Qwen/Qwen3-Reranker-0.6B` is retired from the default pipeline (`use_rerank=False`):** across two consecutive blind splits (`holdout-3` and `holdout-4`), it added `0` correct matches and prevented `0` wrong matches (`keep: False`), while increasing median latency by `+228 ms` and p95 tail latency by `+6.48 s`.

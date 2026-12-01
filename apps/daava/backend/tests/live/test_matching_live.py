@@ -25,7 +25,9 @@ def sku_index():
     from apps.daava.backend.sie.client import SIE
 
     w = load_world(DATA)
-    return EntityIndex([(k, t) for k, v in w.skus.items() for t in v.search_texts], SIE())
+    idx = EntityIndex([(k, t) for k, v in w.skus.items() for t in v.search_texts], SIE(), use_rerank=False)
+    names = {k: v.name for k, v in w.skus.items()}
+    return idx, names
 
 
 @pytest.mark.parametrize("text,outcome,owner", [
@@ -38,5 +40,6 @@ def sku_index():
      Outcome.MATCH, "KF-CB-075"),
 ])
 def test_demo_messages(sku_index, text, outcome, owner):
-    d = decide(sku_index, text)
+    idx, names = sku_index
+    d = decide(idx, text, names=names)
     assert (d.outcome, d.owner) == (outcome, owner), d.reason

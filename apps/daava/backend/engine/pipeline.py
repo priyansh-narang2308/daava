@@ -74,7 +74,7 @@ class Result:
 class Daava:
     def __init__(self, world: World, sie: Perception, *, policy: Policy | None = None,
                  outbox: DryRunOutbox | None = None, media: MediaStore | None = None,
-                 senior_at: Money = SENIOR_APPROVAL_INR, use_rerank: bool = True):
+                 senior_at: Money = SENIOR_APPROVAL_INR, use_rerank: bool = False):
         self.world, self.sie, self.policy = world, sie, policy or Policy()
         self.outbox = outbox or DryRunOutbox()
         self.media = media

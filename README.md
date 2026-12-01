@@ -1,7 +1,7 @@
 Workflow: Indian FMCG distributor accounts teams reconcile brand scheme circulars against ERP billing CSVs and messy salesman WhatsApp text, voice notes, and challans to recover earned trade-promotion payouts without missing deadlines or leaking duplicate claims.
 Input: Synthetic brand scheme rules, distributor ERP billing CSVs, Hinglish and Devanagari WhatsApp messages, Ogg/Opus voice notes (`openai/whisper-large-v3-turbo`), and delivery challan or invoice references.
 Action: Extracts entities, matches colloquial Hindi/Hinglish descriptions to canonical SKUs with calibrated abstention (`NEEDS_CLARIFICATION`), computes deterministic slab payouts with partial-bill holds (`ON_HOLD`) and duplicate blocking, drafts guard-checked replies (`fastino/gliguard-LLMGuardrails-300M`), and routes high-value claims to human approval (`APR-xxxx`).
-Proof: Offline pytest and secret-scan suites in `apps/daava` and `starter_kit` (`./scripts/check.sh`), live local SIE 5-case vertical slice (`apps/daava/evals/results/vertical_slice_20261201_131023.json`), and split retrieval/abstention ablations (`apps/daava/evals/results/calibration_dev_20261201_030232.json`, `apps/daava/evals/results/matching_ablation_test_20261201_030409.json`, `apps/daava/evals/results/matching_ablation_holdout2_20261201_030857.json`, `apps/daava/evals/results/matching_ablation_holdout3_20261201_113119.json`).
+Proof: Offline pytest and secret-scan suites in `apps/daava` and `starter_kit` (`./scripts/check.sh`), live local SIE 5-case vertical slice (`apps/daava/evals/results/vertical_slice_20261201_131023.json`), and split retrieval/abstention ablations (`apps/daava/evals/results/calibration_dev_20261201_181624.json`, `apps/daava/evals/results/matching_ablation_test_20261201_030409.json`, `apps/daava/evals/results/matching_ablation_holdout2_20261201_030857.json`, `apps/daava/evals/results/matching_ablation_holdout3_20261201_113119.json`, `apps/daava/evals/results/matching_ablation_holdout4_20261201_182213.json`).
 
 # Daava (Infer-a-Thon 2026, Track 1)
 
@@ -33,7 +33,7 @@ uv run python scripts/demo_vertical_slice.py
   - `urchade/gliner_multi_pii-v1`: `9.5s` cold / `0.197s` warm ([sie_smoke_20261130-222731.json](apps/daava/evals/results/sie_smoke_20261130-222731.json))
   - `openai/whisper-large-v3-turbo`: `33.83s` cold / `6.247s` warm ([sie_smoke_20261201-115357.json](apps/daava/evals/results/sie_smoke_20261201-115357.json))
   - `fastino/gliguard-LLMGuardrails-300M`: `11.19s` cold / `0.059s` warm ([sie_smoke_20261201-130607.json](apps/daava/evals/results/sie_smoke_20261201-130607.json))
-- **Matching & abstention benchmark ([MATCHING_ABLATION.md](docs/evals/MATCHING_ABLATION.md)):** `dev` (`n=25`) `20/20` zero wrong; `test` (`n=29`) `20/23` zero wrong (`p50=357ms`); blind `holdout3` (`n=39`) `5/23` answerable matched (`0` wrong, `1.0` abstain recall, `22%` blind coverage).
+- **Matching & abstention benchmark ([MATCHING_ABLATION.md](docs/evals/MATCHING_ABLATION.md)):** `dev` (`n=25`) `16/16` (`0` wrong); `test` (`n=29`) `20/23` (`0` wrong, `p50=357ms`); blind `holdout3` (`n=39`) `5/23` (`0` wrong); blind `holdout4` (`n=37`) **`15/20` (`75%` coverage, `0` wrong, `1.0` abstain recall)** with `exact+bge-m3` (`p50=303.4ms`); reranker retired by default ([RERANKER_DECISION.md](docs/implementation/decisions/RERANKER_DECISION.md)).
 
 <a id="what-already-exists"></a>
 ## What Already Exists
