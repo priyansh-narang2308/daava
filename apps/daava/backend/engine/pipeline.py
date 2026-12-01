@@ -38,6 +38,7 @@ from ..rules.engine import (SENIOR_APPROVAL_INR, ApprovalLevel, LedgerView, Line
                             approval_level, claim_status, evaluate_line)
 from ..sie.client import Perception
 from ..store.db import DaavaStore
+from .explain import build_explanations
 from .trace import build_claim_trace, redact_value
 
 IST = dt.timezone(dt.timedelta(hours=5, minutes=30))
@@ -352,7 +353,7 @@ class Daava:
         status = claim_status([dec])
         claim.transition(status, SYSTEM, ", ".join(dec.reason_codes) or "all rules passed", at=msg.received_at)
         self.claims[claim_id], self.decisions[claim_id] = claim, [dec]
-        dossier = self._dossier(claim, dec, scheme, party_how, sku_decision, steps, answered)
+        dossier = self._dossier(claim, dec, scheme, party_how, sku_decision, steps, answered, lang=lang)
         self.dossiers[claim_id] = dossier
         self.traces[claim_id] = steps
 
@@ -534,7 +535,8 @@ class Daava:
             ev.append(EvidenceRef(doc_id=doc, sha256=sha256_hex(text), quote=text[:200], provenance=src))
         return ev
 
-    def _dossier(self, claim, dec: LineDecision, scheme, party_how, sku_decision, steps, answered) -> dict:
+    def _dossier(self, claim, dec: LineDecision, scheme, party_how, sku_decision, steps, answered,
+                 *, lang: Language = Language.EN) -> dict:
         party = self.world.parties[claim.party_id]
         line = claim.lines[0]
         total = dec.amount
@@ -546,12 +548,13 @@ class Daava:
                                      "bge_m3_cosine": round(c.dense, 4), "cosine_on_phrase": round(c.at_window, 4),
                                      "reranker_logit": None if c.rerank_logit is None else round(c.rerank_logit, 3),
                                      "ranks": c.ranks} for c in sku_decision.candidates[:3]]}
+        sku_name = self.world.skus[line.sku_code].name
         return {
             "claim_id": claim.id, "version": claim.version, "status": claim.status.value,
             "approval_level": level.value if level is not ApprovalLevel.NONE else None,
             "party": {"id": party.id, "name": party.name, "matched_by": party_how},
             "scheme": {"id": scheme.id, "title": scheme.title},
-            "sku": {"code": line.sku_code, "name": self.world.skus[line.sku_code].name, "match": match},
+            "sku": {"code": line.sku_code, "name": sku_name, "match": match},
             "clarification": {"question_for": answered[0], "answer": answered[1]} if answered else None,
             "quantity": {"claimed": line.claimed_qty.value if line.claimed_qty else None, "eligible": dec.eligible_qty, "excess": dec.excess_qty},
             "amount": str(dec.amount.amount), "held_amount": str(dec.held_amount.amount),
@@ -560,6 +563,7 @@ class Daava:
                        "evidence": [_ev_json(e) for e in r.evidence]} for r in dec.results],
             "evidence": [_ev_json(e) for e in line.evidence],
             "invoice_lines": [ln.key for ln in dec.used_lines],
+            "explanations": build_explanations(dec, scheme, claim, lang=lang, sku_name=sku_name),
         }
 
 

@@ -620,7 +620,16 @@ function renderWorkspace() {
       <b>Clarification resolved:</b> Asked on <span class="mono">${esc(d.clarification.question_for)}</span> → Reply: "${esc(d.clarification.answer)}"
     </div>` : '';
 
+  const expByRule = Object.fromEntries(((d.explanations || {}).by_rule || []).map(x => [x.rule, x]));
+  const expBanner = d.explanations ? `
+    <div class="quote-box" style="margin-bottom:10px">
+      <div><b>Explanation (EN):</b> ${esc(d.explanations.summary_en)}</div>
+      ${d.explanations.language && d.explanations.language !== 'en' ? `<div style="margin-top:4px"><b>${esc(d.explanations.language)}:</b> ${esc(d.explanations.summary_localized)}</div>` : ''}
+    </div>` : '';
+
   const rulesHtml = (d.rules || []).map(r => {
+    const exp = expByRule[r.rule];
+    const expHtml = exp ? `<div style="margin-bottom:6px">${esc(exp.en)}${d.explanations && d.explanations.language !== 'en' ? `<div class="sub-muted">${esc(exp.localized)}</div>` : ''}</div>` : '';
     const evQuotes = (r.evidence || []).map(e => `
       <div class="quote-box">
         <div>"${esc(e.quote)}"</div>
@@ -631,7 +640,7 @@ function renderWorkspace() {
         <td class="mono"><b>${esc(r.rule)}</b></td>
         <td><span class="badge st-${esc(r.outcome)}">${esc(r.outcome)}</span><div class="mono" style="margin-top:3px">${esc(r.code)}</div></td>
         <td class="mono" style="max-width:240px;word-break:break-word">${esc(JSON.stringify(r.params))}</td>
-        <td>${evQuotes}</td>
+        <td>${expHtml}${evQuotes}</td>
       </tr>`;
   }).join('');
 
@@ -711,6 +720,7 @@ function renderWorkspace() {
         <h3 class="card-title">Deterministic Rule Checks & Source Evidence</h3>
         <span class="sub-muted mono">Ledger lines: ${esc((d.invoice_lines || []).join(', ') || 'none')}</span>
       </div>
+      ${expBanner}
       <table class="tbl">
         <thead><tr><th>Rule</th><th>Outcome & Code</th><th>Evaluated Params</th><th>Source Quote & Document Proof</th></tr></thead>
         <tbody>${rulesHtml}</tbody>

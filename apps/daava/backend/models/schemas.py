@@ -117,6 +117,27 @@ class DossierRejection(BaseModel):
     at: str | None = None
 
 
+class DossierRuleExplanation(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    rule: str = Field(min_length=1)
+    code: str = Field(min_length=1)
+    outcome: str = Field(min_length=1)
+    en: str = Field(min_length=1)
+    localized: str = Field(min_length=1)
+    quotes: list[str] = Field(default_factory=list)
+    invoice_lines: list[str] = Field(default_factory=list)
+
+
+class DossierExplanations(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    language: str = Field(min_length=1)
+    summary_en: str = Field(min_length=1)
+    summary_localized: str = Field(min_length=1)
+    by_rule: list[DossierRuleExplanation] = Field(default_factory=list)
+
+
 class ClaimDossier(BaseModel):
     """Canonical JSON schema for an accountant-ready claim dossier."""
 
@@ -136,6 +157,7 @@ class ClaimDossier(BaseModel):
     rules: list[DossierRule] = Field(default_factory=list)
     evidence: list[DossierEvidence] = Field(default_factory=list)
     invoice_lines: list[str] = Field(default_factory=list)
+    explanations: DossierExplanations | None = None
     approval: DossierApproval | None = None
     rejection: DossierRejection | None = None
 

@@ -148,6 +148,40 @@
       "title": "DossierEvidence",
       "type": "object"
     },
+    "DossierExplanations": {
+      "additionalProperties": false,
+      "properties": {
+        "by_rule": {
+          "items": {
+            "$ref": "#/$defs/DossierRuleExplanation"
+          },
+          "title": "By Rule",
+          "type": "array"
+        },
+        "language": {
+          "minLength": 1,
+          "title": "Language",
+          "type": "string"
+        },
+        "summary_en": {
+          "minLength": 1,
+          "title": "Summary En",
+          "type": "string"
+        },
+        "summary_localized": {
+          "minLength": 1,
+          "title": "Summary Localized",
+          "type": "string"
+        }
+      },
+      "required": [
+        "language",
+        "summary_en",
+        "summary_localized"
+      ],
+      "title": "DossierExplanations",
+      "type": "object"
+    },
     "DossierMatchCandidate": {
       "additionalProperties": false,
       "properties": {
@@ -353,6 +387,59 @@
       "title": "DossierRule",
       "type": "object"
     },
+    "DossierRuleExplanation": {
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "minLength": 1,
+          "title": "Code",
+          "type": "string"
+        },
+        "en": {
+          "minLength": 1,
+          "title": "En",
+          "type": "string"
+        },
+        "invoice_lines": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Invoice Lines",
+          "type": "array"
+        },
+        "localized": {
+          "minLength": 1,
+          "title": "Localized",
+          "type": "string"
+        },
+        "outcome": {
+          "minLength": 1,
+          "title": "Outcome",
+          "type": "string"
+        },
+        "quotes": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Quotes",
+          "type": "array"
+        },
+        "rule": {
+          "minLength": 1,
+          "title": "Rule",
+          "type": "string"
+        }
+      },
+      "required": [
+        "rule",
+        "code",
+        "outcome",
+        "en",
+        "localized"
+      ],
+      "title": "DossierRuleExplanation",
+      "type": "object"
+    },
     "DossierScheme": {
       "additionalProperties": false,
       "properties": {
@@ -488,6 +575,17 @@
       },
       "title": "Evidence",
       "type": "array"
+    },
+    "explanations": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/DossierExplanations"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
     },
     "held_amount": {
       "pattern": "^-?\\d+(?:\\.\\d{1,2})?$",
