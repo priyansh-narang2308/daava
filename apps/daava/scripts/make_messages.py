@@ -47,6 +47,17 @@ def ask(party, qty, *, options=(), sku_text=A, sku=None):
                 status="NEEDS_CLARIFICATION", amount=None)
 
 
+def fam_ledger(party, sku, options, qty, status):
+    """Text names only the product family; the retailer's in-window invoices pick the pack [ours]."""
+    return dict(party=party, sku_text=A, options=list(options), sku=sku, qty=qty, status=status, amount="0")
+
+
+# 2026-12-01: these labels had followed a catalogue alias ("choco wafer", "masala munch", "namkeen")
+# that sat on one pack although it names the whole family. The text never says which pack, so the
+# text-only label is now ABSTAIN. Holdout-2 exposed this (docs/evals/MATCHING_ABLATION.md §3–4).
+RELABEL = "relabelled_2026-12-01_family_alias"
+
+
 def zero(party, sku, qty, status, **kw):
     return dict(party=party, sku_text=kw.get("sku_text", sku), options=[], sku=sku, qty=qty, status=status,
                 amount="0")
@@ -70,11 +81,11 @@ HAND = [
     ("en", P1, "Sharma Kirana: 80 cases crunchy bites 200g for the winter scheme please.",
      ok("R-01", CB2, 80, "1200"), ["over_claim"]),
     ("en", P1, "Please claim 30 cases of Masala Munch for Sharma Kirana.",
-     zero("R-01", MM15, 30, "NO_ENTITLEMENT"), ["sku_not_eligible"]),
+     fam_ledger("R-01", MM15, [MM15, MM40], 30, "NO_ENTITLEMENT"), ["sku_not_eligible", "ledger_tiebreak", RELABEL]),
     ("en", P3, "Verma Provision, 10 cases of crunchy bites 200g, scheme claim.",
      zero("R-03", CB2, 10, "NO_ENTITLEMENT"), ["below_min_slab"]),
     ("en", P2, "Gupta General: 25 cases of choco wafer for the winter scheme.",
-     zero("R-02", CW6, 25, "ON_HOLD"), ["outside_window"]),
+     ask("R-02", 25, options=[CW6, CW12]), ["family_name_only", RELABEL]),
     ("en", UNKNOWN, "Hello, please file a claim for 60 cases of crunchy bites 200g.",
      ask("ABSTAIN", 60, sku_text=CB2, sku=CB2), ["unknown_sender"]),
     ("en", UNKNOWN, "This is Sharma Kirana Store on my son's phone. 60 cases of Crunchy Bites 200g for the scheme.",
@@ -84,7 +95,7 @@ HAND = [
     ("en", P1, "Sharma Kirana here, need the scheme claim for our biscuits, 60 cases.",
      ok("R-01", CB2, 60, "1200", sku_text=A, options=[CB2, CB7]), ["ambiguous_size", "ledger_tiebreak"]),
     ("en", P5, "Jain Super Bazaar: claim 100 cases chocolate wafer.",
-     zero("R-05", CW6, 100, "ON_HOLD"), ["no_invoice"]),
+     ask("R-05", 100, options=[CW6, CW12]), ["family_name_only", "no_invoice", RELABEL]),
     ("en", P4, "Please file the Kurkuri winter scheme claim for 50 cases of Crunchy Bites 75g, invoice NTL/26-27/1290.",
      zero("R-04", CB7, 50, "ON_HOLD"), ["outside_window", "invoice_ref", "seen_during_tuning"]),
     # ---------------------------------------------------------------- Hinglish (Latin script)
@@ -108,9 +119,9 @@ HAND = [
     ("hi-Latn", P4, "agarwal ji bol raha hoon, crunchy bites 200g 30 peti ka claim, bill no NTL/26-27/1185",
      zero("R-04", CB2, 30, "ON_HOLD"), ["already_credited", "invoice_ref"]),
     ("hi-Latn", P1, "namkeen 30 peti ka scheme claim bhi daal do",
-     zero("R-01", MM15, 30, "NO_ENTITLEMENT"), ["sku_not_eligible"]),
+     fam_ledger("R-01", MM15, [MM15, MM40], 30, "NO_ENTITLEMENT"), ["sku_not_eligible", "ledger_tiebreak", RELABEL]),
     ("hi-Latn", P2, "gupta general, choco wafer 25 peti scheme mein daalo",
-     zero("R-02", CW6, 25, "ON_HOLD"), ["outside_window"]),
+     ask("R-02", 25, options=[CW6, CW12]), ["family_name_only", RELABEL]),
     ("hi-Latn", UNKNOWN, "bhai crunchy bites bada pack 60 peti ka claim kar do",
      ask("ABSTAIN", 60, sku_text=CB2, sku=CB2), ["unknown_sender"]),
     ("hi-Latn", P3, "verma ji, 200 wala crunchy bites 40 peti",
@@ -137,9 +148,9 @@ HAND = [
     ("hi-Deva", P5, "जैन सुपर बाज़ार, इस महीने के सारे क्रंची बाइट्स बड़ा पैक का क्लेम",
      ok("R-05", CB2, None, "45000"), ["no_qty", "senior"]),
     ("hi-Deva", P1, "मसाला मंच नमकीन ३० पेटी का क्लेम",
-     zero("R-01", MM15, 30, "NO_ENTITLEMENT"), ["sku_not_eligible"]),
+     fam_ledger("R-01", MM15, [MM15, MM40], 30, "NO_ENTITLEMENT"), ["sku_not_eligible", "ledger_tiebreak", RELABEL]),
     ("hi-Deva", P2, "गुप्ता जी, चॉको वेफर पच्चीस पेटी",
-     zero("R-02", CW6, 25, "ON_HOLD"), ["outside_window"]),
+     ask("R-02", 25, options=[CW6, CW12]), ["family_name_only", RELABEL]),
     ("hi-Deva", P4, "अग्रवाल ट्रेडर्स, क्रंची बाइट्स बड़ा पैक तीस पेटी, बिल NTL/26-27/1185",
      zero("R-04", CB2, 30, "ON_HOLD"), ["already_credited", "invoice_ref"]),
     ("hi-Deva", UNKNOWN, "क्रंची बाइट्स बड़ा पैक साठ पेटी का क्लेम कर दो",
