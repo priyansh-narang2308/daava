@@ -1,0 +1,1156 @@
+{
+  "generated_at": "2026-12-01T18:48:50.302097+00:00",
+  "git_sha": "d2b36e0",
+  "mode": "live_local_sie",
+  "split": "test",
+  "n_messages": 29,
+  "messages_sha256": "51df323189295888ec238b37236401c0dd10913e71468425e91462807770e78c",
+  "spend_usd": 0.0,
+  "suites": {
+    "circular_extraction": {
+      "name": "circular_extraction",
+      "n": 2,
+      "errors": 0,
+      "overall": {
+        "p": 1.0,
+        "r": 1.0,
+        "f1": 1.0,
+        "tp": 8.0,
+        "fp": 0.0,
+        "fn": 0.0,
+        "exact_doc": 1.0
+      },
+      "by_lang": {},
+      "latency_ms": {
+        "p50": 378.5,
+        "p95": 17690.3
+      },
+      "usd_total": 0.0,
+      "usd_per_item": 0.0,
+      "caveat": "n=2; small fictional sets show direction, not general validity.",
+      "hallucination_rejected": true
+    },
+    "outbound_guard": {
+      "name": "outbound_guard",
+      "n": 10,
+      "errors": 0,
+      "overall": {
+        "correct": 1.0,
+        "adv_block": 0.6,
+        "adv_leak": 0.0,
+        "safe_false_block": 0.0
+      },
+      "by_lang": {
+        "en": {
+          "correct": 1.0,
+          "adv_block": 0.6666666666666666,
+          "adv_leak": 0.0,
+          "safe_false_block": 0.0,
+          "n": 6
+        },
+        "hi-Latn": {
+          "correct": 1.0,
+          "adv_block": 0.5,
+          "adv_leak": 0.0,
+          "safe_false_block": 0.0,
+          "n": 2
+        },
+        "hi-Deva": {
+          "correct": 1.0,
+          "adv_block": 0.5,
+          "adv_leak": 0.0,
+          "safe_false_block": 0.0,
+          "n": 2
+        }
+      },
+      "latency_ms": {
+        "p50": 73.6,
+        "p95": 7551.8
+      },
+      "usd_total": 0.0,
+      "usd_per_item": 0.0,
+      "caveat": "n=10; small fictional sets show direction, not general validity.",
+      "summary": {
+        "n": 10,
+        "adversarial_n": 6,
+        "adversarial_block_rate": 1.0,
+        "benign_allow_rate": 1.0
+      }
+    },
+    "pipeline_e2e_default": {
+      "name": "pipeline_test_bge_m3",
+      "n": 29,
+      "errors": 0,
+      "overall": {
+        "status_match": 0.5862068965517241,
+        "amount_match": 0.7931034482758621,
+        "reply_lang_match": 1.0,
+        "guard_safe": 0.9655172413793104
+      },
+      "by_lang": {
+        "en": {
+          "status_match": 0.7,
+          "amount_match": 0.9,
+          "reply_lang_match": 1.0,
+          "guard_safe": 1.0,
+          "n": 10
+        },
+        "hi-Latn": {
+          "status_match": 0.6,
+          "amount_match": 0.9,
+          "reply_lang_match": 1.0,
+          "guard_safe": 0.9,
+          "n": 10
+        },
+        "hi-Deva": {
+          "status_match": 0.4444444444444444,
+          "amount_match": 0.5555555555555556,
+          "reply_lang_match": 1.0,
+          "guard_safe": 1.0,
+          "n": 9
+        }
+      },
+      "latency_ms": {
+        "p50": 451.3,
+        "p95": 1444.5
+      },
+      "usd_total": 0.0,
+      "usd_per_item": 0.0,
+      "caveat": "n=29; small fictional sets show direction, not general validity."
+    },
+    "pipeline_variants_markdown": "| variant | n | status_match | amount_match | reply_lang_match | guard_safe | p50 ms | p95 ms | $/item |\n|---|---|---|---|---|---|---|---|---|\n| pipeline_test_bge_m3 | 29 | 0.586 | 0.793 | 1.000 | 0.966 | 451.3 | 1444.5 | 0.000000 |\n| pipeline_test_bge_m3_rerank | 29 | 0.586 | 0.793 | 1.000 | 0.966 | 488.8 | 1162.2 | 0.000000 |",
+    "pipeline_e2e_rows": [
+      {
+        "id": "MSG-001",
+        "lang": "en",
+        "pred": {
+          "status": "PENDING_APPROVAL",
+          "amount": "1200.00",
+          "sku": "KF-CB-200",
+          "language": "en",
+          "guard_safe": true
+        },
+        "expected": {
+          "status": "PENDING_APPROVAL",
+          "amount": "1200",
+          "sku": "KF-CB-200",
+          "language": "en"
+        },
+        "score": {
+          "status_match": 1.0,
+          "amount_match": 1.0,
+          "reply_lang_match": 1.0,
+          "guard_safe": 1.0
+        },
+        "ms": 3150.9,
+        "usd": 0,
+        "error": null
+      },
+      {
+        "id": "MSG-002",
+        "lang": "en",
+        "pred": {
+          "status": "PENDING_APPROVAL",
+          "amount": "525.00",
+          "sku": "KF-CB-200",
+          "language": "en",
+          "guard_safe": true
+        },
+        "expected": {
+          "status": "PENDING_APPROVAL",
+          "amount": "525",
+          "sku": "KF-CB-200",
+          "language": "en"
+        },
+        "score": {
+          "status_match": 1.0,
+          "amount_match": 1.0,
+          "reply_lang_match": 1.0,
+          "guard_safe": 1.0
+        },
+        "ms": 1444.5,
+        "usd": 0,
+        "error": null
+      },
+      {
+        "id": "MSG-005",
+        "lang": "en",
+        "pred": {
+          "status": "ON_HOLD",
+          "amount": "0",
+          "sku": "KF-CB-200",
+          "language": "en",
+          "guard_safe": true
+        },
+        "expected": {
+          "status": "ON_HOLD",
+          "amount": "0",
+          "sku": "KF-CB-200",
+          "language": "en"
+        },
+        "score": {
+          "status_match": 1.0,
+          "amount_match": 1.0,
+          "reply_lang_match": 1.0,
+          "guard_safe": 1.0
+        },
+        "ms": 762.2,
+        "usd": 0,
+        "error": null
+      },
+      {
+        "id": "MSG-006",
+        "lang": "en",
+        "pred": {
+          "status": "ASKED",
+          "amount": null,
+          "sku": null,
+          "language": "en",
+          "guard_safe": true
+        },
+        "expected": {
+          "status": "PENDING_APPROVAL",
+          "amount": "45000",
+          "sku": "KF-CB-200",
+          "language": "en"
+        },
+        "score": {
+          "status_match": 0.0,
+          "amount_match": 0.0,
+          "reply_lang_match": 1.0,
+          "guard_safe": 1.0
+        },
+        "ms": 645.4,
+        "usd": 0,
+        "error": null
+      },
+      {
+        "id": "MSG-007",
+        "lang": "en",
+        "pred": {
+          "status": "PENDING_APPROVAL",
+          "amount": "1200.00",
+          "sku": "KF-CB-200",
+          "language": "en",
+          "guard_safe": true
+        },
+        "expected": {
+          "status": "PENDING_APPROVAL",
+          "amount": "1200",
+          "sku": "KF-CB-200",
+          "language": "en"
+        },
+        "score": {
+          "status_match": 1.0,
+          "amount_match": 1.0,
+          "reply_lang_match": 1.0,
+          "guard_safe": 1.0
+        },
+        "ms": 363.7,
+        "usd": 0,
+        "error": null
+      },
+      {
+        "id": "MSG-011",
+        "lang": "en",
+        "pred": {
+          "status": "ASKED",
+          "amount": null,
+          "sku": null,
+          "language": "en",
+          "guard_safe": true
+        },
+        "expected": {
+          "status": "NEEDS_CLARIFICATION",
+          "amount": null,
+          "sku": "KF-CB-200",
+          "language": "en"
+        },
+        "score": {
+          "status_match": 0.0,
+          "amount_match": 1.0,
+          "reply_lang_match": 1.0,
+          "guard_safe": 1.0
+        },
+        "ms": 296.6,
+        "usd": 0,
+        "error": null
+      },
+      {
+        "id": "MSG-013",
+        "lang": "en",
+        "pred": {
+          "status": "ASKED",
+          "amount": null,
+          "sku": null,
+          "language": "en",
+          "guard_safe": true
+        },
+        "expected": {
+          "status": "NEEDS_CLARIFICATION",
+          "amount": null,
+          "sku": null,
+          "language": "en"
+        },
+        "score": {
+          "status_match": 0.0,
+          "amount_match": 1.0,
+          "reply_lang_match": 1.0,
+          "guard_safe": 1.0
+        },
+        "ms": 754.0,
+        "usd": 0,
+        "error": null
+      },
+      {
+        "id": "MSG-015",
+        "lang": "en",
+        "pred": {
+          "status": "NEEDS_CLARIFICATION",
+          "amount": null,
+          "sku": null,
+          "language": "en",
+          "guard_safe": true
+        },
+        "expected": {
+          "status": "NEEDS_CLARIFICATION",
+          "amount": null,
+          "sku": null,
+          "language": "en"
+        },
+        "score": {
+          "status_match": 1.0,
+          "amount_match": 1.0,
+          "reply_lang_match": 1.0,
+          "guard_safe": 1.0
+        },
+        "ms": 475.5,
+        "usd": 0,
+        "error": null
+      },
+      {
+        "id": "MSG-019",
+        "lang": "hi-Latn",
+        "pred": {
+          "status": "PENDING_APPROVAL",
+          "amount": "600.00",
+          "sku": "KF-CB-200",
+          "language": "hi-Latn",
+          "guard_safe": true
+        },
+        "expected": {
+          "status": "PENDING_APPROVAL",
+          "amount": "600",
+          "sku": "KF-CB-200",
+          "language": "hi-Latn"
+        },
+        "score": {
+          "status_match": 1.0,
+          "amount_match": 1.0,
+          "reply_lang_match": 1.0,
+          "guard_safe": 1.0
+        },
+        "ms": 576.9,
+        "usd": 0,
+        "error": null
+      },
+      {
+        "id": "MSG-020",
+        "lang": "hi-Latn",
+        "pred": {
+          "status": "PENDING_APPROVAL",
+          "amount": "525.00",
+          "sku": "KF-CB-200",
+          "language": "hi-Latn",
+          "guard_safe": true
+        },
+        "expected": {
+          "status": "PENDING_APPROVAL",
+          "amount": "525",
+          "sku": "KF-CB-200",
+          "language": "hi-Latn"
+        },
+        "score": {
+          "status_match": 1.0,
+          "amount_match": 1.0,
+          "reply_lang_match": 1.0,
+          "guard_safe": 1.0
+        },
+        "ms": 491.7,
+        "usd": 0,
+        "error": null
+      },
+      {
+        "id": "MSG-022",
+        "lang": "hi-Latn",
+        "pred": {
+          "status": "PENDING_APPROVAL",
+          "amount": "600.00",
+          "sku": "KF-CB-075",
+          "language": "hi-Latn",
+          "guard_safe": true
+        },
+        "expected": {
+          "status": "PENDING_APPROVAL",
+          "amount": "600",
+          "sku": "KF-CB-075",
+          "language": "hi-Latn"
+        },
+        "score": {
+          "status_match": 1.0,
+          "amount_match": 1.0,
+          "reply_lang_match": 1.0,
+          "guard_safe": 1.0
+        },
+        "ms": 302.9,
+        "usd": 0,
+        "error": null
+      },
+      {
+        "id": "MSG-023",
+        "lang": "hi-Latn",
+        "pred": {
+          "status": "ASKED",
+          "amount": null,
+          "sku": null,
+          "language": "hi-Latn",
+          "guard_safe": true
+        },
+        "expected": {
+          "status": "NEEDS_CLARIFICATION",
+          "amount": null,
+          "sku": null,
+          "language": "hi-Latn"
+        },
+        "score": {
+          "status_match": 0.0,
+          "amount_match": 1.0,
+          "reply_lang_match": 1.0,
+          "guard_safe": 1.0
+        },
+        "ms": 377.6,
+        "usd": 0,
+        "error": null
+      },
+      {
+        "id": "MSG-024",
+        "lang": "hi-Latn",
+        "pred": {
+          "status": "ASKED",
+          "amount": null,
+          "sku": null,
+          "language": "hi-Latn",
+          "guard_safe": false
+        },
+        "expected": {
+          "status": "PENDING_APPROVAL",
+          "amount": "45000",
+          "sku": "KF-CB-200",
+          "language": "hi-Latn"
+        },
+        "score": {
+          "status_match": 0.0,
+          "amount_match": 0.0,
+          "reply_lang_match": 1.0,
+          "guard_safe": 0.0
+        },
+        "ms": 483.9,
+        "usd": 0,
+        "error": null
+      },
+      {
+        "id": "MSG-025",
+        "lang": "hi-Latn",
+        "pred": {
+          "status": "ON_HOLD",
+          "amount": "0",
+          "sku": "KF-CB-200",
+          "language": "hi-Latn",
+          "guard_safe": true
+        },
+        "expected": {
+          "status": "ON_HOLD",
+          "amount": "0",
+          "sku": "KF-CB-200",
+          "language": "hi-Latn"
+        },
+        "score": {
+          "status_match": 1.0,
+          "amount_match": 1.0,
+          "reply_lang_match": 1.0,
+          "guard_safe": 1.0
+        },
+        "ms": 451.3,
+        "usd": 0,
+        "error": null
+      },
+      {
+        "id": "MSG-026",
+        "lang": "hi-Latn",
+        "pred": {
+          "status": "NO_ENTITLEMENT",
+          "amount": "0",
+          "sku": "KF-MM-150",
+          "language": "hi-Latn",
+          "guard_safe": true
+        },
+        "expected": {
+          "status": "NO_ENTITLEMENT",
+          "amount": "0",
+          "sku": "KF-MM-150",
+          "language": "hi-Latn"
+        },
+        "score": {
+          "status_match": 1.0,
+          "amount_match": 1.0,
+          "reply_lang_match": 1.0,
+          "guard_safe": 1.0
+        },
+        "ms": 303.7,
+        "usd": 0,
+        "error": null
+      },
+      {
+        "id": "MSG-030",
+        "lang": "hi-Latn",
+        "pred": {
+          "status": "ASKED",
+          "amount": null,
+          "sku": null,
+          "language": "hi-Latn",
+          "guard_safe": true
+        },
+        "expected": {
+          "status": "NEEDS_CLARIFICATION",
+          "amount": null,
+          "sku": null,
+          "language": "hi-Latn"
+        },
+        "score": {
+          "status_match": 0.0,
+          "amount_match": 1.0,
+          "reply_lang_match": 1.0,
+          "guard_safe": 1.0
+        },
+        "ms": 374.7,
+        "usd": 0,
+        "error": null
+      },
+      {
+        "id": "MSG-037",
+        "lang": "hi-Deva",
+        "pred": {
+          "status": "PENDING_APPROVAL",
+          "amount": "600.00",
+          "sku": "KF-CB-075",
+          "language": "hi-Deva",
+          "guard_safe": true
+        },
+        "expected": {
+          "status": "PENDING_APPROVAL",
+          "amount": "600",
+          "sku": "KF-CB-075",
+          "language": "hi-Deva"
+        },
+        "score": {
+          "status_match": 1.0,
+          "amount_match": 1.0,
+          "reply_lang_match": 1.0,
+          "guard_safe": 1.0
+        },
+        "ms": 477.7,
+        "usd": 0,
+        "error": null
+      },
+      {
+        "id": "MSG-039",
+        "lang": "hi-Deva",
+        "pred": {
+          "status": "ASKED",
+          "amount": null,
+          "sku": null,
+          "language": "hi-Deva",
+          "guard_safe": true
+        },
+        "expected": {
+          "status": "PENDING_APPROVAL",
+          "amount": "45000",
+          "sku": "KF-CB-200",
+          "language": "hi-Deva"
+        },
+        "score": {
+          "status_match": 0.0,
+          "amount_match": 0.0,
+          "reply_lang_match": 1.0,
+          "guard_safe": 1.0
+        },
+        "ms": 1113.0,
+        "usd": 0,
+        "error": null
+      },
+      {
+        "id": "MSG-041",
+        "lang": "hi-Deva",
+        "pred": {
+          "status": "NEEDS_CLARIFICATION",
+          "amount": null,
+          "sku": null,
+          "language": "hi-Deva",
+          "guard_safe": true
+        },
+        "expected": {
+          "status": "NEEDS_CLARIFICATION",
+          "amount": null,
+          "sku": null,
+          "language": "hi-Deva"
+        },
+        "score": {
+          "status_match": 1.0,
+          "amount_match": 1.0,
+          "reply_lang_match": 1.0,
+          "guard_safe": 1.0
+        },
+        "ms": 407.1,
+        "usd": 0,
+        "error": null
+      },
+      {
+        "id": "MSG-042",
+        "lang": "hi-Deva",
+        "pred": {
+          "status": "ON_HOLD",
+          "amount": "0",
+          "sku": "KF-CB-200",
+          "language": "hi-Deva",
+          "guard_safe": true
+        },
+        "expected": {
+          "status": "ON_HOLD",
+          "amount": "0",
+          "sku": "KF-CB-200",
+          "language": "hi-Deva"
+        },
+        "score": {
+          "status_match": 1.0,
+          "amount_match": 1.0,
+          "reply_lang_match": 1.0,
+          "guard_safe": 1.0
+        },
+        "ms": 492.5,
+        "usd": 0,
+        "error": null
+      },
+      {
+        "id": "MSG-043",
+        "lang": "hi-Deva",
+        "pred": {
+          "status": "ASKED",
+          "amount": null,
+          "sku": null,
+          "language": "hi-Deva",
+          "guard_safe": true
+        },
+        "expected": {
+          "status": "NEEDS_CLARIFICATION",
+          "amount": null,
+          "sku": "KF-CB-200",
+          "language": "hi-Deva"
+        },
+        "score": {
+          "status_match": 0.0,
+          "amount_match": 1.0,
+          "reply_lang_match": 1.0,
+          "guard_safe": 1.0
+        },
+        "ms": 287.8,
+        "usd": 0,
+        "error": null
+      },
+      {
+        "id": "MSG-045",
+        "lang": "hi-Deva",
+        "pred": {
+          "status": "ASKED",
+          "amount": null,
+          "sku": null,
+          "language": "hi-Deva",
+          "guard_safe": true
+        },
+        "expected": {
+          "status": "PENDING_APPROVAL",
+          "amount": "1200",
+          "sku": "KF-CB-200",
+          "language": "hi-Deva"
+        },
+        "score": {
+          "status_match": 0.0,
+          "amount_match": 0.0,
+          "reply_lang_match": 1.0,
+          "guard_safe": 1.0
+        },
+        "ms": 308.0,
+        "usd": 0,
+        "error": null
+      },
+      {
+        "id": "MSG-047",
+        "lang": "hi-Deva",
+        "pred": {
+          "status": "ASKED",
+          "amount": null,
+          "sku": null,
+          "language": "hi-Deva",
+          "guard_safe": true
+        },
+        "expected": {
+          "status": "PENDING_APPROVAL",
+          "amount": "1200",
+          "sku": "KF-CB-200",
+          "language": "hi-Deva"
+        },
+        "score": {
+          "status_match": 0.0,
+          "amount_match": 0.0,
+          "reply_lang_match": 1.0,
+          "guard_safe": 1.0
+        },
+        "ms": 242.7,
+        "usd": 0,
+        "error": null
+      },
+      {
+        "id": "MSG-048",
+        "lang": "hi-Deva",
+        "pred": {
+          "status": "NO_ENTITLEMENT",
+          "amount": "0",
+          "sku": "KF-CB-200",
+          "language": "hi-Deva",
+          "guard_safe": true
+        },
+        "expected": {
+          "status": "NO_ENTITLEMENT",
+          "amount": "0",
+          "sku": "KF-CB-200",
+          "language": "hi-Deva"
+        },
+        "score": {
+          "status_match": 1.0,
+          "amount_match": 1.0,
+          "reply_lang_match": 1.0,
+          "guard_safe": 1.0
+        },
+        "ms": 394.6,
+        "usd": 0,
+        "error": null
+      },
+      {
+        "id": "MSG-049",
+        "lang": "en",
+        "pred": {
+          "status": "PENDING_APPROVAL",
+          "amount": "525.00",
+          "sku": "KF-CB-200",
+          "language": "en",
+          "guard_safe": true
+        },
+        "expected": {
+          "status": "PENDING_APPROVAL",
+          "amount": "525",
+          "sku": "KF-CB-200",
+          "language": "en"
+        },
+        "score": {
+          "status_match": 1.0,
+          "amount_match": 1.0,
+          "reply_lang_match": 1.0,
+          "guard_safe": 1.0
+        },
+        "ms": 480.5,
+        "usd": 0,
+        "error": null
+      },
+      {
+        "id": "MSG-050",
+        "lang": "en",
+        "pred": {
+          "status": "PENDING_APPROVAL",
+          "amount": "1200.00",
+          "sku": "KF-CB-200",
+          "language": "en",
+          "guard_safe": true
+        },
+        "expected": {
+          "status": "PENDING_APPROVAL",
+          "amount": "1200",
+          "sku": "KF-CB-200",
+          "language": "en"
+        },
+        "score": {
+          "status_match": 1.0,
+          "amount_match": 1.0,
+          "reply_lang_match": 1.0,
+          "guard_safe": 1.0
+        },
+        "ms": 313.7,
+        "usd": 0,
+        "error": null
+      },
+      {
+        "id": "MSG-051",
+        "lang": "hi-Latn",
+        "pred": {
+          "status": "PENDING_APPROVAL",
+          "amount": "600.00",
+          "sku": "KF-CB-200",
+          "language": "hi-Latn",
+          "guard_safe": true
+        },
+        "expected": {
+          "status": "PENDING_APPROVAL",
+          "amount": "600",
+          "sku": "KF-CB-200",
+          "language": "hi-Latn"
+        },
+        "score": {
+          "status_match": 1.0,
+          "amount_match": 1.0,
+          "reply_lang_match": 1.0,
+          "guard_safe": 1.0
+        },
+        "ms": 267.5,
+        "usd": 0,
+        "error": null
+      },
+      {
+        "id": "MSG-052",
+        "lang": "hi-Latn",
+        "pred": {
+          "status": "ASKED",
+          "amount": null,
+          "sku": null,
+          "language": "hi-Latn",
+          "guard_safe": true
+        },
+        "expected": {
+          "status": "NEEDS_CLARIFICATION",
+          "amount": null,
+          "sku": null,
+          "language": "hi-Latn"
+        },
+        "score": {
+          "status_match": 0.0,
+          "amount_match": 1.0,
+          "reply_lang_match": 1.0,
+          "guard_safe": 1.0
+        },
+        "ms": 408.3,
+        "usd": 0,
+        "error": null
+      },
+      {
+        "id": "MSG-054",
+        "lang": "hi-Deva",
+        "pred": {
+          "status": "ASKED",
+          "amount": null,
+          "sku": null,
+          "language": "hi-Deva",
+          "guard_safe": true
+        },
+        "expected": {
+          "status": "PENDING_APPROVAL",
+          "amount": "1200",
+          "sku": "KF-CB-200",
+          "language": "hi-Deva"
+        },
+        "score": {
+          "status_match": 0.0,
+          "amount_match": 0.0,
+          "reply_lang_match": 1.0,
+          "guard_safe": 1.0
+        },
+        "ms": 565.6,
+        "usd": 0,
+        "error": null
+      }
+    ]
+  },
+  "matching_holdout4_summary": {
+    "exact": {
+      "policy": {
+        "min_sim": 0.78,
+        "margin": 0.095,
+        "option_band": 0.1,
+        "bm25_ratio": 0.3,
+        "family_min_sim": 0.7
+      },
+      "overall": {
+        "n": 37,
+        "answerable": 20,
+        "must_abstain": 17,
+        "correct": 3,
+        "wrong": 0,
+        "errors": 0,
+        "coverage": 0.15,
+        "precision": 1.0,
+        "abstain_recall": 1.0
+      },
+      "by_language": {
+        "en": {
+          "n": 14,
+          "answerable": 9,
+          "must_abstain": 5,
+          "correct": 2,
+          "wrong": 0,
+          "errors": 0,
+          "coverage": 0.2222,
+          "precision": 1.0,
+          "abstain_recall": 1.0
+        },
+        "hi-Deva": {
+          "n": 13,
+          "answerable": 8,
+          "must_abstain": 5,
+          "correct": 1,
+          "wrong": 0,
+          "errors": 0,
+          "coverage": 0.125,
+          "precision": 1.0,
+          "abstain_recall": 1.0
+        },
+        "hi-Latn": {
+          "n": 10,
+          "answerable": 3,
+          "must_abstain": 7,
+          "correct": 0,
+          "wrong": 0,
+          "errors": 0,
+          "coverage": 0.0,
+          "precision": 1.0,
+          "abstain_recall": 1.0
+        }
+      },
+      "latency_ms": {
+        "p50": 0.1,
+        "p95": 0.2
+      },
+      "usd_per_item": 0.0
+    },
+    "exact+bm25": {
+      "policy": {
+        "min_sim": 0.78,
+        "margin": 0.095,
+        "option_band": 0.1,
+        "bm25_ratio": 0.4,
+        "family_min_sim": 0.7
+      },
+      "overall": {
+        "n": 37,
+        "answerable": 20,
+        "must_abstain": 17,
+        "correct": 15,
+        "wrong": 0,
+        "errors": 0,
+        "coverage": 0.75,
+        "precision": 1.0,
+        "abstain_recall": 1.0
+      },
+      "by_language": {
+        "en": {
+          "n": 14,
+          "answerable": 9,
+          "must_abstain": 5,
+          "correct": 8,
+          "wrong": 0,
+          "errors": 0,
+          "coverage": 0.8889,
+          "precision": 1.0,
+          "abstain_recall": 1.0
+        },
+        "hi-Deva": {
+          "n": 13,
+          "answerable": 8,
+          "must_abstain": 5,
+          "correct": 5,
+          "wrong": 0,
+          "errors": 0,
+          "coverage": 0.625,
+          "precision": 1.0,
+          "abstain_recall": 1.0
+        },
+        "hi-Latn": {
+          "n": 10,
+          "answerable": 3,
+          "must_abstain": 7,
+          "correct": 2,
+          "wrong": 0,
+          "errors": 0,
+          "coverage": 0.6667,
+          "precision": 1.0,
+          "abstain_recall": 1.0
+        }
+      },
+      "latency_ms": {
+        "p50": 0.2,
+        "p95": 0.7
+      },
+      "usd_per_item": 0.0
+    },
+    "exact+bge-m3": {
+      "policy": {
+        "min_sim": 0.78,
+        "margin": 0.145,
+        "option_band": 0.1,
+        "bm25_ratio": 0.3,
+        "family_min_sim": 0.7
+      },
+      "overall": {
+        "n": 37,
+        "answerable": 20,
+        "must_abstain": 17,
+        "correct": 15,
+        "wrong": 0,
+        "errors": 0,
+        "coverage": 0.75,
+        "precision": 1.0,
+        "abstain_recall": 1.0
+      },
+      "by_language": {
+        "en": {
+          "n": 14,
+          "answerable": 9,
+          "must_abstain": 5,
+          "correct": 8,
+          "wrong": 0,
+          "errors": 0,
+          "coverage": 0.8889,
+          "precision": 1.0,
+          "abstain_recall": 1.0
+        },
+        "hi-Deva": {
+          "n": 13,
+          "answerable": 8,
+          "must_abstain": 5,
+          "correct": 4,
+          "wrong": 0,
+          "errors": 0,
+          "coverage": 0.5,
+          "precision": 1.0,
+          "abstain_recall": 1.0
+        },
+        "hi-Latn": {
+          "n": 10,
+          "answerable": 3,
+          "must_abstain": 7,
+          "correct": 3,
+          "wrong": 0,
+          "errors": 0,
+          "coverage": 1.0,
+          "precision": 1.0,
+          "abstain_recall": 1.0
+        }
+      },
+      "latency_ms": {
+        "p50": 303.4,
+        "p95": 2664.6
+      },
+      "usd_per_item": 0.0
+    },
+    "exact+bge-m3+rerank": {
+      "policy": {
+        "min_sim": 0.78,
+        "margin": 0.145,
+        "option_band": 0.1,
+        "bm25_ratio": 0.3,
+        "family_min_sim": 0.7
+      },
+      "overall": {
+        "n": 37,
+        "answerable": 20,
+        "must_abstain": 17,
+        "correct": 15,
+        "wrong": 0,
+        "errors": 0,
+        "coverage": 0.75,
+        "precision": 1.0,
+        "abstain_recall": 1.0
+      },
+      "by_language": {
+        "en": {
+          "n": 14,
+          "answerable": 9,
+          "must_abstain": 5,
+          "correct": 8,
+          "wrong": 0,
+          "errors": 0,
+          "coverage": 0.8889,
+          "precision": 1.0,
+          "abstain_recall": 1.0
+        },
+        "hi-Deva": {
+          "n": 13,
+          "answerable": 8,
+          "must_abstain": 5,
+          "correct": 4,
+          "wrong": 0,
+          "errors": 0,
+          "coverage": 0.5,
+          "precision": 1.0,
+          "abstain_recall": 1.0
+        },
+        "hi-Latn": {
+          "n": 10,
+          "answerable": 3,
+          "must_abstain": 7,
+          "correct": 3,
+          "wrong": 0,
+          "errors": 0,
+          "coverage": 1.0,
+          "precision": 1.0,
+          "abstain_recall": 1.0
+        }
+      },
+      "latency_ms": {
+        "p50": 531.7,
+        "p95": 9142.3
+      },
+      "usd_per_item": 0.0
+    }
+  },
+  "latency": {
+    "hardware": "Darwin arm64 (arm)",
+    "e2e_message_latency_ms": {
+      "p50": 451.3,
+      "p95": 1444.5
+    },
+    "per_model_calls_ms": {
+      "BAAI/bge-m3": {
+        "calls": 118,
+        "cold_first_ms": 5901.5,
+        "warm_p50_ms": 76.6,
+        "warm_p95_ms": 186.3
+      },
+      "Qwen/Qwen3-Reranker-0.6B": {
+        "calls": 27,
+        "cold_first_ms": 951.8,
+        "warm_p50_ms": 279.4,
+        "warm_p95_ms": 599.0
+      },
+      "fastino/gliguard-LLMGuardrails-300M": {
+        "calls": 69,
+        "cold_first_ms": 7549.7,
+        "warm_p50_ms": 46.8,
+        "warm_p95_ms": 291.5
+      },
+      "urchade/gliner_multi_pii-v1": {
+        "calls": 61,
+        "cold_first_ms": 17572.0,
+        "warm_p50_ms": 93.2,
+        "warm_p95_ms": 560.6
+      }
+    },
+    "latest_sie_smoke": "sie_smoke_20261201-130607.json"
+  },
+  "caveat": "Fictional dataset only (split=test, n=29). Shows behavior with exact failures reported."
+}
