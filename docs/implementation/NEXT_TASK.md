@@ -1,5 +1,7 @@
 # Next task
 
+> **Handoff 2026-12-01:** work moves to Antigravity. Start with [docs/HANDOFF_2026-12-01_ANTIGRAVITY.md](../HANDOFF_2026-12-01_ANTIGRAVITY.md).
+
 **Raise matching coverage without adding wrong matches.** Waiting for "go" (or pick another task below).
 
 Where it stands (docs/evals/MATCHING_ABLATION.md §4):
