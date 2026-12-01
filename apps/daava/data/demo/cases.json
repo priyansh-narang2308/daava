@@ -1,0 +1,147 @@
+{
+  "note": "Canonical 5 fictional demo cases (DEMO_CASES_SPEC.md, DAAVA-007/075). Expected amounts come strictly from rules + CSV/PDF fixtures.",
+  "as_of": "2026-12-02T05:00:00+00:00",
+  "scheme_id": "SCH-KF-2026-11",
+  "webhook_events": [
+    {
+      "id": "demo-case-1",
+      "demo_bullet": "D1/D2",
+      "description": "Sharma Kirana Store claims 60 cases of Crunchy Bites 200g in Hinglish text",
+      "party_id": "R-01",
+      "sku_code": "KF-CB-200",
+      "claimed_qty": 60,
+      "expected_language": "hi-Latn",
+      "expected_status": "PENDING_APPROVAL",
+      "payload": {
+        "type": "whatsapp.message.received",
+        "data": {
+          "message": {
+            "id": "wamid.DEMO001",
+            "from": "919800000101",
+            "type": "text",
+            "text": {
+              "body": "Namaste bhaiya, Sharma Kirana se. November mein crunchy bites bada pack 60 peti liya tha, winter scheme ka claim bana do."
+            }
+          },
+          "conversation": {"id": "conv-101"}
+        }
+      }
+    },
+    {
+      "id": "demo-case-2",
+      "demo_bullet": "D1/D2",
+      "description": "Gupta General Store voice note transcript in Devanagari Hindi for 35 cases Crunchy Bites 200g",
+      "party_id": "R-02",
+      "sku_code": "KF-CB-200",
+      "claimed_qty": 35,
+      "expected_language": "hi-Deva",
+      "expected_status": "PENDING_APPROVAL",
+      "payload": {
+        "type": "whatsapp.message.received",
+        "data": {
+          "message": {
+            "id": "wamid.DEMO002",
+            "from": "919800000102",
+            "type": "audio",
+            "kapso": {
+              "has_media": true,
+              "transcript": {
+                "text": "गुप्ता जी की दुकान से बोल रहे हैं। बड़े वाले क्रंची बाइट्स की पैंतीस पेटी का स्कीम क्लेम डाल दीजिए।"
+              }
+            }
+          },
+          "conversation": {"id": "conv-102"}
+        }
+      }
+    },
+    {
+      "id": "demo-case-3a",
+      "demo_bullet": "D3",
+      "description": "Verma Provision Store sends ambiguous 'crunchy bites' claim without pack size -> abstain & ask",
+      "party_id": "R-03",
+      "sku_code": null,
+      "claimed_qty": 40,
+      "expected_language": "hi-Latn",
+      "expected_status": "NEEDS_CLARIFICATION",
+      "payload": {
+        "type": "whatsapp.message.received",
+        "data": {
+          "message": {
+            "id": "wamid.DEMO003",
+            "from": "919800000103",
+            "type": "text",
+            "text": {
+              "body": "Verma ji ka crunchy bites wala claim daal do, 40 peti."
+            }
+          },
+          "conversation": {"id": "conv-103"}
+        }
+      }
+    },
+    {
+      "id": "demo-case-3b",
+      "demo_bullet": "D3",
+      "description": "Follow-up reply '200 wala' resolves pending clarification cleanly",
+      "party_id": "R-03",
+      "sku_code": "KF-CB-200",
+      "claimed_qty": 40,
+      "expected_language": "hi-Latn",
+      "expected_status": "PENDING_APPROVAL",
+      "payload": {
+        "type": "whatsapp.message.received",
+        "data": {
+          "message": {
+            "id": "wamid.DEMO004",
+            "from": "919800000103",
+            "type": "text",
+            "text": {
+              "body": "200 wala"
+            }
+          },
+          "conversation": {"id": "conv-103"}
+        }
+      }
+    },
+    {
+      "id": "demo-case-4",
+      "demo_bullet": "D4",
+      "description": "Agarwal Traders English claim + attached invoice PDF dated 2026-12-01 (expired after 30 Nov) -> ON_HOLD R-101_DATE_EXPIRED",
+      "party_id": "R-04",
+      "sku_code": "KF-CB-075",
+      "claimed_qty": 50,
+      "invoice_refs": ["NTL/26/27/1290"],
+      "expected_language": "en",
+      "expected_status": "ON_HOLD",
+      "expected_reason_codes": ["R-101_DATE_EXPIRED"],
+      "payload": {
+        "type": "whatsapp.message.received",
+        "data": {
+          "message": {
+            "id": "wamid.DEMO005",
+            "from": "919800000104",
+            "type": "document",
+            "kapso": {
+              "has_media": true,
+              "content": "Please file the Kurkuri winter scheme claim for 50 cases of Crunchy Bites 75g, invoice attached.",
+              "media_data": {
+                "content_type": "application/pdf",
+                "filename": "NTL-26-27-1290.pdf",
+                "url": "mock://media/NTL-26-27-1290.pdf"
+              }
+            }
+          },
+          "conversation": {"id": "conv-104"}
+        }
+      }
+    }
+  ],
+  "distributor_run": {
+    "id": "demo-case-5",
+    "demo_bullet": "D1/D5",
+    "description": "Jain Super Bazaar month-end ERP ledger run over 12 in-window invoices -> SENIOR approval tier",
+    "party_id": "R-05",
+    "sku_code": "KF-CB-200",
+    "expected_status": "PENDING_APPROVAL",
+    "expected_approval_level": "SENIOR"
+  }
+}

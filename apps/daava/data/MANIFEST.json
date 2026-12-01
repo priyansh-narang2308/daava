@@ -8,6 +8,7 @@
     "circulars/SCH-KF-2026-11.pdf": "af73c11c87d6a77c01275b1d71d16071775987a8e361d73bbc87697b45818f13",
     "circulars/SCH-KF-2026-11.truth.json": "963ef43123ba54fe42aad246f8e66aa92d51d6009c5fb85ccdaaf10c9647dbe5",
     "circulars/SCH-KF-2026-11.txt": "d3e614610cf151fdc617bda9caeb7ff3a075e233e3a84c8b86c0b1b95550eaa5",
+    "demo/cases.json": "9c0855c72b992d75e9a81d85224341ec9b9e11ad63b942d0d36cd769cb19edca",
     "holdout2/labels.json": "83e2c5f2514f205eb257c6ba52442d52ae02a44cc70ecc8f674a20e8fdc5253e",
     "holdout2/messages.jsonl": "9919d2059df57e2b4858565286ea9202d743b0ae59d6aad8a7aa7621c8ec29ef",
     "holdout2/raw.jsonl": "901fe9db82a3b6c33b1934f5a3334e73e85736656fe4e9f845981dc541671f4c",
