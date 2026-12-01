@@ -33,12 +33,15 @@ from ..sie.client import Perception
 
 _TOKEN = re.compile(r"[\wऀ-ॿ]+", re.UNICODE)
 STOPWORDS = {
-    # Hinglish / English filler that never names a product or shop
-    "namaste", "bhaiya", "bhai", "se", "ka", "ki", "ke", "ko", "mein", "me", "hai", "tha", "thi", "liya",
-    "do", "de", "daal", "dal", "bana", "claim", "scheme", "winter", "please", "file", "the", "for", "of", "and",
-    "a", "an", "to", "invoice", "attached", "november", "nov", "wala", "wali", "wale", "kar", "karo", "dena",
-    "peti", "case", "cases", "pcs", "box", "is", "my", "our", "hello", "hi",
+    # Hinglish / English / Devanagari filler that never names a product or shop
+    "namaste", "bhaiya", "bhai", "ji", "sir", "pls", "plz", "thanks", "thank", "you",
+    "se", "ka", "ki", "ke", "ko", "mein", "me", "hai", "tha", "thi", "liya",
+    "do", "de", "daal", "dal", "bana", "claim", "scheme", "winter", "trade", "please", "file", "the", "for", "of",
+    "and", "a", "an", "to", "invoice", "attached", "november", "nov", "month", "this", "that", "our", "my", "is",
+    "wala", "wali", "wale", "kar", "karo", "karna", "karne", "dena", "kijiye", "send", "want", "need", "order",
+    "peti", "petti", "case", "cases", "carton", "cartons", "ctns", "pcs", "box", "boxes", "hello", "hi",
     "से", "का", "की", "के", "को", "में", "है", "था", "बोल", "रहे", "हैं", "डाल", "दीजिए", "स्कीम", "क्लेम", "पेटी",
+    "वाला", "वाली", "वाले", "जी", "साहब", "भी", "कीजिए", "करो", "करना", "भेजो", "प्लीज़", "बनाओ", "बताओ", "ट्रेड", "महीने", "कृपया",
 }
 
 

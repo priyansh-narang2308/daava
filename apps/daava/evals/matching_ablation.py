@@ -64,10 +64,11 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--holdout2", action="store_true", help="score holdout-2 instead of the test split")
     ap.add_argument("--holdout3", action="store_true", help="score holdout-3 instead of the test split")
+    ap.add_argument("--holdout4", action="store_true", help="score holdout-4 instead of the test split")
     ap.add_argument("--posthoc", action="store_true",
                     help="this set was already scored before a change; label the result post-hoc (not held-out)")
     args = ap.parse_args(argv)
-    split = "holdout3" if args.holdout3 else "holdout2" if args.holdout2 else "test"
+    split = "holdout4" if args.holdout4 else "holdout3" if args.holdout3 else "holdout2" if args.holdout2 else "test"
     tag = f"{split}_posthoc" if args.posthoc else split
     from apps.daava.backend.ingestion.world import load_world
     from apps.daava.backend.matching.index import EntityIndex

@@ -22,6 +22,7 @@ import re
 from dataclasses import dataclass, field
 from enum import Enum
 
+from ..models.erp import normalise_alias
 from .index import Candidate, EntityIndex
 
 
@@ -54,10 +55,11 @@ class Mode(str, Enum):
 
 @dataclass
 class Policy:
-    min_sim: float = 0.78     # calibrated on dev (DAAVA-051), see module docstring
-    margin: float = 0.095     # calibrated on dev (DAAVA-051)
-    option_band: float = 0.10  # candidates within this of the top are offered as options
-    bm25_ratio: float = 0.30   # BM25 mode only: (top - second) / top must reach this
+    min_sim: float = 0.78          # calibrated on dev (DAAVA-051), see module docstring
+    margin: float = 0.145          # calibrated on dev (calibration_dev_20261201_181624.json)
+    option_band: float = 0.10      # candidates within this of the top are offered as options
+    bm25_ratio: float = 0.30       # BM25 mode only: (top - second) / top must reach this
+    family_min_sim: float = 0.70   # isolated 2-pack family floor (never drops below generic nouns)
 
 
 def decide(index: EntityIndex, text: str, policy: Policy = Policy(), extra_windows: list[str] | None = None,
@@ -76,17 +78,21 @@ def judge(cands: list[Candidate], policy: Policy, mode: Mode = Mode.DENSE_RERANK
           names: dict[str, str] | None = None) -> Decision:
     """The decision rule alone, on already-computed candidates (lets calibration replay it offline).
 
-    `names` ({owner: display name}) enables the deterministic size cue: when the
-    models leave several candidates tied and the message names a pack size that
-    appears in exactly one of their names ("75 g", "200 wala"), that one wins.
-    Case counts are removed first so "75 peti" is never read as a pack size.
+    `names` ({owner: display name}) enables deterministic size resolution when models leave
+    candidates tied: first an explicit pack weight ("75 g", "200 wala"), then an unambiguous
+    relative size cue ("bada/larger/family pack" vs "chhota/smaller") restricted to a
+    same-stem two-pack family. Case counts are removed first so "75 peti" is never a pack size.
     """
     d = _judge(cands, policy, mode)
     if d.outcome is Outcome.AMBIGUOUS and names and len(d.options) > 1:
-        hit = resolve_choice(_without_quantities(text), {o: names[o] for o in d.options if o in names},
-                             ordinals=False)
+        cleaned = _without_quantities(text)
+        opts = {o: names[o] for o in d.options if o in names}
+        hit = resolve_choice(cleaned, opts, ordinals=False)
         if hit:
             return Decision(Outcome.MATCH, hit, cands, f"pack size in message picks {hit} ({d.reason})")
+        hit = resolve_size_word(cleaned, opts)
+        if hit:
+            return Decision(Outcome.MATCH, hit, cands, f"size cue in message picks {hit} ({d.reason})")
     return d
 
 
@@ -140,6 +146,20 @@ def _judge_dense(cands: list[Candidate], policy: Policy, mode: Mode) -> Decision
     by_dense = sorted(cands, key=lambda c: -c.dense)
     lead = by_dense[0]
     if lead.dense < policy.min_sim:
+        if len(by_dense) >= 2 and lead.dense >= policy.family_min_sim:
+            by_win = sorted(cands, key=lambda c: -c.at_window)
+            third_at = by_win[2].at_window if len(by_win) > 2 else 0.0
+            if (
+                by_win[1].at_window >= policy.family_min_sim - 0.05
+                and by_win[1].at_window - third_at >= policy.margin
+            ):
+                return Decision(
+                    Outcome.AMBIGUOUS,
+                    None,
+                    cands,
+                    f"isolated 2-pack band ({lead.dense:.3f} < {policy.min_sim}, 3rd {third_at:.3f})",
+                    options=[by_win[0].owner, by_win[1].owner],
+                )
         return Decision(Outcome.NO_MATCH, None, cands, f"best similarity {lead.dense:.3f} < {policy.min_sim}")
     others = [c.at_window for c in cands if c.owner != lead.owner]
     gap = lead.at_window - max(others, default=0.0)
@@ -159,8 +179,49 @@ def _judge_dense(cands: list[Candidate], policy: Policy, mode: Mode) -> Decision
 
 
 _NUM = re.compile(r"\d+")
+_STEM_TAIL = re.compile(r"\s+\d+(?:\.\d+)?\s*(?:g|gm|gms|grams?|kg|ml|l)?\b.*$", re.IGNORECASE)
+_POLITE_KIN = re.compile(
+    r"(?:\b(?:bada|bade|badi|chhota|chhote|chhoti)\s+bhaiya?\b|(?:बड़ा|बड़े|छोटा|छोटे)\s+(?:भाई|भैया))",
+    re.IGNORECASE,
+)
 ORDINALS = {"pehla": 0, "pahla": 0, "first": 0, "1st": 0, "पहला": 0, "doosra": 1, "dusra": 1, "second": 1,
             "2nd": 1, "दूसरा": 1}
+BIG_SIZE_WORDS = frozenset({
+    "big", "bigger", "large", "larger", "max", "maxi", "jumbo",
+    "bada", "badi", "bade", "badka",
+    "बड़ा", "बड़े", "बड़ी", "मोटा", "मोटे",
+})
+SMALL_SIZE_WORDS = frozenset({
+    "small", "smaller", "mini", "compact",
+    "chhota", "chhoti", "chhote", "chota", "choti", "chote",
+    "छोटा", "छोटे", "छोटी",
+})
+BIG_SIZE_PHRASES = ("family pack", "family size", "family-size", "value pack", "फैमिली पैक", "फैमिली साइज")
+SMALL_SIZE_PHRASES = ("regular pack", "regular size", "normal pack", "normal size", "रेगुलर पैक")
+
+
+def resolve_size_word(answer: str, options: dict[str, str]) -> str | None:
+    """Resolve an unambiguous big/small size cue across a two-pack same-stem family."""
+    if len(options) != 2:
+        return None
+    parsed: list[tuple[str, str, int]] = []
+    for owner, name in options.items():
+        nums = [int(x) for x in _NUM.findall(name)]
+        stem = _STEM_TAIL.sub("", normalise_alias(name)).strip()
+        if len(nums) != 1 or not stem:
+            return None
+        parsed.append((owner, stem, nums[0]))
+    if parsed[0][1] != parsed[1][1] or parsed[0][2] == parsed[1][2]:
+        return None
+
+    low = _POLITE_KIN.sub(" ", normalise_alias(answer))
+    words = set(re.findall(r"[\wऀ-ॿ]+", low))
+    has_big = bool(words & BIG_SIZE_WORDS) or any(p in low for p in BIG_SIZE_PHRASES)
+    has_small = bool(words & SMALL_SIZE_WORDS) or any(p in low for p in SMALL_SIZE_PHRASES)
+    if has_big == has_small:  # neither present, or contradictory cues -> abstain
+        return None
+    target = max(parsed, key=lambda x: x[2]) if has_big else min(parsed, key=lambda x: x[2])
+    return target[0]
 
 
 def resolve_choice(answer: str, options: dict[str, str], ordinals: bool = True) -> str | None:

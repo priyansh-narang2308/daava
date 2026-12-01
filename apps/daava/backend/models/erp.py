@@ -22,8 +22,14 @@ _SEP = re.compile(r"[/\-_]+")
 
 
 def normalise_alias(text: str) -> str:
-    """NFC, lower-case, single spaces. Devanagari is kept as written."""
-    return " ".join(unicodedata.normalize("NFC", text).lower().split())
+    """NFC, lower-case, fold Latin diacritics; Devanagari is kept as written."""
+    folded = []
+    for ch in unicodedata.normalize("NFC", text).lower():
+        if "\u00c0" <= ch <= "\u024f":
+            folded.append(unicodedata.normalize("NFKD", ch)[0])
+        else:
+            folded.append(ch)
+    return " ".join(unicodedata.normalize("NFC", "".join(folded)).split())
 
 
 def normalise_aliases(values) -> tuple[str, ...]:

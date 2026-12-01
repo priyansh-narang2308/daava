@@ -10,7 +10,7 @@ APP = Path(__file__).resolve().parents[2]
 SKUS = {"KF-CB-200", "KF-CB-075", "KF-CW-060", "KF-CW-120", "KF-MM-150", "KF-MM-400"}
 
 
-SETS = ["holdout2", "holdout3"]
+SETS = ["holdout2", "holdout3", "holdout4"]
 
 
 @pytest.mark.parametrize("name", SETS)
@@ -44,6 +44,8 @@ def test_tuning_code_never_reads_holdout2():
 
 
 def test_holdouts_are_different_texts():
-    a, b = (load_holdout(n, final_report=True) for n in SETS)
-    assert not {r["text"] for r in a} & {r["text"] for r in b}
-    assert {r["seed"] for r in a}.isdisjoint({r["seed"] for r in b})
+    loaded = [load_holdout(n, final_report=True) for n in SETS]
+    for i in range(len(loaded)):
+        for j in range(i + 1, len(loaded)):
+            assert not {r["text"] for r in loaded[i]} & {r["text"] for r in loaded[j]}
+            assert {r["seed"] for r in loaded[i]}.isdisjoint({r["seed"] for r in loaded[j]})

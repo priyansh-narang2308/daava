@@ -114,3 +114,47 @@ def test_catalogue_family_names_sit_on_every_pack():
             owners.setdefault(a, set()).add(r["code"])
     assert owners["masala munch"] == owners["namkeen"] == {"KF-MM-150", "KF-MM-400"}
     assert owners["choco wafer"] == {"KF-CW-060", "KF-CW-120"}
+
+
+@pytest.mark.parametrize("text,want", [
+    ("40 cases crunchy bites, the larger pack", "CB-200"),
+    ("crunchy bites family pack 40 peti", "CB-200"),
+    ("क्रंची बाइट्स बड़ा पैक ४० पेटी", "CB-200"),
+    ("crunchy bites chhota wala 25 peti", "CB-075"),
+    ("क्रंची बाइट्स छोटा पैक", "CB-075"),
+    ("Bade bhaiya crunchy bites 40 peti", None),         # polite kin phrase must not resolve pack size
+    ("large or small crunchy bites 40 peti", None),      # conflicting cues abstain
+    ("40 cases crunchy bites, no size", None),
+])
+def test_size_word_cue_only_on_same_stem_two_pack_family(text, want):
+    d = judge(tie(), P, Mode.DENSE, text=text, names=NAMES)
+    assert (d.owner if d.outcome is Outcome.MATCH else None) == want
+
+
+def test_size_word_refuses_cross_family_options():
+    cross = [
+        Candidate("CB-200", 0.03, dense=0.82, at_window=0.82, bm25=1.0),
+        Candidate("CW-060", 0.03, dense=0.81, at_window=0.80, bm25=1.0),
+    ]
+    d = judge(cross, P, Mode.DENSE, text="kurkuri ka bada pack 40 peti", names=NAMES)
+    assert d.outcome is Outcome.AMBIGUOUS
+
+
+def test_isolated_two_pack_band_asks_or_resolves_without_dropping_generic_nouns():
+    # Isolated 2-pack band [0.70..min_sim): separates 2 siblings from 3rd SKU by >= margin
+    band = [
+        Candidate("CB-200", 0.03, dense=0.73, at_window=0.73),
+        Candidate("CB-075", 0.03, dense=0.71, at_window=0.71),
+        Candidate("CW-060", 0.01, dense=0.45, at_window=0.45),
+    ]
+    strict_policy = Policy(min_sim=0.78, margin=0.095, family_min_sim=0.70)
+    assert judge(band, strict_policy, Mode.DENSE, text="crunchy bites 40 cases", names=NAMES).outcome is Outcome.AMBIGUOUS
+    assert judge(band, strict_policy, Mode.DENSE, text="crunchy bites bigger pack", names=NAMES).owner == "CB-200"
+
+    # Generic noun below family_min_sim (like "biscuits" 0.675) stays NO_MATCH even with size word
+    generic = [
+        Candidate("CB-200", 0.03, dense=0.67, at_window=0.67),
+        Candidate("CB-075", 0.03, dense=0.66, at_window=0.66),
+        Candidate("CW-060", 0.01, dense=0.40, at_window=0.40),
+    ]
+    assert judge(generic, strict_policy, Mode.DENSE, text="bigger biscuits 40 cases", names=NAMES).outcome is Outcome.NO_MATCH
