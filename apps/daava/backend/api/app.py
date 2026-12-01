@@ -23,7 +23,7 @@ from typing import Callable
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 from kit.mocks import Deduper, parse_webhook, verify_signature
 
@@ -41,21 +41,44 @@ from .demo import DEMO_NOW, LocalFixtureMedia, build_demo_event, replay_demo_cas
 from .webhooks import WebhookQueue, process_kapso_events
 
 FRONTEND_HTML = Path(__file__).resolve().parents[2] / "frontend" / "src" / "index.html"
+MAX_WEBHOOK_BYTES = 1 * 1024 * 1024  # 1 MiB webhook ceiling
+
+
+def _strip_non_empty(value: str) -> str:
+    cleaned = value.strip()
+    if not cleaned:
+        raise ValueError("value must not be blank or whitespace-only")
+    return cleaned
 
 
 class ApproveBody(BaseModel):
     approver_id: str = Field(min_length=1)
     approval_id: str = Field(min_length=1)
 
+    @field_validator("approver_id", "approval_id")
+    @classmethod
+    def _non_blank(cls, v: str) -> str:
+        return _strip_non_empty(v)
+
 
 class RejectBody(BaseModel):
     approver_id: str = Field(min_length=1)
     reason: str = Field(min_length=1)
 
+    @field_validator("approver_id", "reason")
+    @classmethod
+    def _non_blank(cls, v: str) -> str:
+        return _strip_non_empty(v)
+
 
 class RunBody(BaseModel):
-    party_id: str
-    sku: str
+    party_id: str = Field(min_length=1)
+    sku: str = Field(min_length=1)
+
+    @field_validator("party_id", "sku")
+    @classmethod
+    def _non_blank(cls, v: str) -> str:
+        return _strip_non_empty(v)
 
 
 class DemoMessageBody(BaseModel):
@@ -63,6 +86,19 @@ class DemoMessageBody(BaseModel):
     text: str = Field(min_length=1)
     format: str = "text"
     media_filename: str = "NTL-26-27-1290.pdf"
+
+    @field_validator("sender_phone", "text")
+    @classmethod
+    def _non_blank(cls, v: str) -> str:
+        return _strip_non_empty(v)
+
+    @field_validator("media_filename")
+    @classmethod
+    def _safe_filename(cls, v: str) -> str:
+        cleaned = _strip_non_empty(v)
+        if cleaned in (".", "..") or any(sep in cleaned for sep in ("/", "\\", "..", "\x00")):
+            raise ValueError("media_filename must be a bare filename without path traversal")
+        return cleaned
 
 
 def build_app(
@@ -87,6 +123,14 @@ def build_app(
 
     app = FastAPI(title="Daava", version="0.1.0", lifespan=_lifespan)
     app.state.webhook_queue = webhook_queue
+
+    @app.middleware("http")
+    async def _security_headers(request: Request, call_next):
+        response = await call_next(request)
+        response.headers.setdefault("X-Content-Type-Options", "nosniff")
+        response.headers.setdefault("X-Frame-Options", "DENY")
+        response.headers.setdefault("Referrer-Policy", "no-referrer")
+        return response
     dedupe = Deduper()
     active_env = env_name if env_name is not None else os.environ.get("DAAVA_ENV", "development")
     allow_demo = (active_env == "development") if demo_enabled is None else demo_enabled
@@ -163,13 +207,18 @@ def build_app(
         if mode is not None and mode not in {"async", "sync"}:
             raise HTTPException(400, f"unsupported processing mode: {mode!r}")
         raw = await request.body()
+        if len(raw) > MAX_WEBHOOK_BYTES:
+            raise HTTPException(413, f"webhook payload exceeds {MAX_WEBHOOK_BYTES} byte limit")
         if not verify_signature(raw, request.headers.get("X-Webhook-Signature"), webhook_secret):
             raise HTTPException(401, "bad signature")
         key = request.headers.get("X-Idempotency-Key")
         first = daava.store.record_idempotency_key(key, now=clock()) if daava.store is not None else dedupe.first_time(key)
         if not first:
             return {"ok": True, "duplicate": True, "queued": False, "results": []}
-        events = parse_webhook(raw)
+        try:
+            events = parse_webhook(raw)
+        except (ValueError, UnicodeDecodeError) as exc:
+            raise HTTPException(400, f"malformed webhook payload: {exc}") from exc
         use_async = async_webhooks if mode is None else (mode == "async")
         if use_async:
             job = webhook_queue.enqueue(events, received_at=clock(), idempotency_key=key)
@@ -286,10 +335,16 @@ def build_app(
         r = daava.run_distributor(body.party_id, body.sku, as_of=clock())
         return r.dossier
 
+    def _outbox_view(msg) -> dict:
+        data = msg.model_dump(mode="json")
+        if not allow_demo and isinstance(data.get("to"), dict):
+            data["to"]["phone"] = msg.to.masked
+        return data
+
     @app.get("/outbox")
     def outbox():
-        return {"sent_dry_run": [m.model_dump(mode="json") for m in daava.outbox.sent],
-                "held": [m.model_dump(mode="json") for m in daava.outbox.held]}
+        return {"sent_dry_run": [_outbox_view(m) for m in daava.outbox.sent],
+                "held": [_outbox_view(m) for m in daava.outbox.held]}
 
     @app.get("/schemas")
     def schemas():

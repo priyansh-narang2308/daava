@@ -117,6 +117,10 @@ class Settings:
                 f"SIE_BASE_URL points at a non-local endpoint while SIE_BUDGET_USD is 0; "
                 f"use the self-hosted server ({LOCAL_SIE_URL}) or set an approved budget"
             )
+        if self.env == "development" and self.host not in _LOCAL_HOSTS:
+            raise ConfigError(
+                f"Refusing non-loopback host {self.host!r} while DAAVA_ENV=development; bind to 127.0.0.1"
+            )
 
     @property
     def is_sie_local(self) -> bool:

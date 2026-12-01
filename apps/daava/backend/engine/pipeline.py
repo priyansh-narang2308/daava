@@ -475,7 +475,7 @@ class Daava:
                     action="REJECTED",
                     approver_id=approver_id,
                     approval_id=None,
-                    reason=clean_reason,
+                    reason=redact_value(clean_reason),
                     at=now,
                 )
             self._record_activity(

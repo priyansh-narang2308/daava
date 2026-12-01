@@ -94,7 +94,7 @@ def test_reject_claim_with_reason_and_empty_reason_validation():
     cid = r["claim_id"]
 
     # Blank reason must fail cleanly
-    assert client.post(f"/claims/{cid}/reject", json={"approver_id": "acc-1", "reason": "   "}).status_code == 409
+    assert client.post(f"/claims/{cid}/reject", json={"approver_id": "acc-1", "reason": "   "}).status_code in (409, 422)
     assert client.post(f"/claims/{cid}/reject", json={"approver_id": "acc-1", "reason": ""}).status_code == 422
 
     # Valid rejection records reason + approver + dry-run notice, then blocks repeat reject/approve

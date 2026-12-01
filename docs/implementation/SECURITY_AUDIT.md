@@ -52,15 +52,15 @@
 
 ## 3. Hardening checklist (closed by DAAVA-079)
 
-- [ ] Server binds 127.0.0.1; CORS off or localhost only
-- [ ] Upload size limit and allow-listed MIME types with magic-byte check
-- [ ] No path built from user input; stored files named by sha256
-- [ ] Every outbound passes the guard; parse errors block
-- [ ] Money transitions require a human approval record
-- [ ] Logs, traces and dossiers redact PII except what the recipient already owns
-- [ ] Secret scanner (DAAVA-005) passes; a full demo run's logs contain no key prefixes
-- [ ] Live send disabled by default; enabling it requires a flag, an allow-listed sandbox number, and the user's go-ahead at that time
-- [ ] Submission zip excludes `.env`, `.sie-local/`, caches
+- [x] Server binds 127.0.0.1; CORS off or localhost only (`config.py` refuses non-loopback `HOST` while `DAAVA_ENV=development`; `.env` updated to `HOST=127.0.0.1`; CORS middleware disabled; `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer` added in `api/app.py`)
+- [x] Upload size limit and allow-listed MIME types with magic-byte check (`MAX_PDF_BYTES=10 MiB` + `%PDF-` header validation in `ingestion/pdf.py`; `MAX_WEBHOOK_BYTES=1 MiB` + 413/400 handling in `api/app.py`)
+- [x] No path built from user input; stored files named by sha256 (`LocalFixtureMedia.fetch` + `DemoMessageBody.media_filename` reject `..`, `/`, `\`, and `\x00`; trace export/storage keyed cleanly)
+- [x] Every outbound passes the guard; parse errors block (`guard.py` + `OutboundMessage.sendable`)
+- [x] Money transitions require a human approval record (`Claim.transition()` + `approvals` / hash-chained `audit` tables in `store/db.py`; blank `approver_id`/`reason` rejected with `422`)
+- [x] Logs, traces and dossiers redact PII except what the recipient already owns (`engine/trace.py` `redact_value` scrubs Indian phone, Aadhaar, GSTIN, PAN, UPI, email, IFSC, JWT, and `sk-`/`AKIA`/`ghp_`/`AIza` patterns across traces, activity, rejections, and SQLite audit rows; non-demo `/outbox` & `/meta` mask phone numbers)
+- [x] Secret scanner (DAAVA-005) passes; a full demo run's logs contain no key prefixes (`secret_scan.py` + `test_logs_redacted.py`)
+- [x] Live send disabled by default; enabling it requires a flag, an allow-listed sandbox number, and the user's go-ahead at that time (`DryRunOutbox`; `live_send` raises `LiveSendDisabled`)
+- [ ] Submission zip excludes `.env`, `.sie-local/`, caches (verified during `DAAVA-080` when packaging submission)
 
 ## 4. Spend controls (zero-spend rule)
 
@@ -77,3 +77,9 @@ Policy conflict, for the user to decide (DECISION-01):
 - The user's standing rule (2026-11-19, in CLAUDE.md) is **$0 spend**.
 
 This plan follows the stricter rule. Using the free promotional credits would need the user's explicit go-ahead, plus the billing checks in CLAUDE.md (balance, no card, no auto top-up).
+
+## 5. Hardening Pass Verification (DAAVA-079, 2026-12-01)
+
+Verified after hardening edits via `./scripts/check.sh`:
+- `apps/daava/backend/tests/test_security_limits.py`: security headers (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`), default `127.0.0.1` loopback enforcement (`ConfigError` on non-loopback in `development`), `413` on oversized webhooks (`> 1 MiB`) and oversized PDFs (`> 10 MiB`), `400` on malformed JSON / non-`%PDF-`, path traversal rejection in `LocalFixtureMedia.fetch` and `DemoMessageBody`, blank body rejection (`422`), and prompt-injection fail-closed check in `guard.check()`.
+- `apps/daava/backend/tests/test_logs_redacted.py`: non-demo `/meta` and `/outbox` phone masking, disabled `/demo/*` (`403`), and full demo/rejection trace + `/activity` + `/audit` regex scan confirming zero raw phone numbers, Aadhaar patterns, or API key prefixes (`sk-`, `AKIA`, `ghp_`, `AIza`).

@@ -59,10 +59,15 @@ class LocalFixtureMedia:
         self.data_dir = data_dir
 
     def fetch(self, url: str) -> bytes:
+        if not url or ".." in url or "\\" in url or "\x00" in url:
+            raise ValueError(f"unsafe media path in URL: {url!r}")
         name = url.rsplit("/", 1)[-1]
+        if not name or name in (".", ".."):
+            raise ValueError(f"unsafe media filename in URL: {url!r}")
         for folder in ("invoices", "audio"):
-            candidate = self.data_dir / folder / name
-            if candidate.is_file():
+            base_dir = (self.data_dir / folder).resolve()
+            candidate = (base_dir / name).resolve()
+            if candidate.parent == base_dir and candidate.is_file():
                 return candidate.read_bytes()
         raise FileNotFoundError(f"synthetic media not found for {url}")
 

@@ -6,6 +6,7 @@ SIE model calls, latencies, `served_by`, and `credits: 0` on local runs.
 """
 from __future__ import annotations
 
+import re
 from typing import Any
 
 from kit.india import redact
@@ -13,11 +14,19 @@ from kit.india import redact
 from ..models.claim import Claim
 from ..models.message import OutboundMessage
 
+_EXTRA_SENSITIVE_PATTERNS = (
+    (re.compile(r"\bAIza[0-9A-Za-z_\-]{20,}\b"), "[API_KEY]"),
+    (re.compile(r"\b91[6-9]\d{9}\b"), "[PHONE]"),
+    (re.compile(r"(?<!\d)[2-9]\d{3}[\s-]\d{4}[\s-]\d{4}(?!\d)"), "[AADHAAR]"),
+)
+
 
 def redact_value(val: Any) -> Any:
     """Recursively redact PII spans inside JSON-serializable trace values."""
     if isinstance(val, str):
         cleaned, _ = redact(val)
+        for rx, tag in _EXTRA_SENSITIVE_PATTERNS:
+            cleaned = rx.sub(tag, cleaned)
         return cleaned
     if isinstance(val, list):
         return [redact_value(x) for x in val]
