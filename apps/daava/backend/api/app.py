@@ -29,6 +29,8 @@ from kit.mocks import Deduper, parse_webhook, verify_signature
 
 from ..config import get_settings
 from ..engine.pipeline import Daava
+from ..extraction.circular import extract_circular
+from ..ingestion.pdf import InvalidPdfError, MAX_PDF_BYTES, NoTextLayer, ingest_pdf
 from ..ingestion.world import load_world
 from ..messaging.outbox import DryRunOutbox
 from ..models.claim import ClaimStatus
@@ -292,6 +294,22 @@ def build_app(
     @app.get("/schemas")
     def schemas():
         return {name: model.model_json_schema() for name, model in SCHEMA_MODELS.items()}
+
+    @app.post("/circulars/extract")
+    async def extract_circular_endpoint(request: Request, doc_id: str = ""):
+        """Extract and verify a scheme circular PDF from raw bytes (DAAVA-040/044/046)."""
+        raw = await request.body()
+        if len(raw) > MAX_PDF_BYTES:
+            raise HTTPException(413, f"PDF exceeds {MAX_PDF_BYTES} byte limit")
+        try:
+            doc = ingest_pdf(raw, allow_scanned=False)
+        except NoTextLayer as exc:
+            raise HTTPException(422, {"error": str(exc), "needs_ocr": True}) from exc
+        except InvalidPdfError as exc:
+            raise HTTPException(400, str(exc)) from exc
+        effective_doc_id = (doc_id or "").strip() or f"circular-{doc.sha256[:12]}"
+        result = extract_circular(doc, doc_id=effective_doc_id, sie=daava.sie)
+        return result.to_dict()
 
     @app.post("/demo/reset")
     def demo_reset():
