@@ -1,0 +1,1358 @@
+{
+ "note": "FROZEN holdout3 set, scored once after dev calibration. Fictional, small n: indicative only.",
+ "split": "holdout3",
+ "posthoc": false,
+ "n": 39,
+ "messages_sha256": "e5d874897f13bc9493753fcacd4919969c021f8bb60e87a65a9ee3694a12c8ce",
+ "calibration_file": "calibration_dev_20261201_112801.json",
+ "backend": "local SIE 127.0.0.1:8090",
+ "models": {
+  "encode": "BAAI/bge-m3",
+  "score": "Qwen/Qwen3-Reranker-0.6B",
+  "extract": "urchade/gliner_multi_pii-v1"
+ },
+ "variants": {
+  "exact": {
+   "policy": {
+    "min_sim": 0.78,
+    "margin": 0.095,
+    "option_band": 0.1,
+    "bm25_ratio": 0.3
+   },
+   "overall": {
+    "n": 39,
+    "answerable": 23,
+    "must_abstain": 16,
+    "correct": 0,
+    "wrong": 0,
+    "errors": 0,
+    "coverage": 0.0,
+    "precision": 1.0,
+    "abstain_recall": 1.0
+   },
+   "by_language": {
+    "en": {
+     "n": 15,
+     "answerable": 10,
+     "must_abstain": 5,
+     "correct": 0,
+     "wrong": 0,
+     "errors": 0,
+     "coverage": 0.0,
+     "precision": 1.0,
+     "abstain_recall": 1.0
+    },
+    "hi-Deva": {
+     "n": 13,
+     "answerable": 8,
+     "must_abstain": 5,
+     "correct": 0,
+     "wrong": 0,
+     "errors": 0,
+     "coverage": 0.0,
+     "precision": 1.0,
+     "abstain_recall": 1.0
+    },
+    "hi-Latn": {
+     "n": 11,
+     "answerable": 5,
+     "must_abstain": 6,
+     "correct": 0,
+     "wrong": 0,
+     "errors": 0,
+     "coverage": 0.0,
+     "precision": 1.0,
+     "abstain_recall": 1.0
+    }
+   },
+   "latency_ms": {
+    "p50": 0.2,
+    "p95": 0.3
+   },
+   "usd_per_item": 0.0
+  },
+  "exact+bm25": {
+   "policy": {
+    "min_sim": 0.78,
+    "margin": 0.095,
+    "option_band": 0.1,
+    "bm25_ratio": 0.2
+   },
+   "overall": {
+    "n": 39,
+    "answerable": 23,
+    "must_abstain": 16,
+    "correct": 5,
+    "wrong": 2,
+    "errors": 0,
+    "coverage": 0.2174,
+    "precision": 0.7143,
+    "abstain_recall": 1.0
+   },
+   "by_language": {
+    "en": {
+     "n": 15,
+     "answerable": 10,
+     "must_abstain": 5,
+     "correct": 3,
+     "wrong": 1,
+     "errors": 0,
+     "coverage": 0.3,
+     "precision": 0.75,
+     "abstain_recall": 1.0
+    },
+    "hi-Deva": {
+     "n": 13,
+     "answerable": 8,
+     "must_abstain": 5,
+     "correct": 1,
+     "wrong": 0,
+     "errors": 0,
+     "coverage": 0.125,
+     "precision": 1.0,
+     "abstain_recall": 1.0
+    },
+    "hi-Latn": {
+     "n": 11,
+     "answerable": 5,
+     "must_abstain": 6,
+     "correct": 1,
+     "wrong": 1,
+     "errors": 0,
+     "coverage": 0.2,
+     "precision": 0.5,
+     "abstain_recall": 1.0
+    }
+   },
+   "latency_ms": {
+    "p50": 0.2,
+    "p95": 0.2
+   },
+   "usd_per_item": 0.0
+  },
+  "exact+bge-m3": {
+   "policy": {
+    "min_sim": 0.78,
+    "margin": 0.095,
+    "option_band": 0.1,
+    "bm25_ratio": 0.3
+   },
+   "overall": {
+    "n": 39,
+    "answerable": 23,
+    "must_abstain": 16,
+    "correct": 5,
+    "wrong": 0,
+    "errors": 0,
+    "coverage": 0.2174,
+    "precision": 1.0,
+    "abstain_recall": 1.0
+   },
+   "by_language": {
+    "en": {
+     "n": 15,
+     "answerable": 10,
+     "must_abstain": 5,
+     "correct": 3,
+     "wrong": 0,
+     "errors": 0,
+     "coverage": 0.3,
+     "precision": 1.0,
+     "abstain_recall": 1.0
+    },
+    "hi-Deva": {
+     "n": 13,
+     "answerable": 8,
+     "must_abstain": 5,
+     "correct": 2,
+     "wrong": 0,
+     "errors": 0,
+     "coverage": 0.25,
+     "precision": 1.0,
+     "abstain_recall": 1.0
+    },
+    "hi-Latn": {
+     "n": 11,
+     "answerable": 5,
+     "must_abstain": 6,
+     "correct": 0,
+     "wrong": 0,
+     "errors": 0,
+     "coverage": 0.0,
+     "precision": 1.0,
+     "abstain_recall": 1.0
+    }
+   },
+   "latency_ms": {
+    "p50": 265.2,
+    "p95": 917.7
+   },
+   "usd_per_item": 0.0
+  },
+  "exact+bge-m3+rerank": {
+   "policy": {
+    "min_sim": 0.78,
+    "margin": 0.095,
+    "option_band": 0.1,
+    "bm25_ratio": 0.3
+   },
+   "overall": {
+    "n": 39,
+    "answerable": 23,
+    "must_abstain": 16,
+    "correct": 5,
+    "wrong": 0,
+    "errors": 0,
+    "coverage": 0.2174,
+    "precision": 1.0,
+    "abstain_recall": 1.0
+   },
+   "by_language": {
+    "en": {
+     "n": 15,
+     "answerable": 10,
+     "must_abstain": 5,
+     "correct": 3,
+     "wrong": 0,
+     "errors": 0,
+     "coverage": 0.3,
+     "precision": 1.0,
+     "abstain_recall": 1.0
+    },
+    "hi-Deva": {
+     "n": 13,
+     "answerable": 8,
+     "must_abstain": 5,
+     "correct": 2,
+     "wrong": 0,
+     "errors": 0,
+     "coverage": 0.25,
+     "precision": 1.0,
+     "abstain_recall": 1.0
+    },
+    "hi-Latn": {
+     "n": 11,
+     "answerable": 5,
+     "must_abstain": 6,
+     "correct": 0,
+     "wrong": 0,
+     "errors": 0,
+     "coverage": 0.0,
+     "precision": 1.0,
+     "abstain_recall": 1.0
+    }
+   },
+   "latency_ms": {
+    "p50": 408.2,
+    "p95": 661.6
+   },
+   "usd_per_item": 0.0
+  }
+ },
+ "model_beats_variant_without_it": {
+  "bge-m3 (vs exact+bm25)": true,
+  "reranker (vs exact+bge-m3)": false
+ },
+ "rows": {
+  "exact": [
+   {
+    "id": "H3-001",
+    "lang": "en",
+    "pred": "ABSTAIN",
+    "expected": "KF-CB-200",
+    "ms": 1.9
+   },
+   {
+    "id": "H3-002",
+    "lang": "hi-Latn",
+    "pred": "ABSTAIN",
+    "expected": "KF-CB-200",
+    "ms": 0.2
+   },
+   {
+    "id": "H3-003",
+    "lang": "hi-Deva",
+    "pred": "ABSTAIN",
+    "expected": "KF-CB-200",
+    "ms": 0.3
+   },
+   {
+    "id": "H3-004",
+    "lang": "en",
+    "pred": "ABSTAIN",
+    "expected": "KF-CB-075",
+    "ms": 0.2
+   },
+   {
+    "id": "H3-005",
+    "lang": "hi-Latn",
+    "pred": "ABSTAIN",
+    "expected": "KF-CB-075",
+    "ms": 0.2
+   },
+   {
+    "id": "H3-006",
+    "lang": "hi-Deva",
+    "pred": "ABSTAIN",
+    "expected": "KF-CB-075",
+    "ms": 0.3
+   },
+   {
+    "id": "H3-007",
+    "lang": "en",
+    "pred": "ABSTAIN",
+    "expected": "KF-CB-200",
+    "ms": 0.2
+   },
+   {
+    "id": "H3-008",
+    "lang": "en",
+    "pred": "ABSTAIN",
+    "expected": "KF-CB-200",
+    "ms": 0.2
+   },
+   {
+    "id": "H3-009",
+    "lang": "hi-Deva",
+    "pred": "ABSTAIN",
+    "expected": "KF-CB-200",
+    "ms": 0.2
+   },
+   {
+    "id": "H3-010",
+    "lang": "en",
+    "pred": "ABSTAIN",
+    "expected": "ABSTAIN",
+    "ms": 0.2
+   },
+   {
+    "id": "H3-011",
+    "lang": "hi-Latn",
+    "pred": "ABSTAIN",
+    "expected": "ABSTAIN",
+    "ms": 0.1
+   },
+   {
+    "id": "H3-012",
+    "lang": "hi-Deva",
+    "pred": "ABSTAIN",
+    "expected": "ABSTAIN",
+    "ms": 0.2
+   },
+   {
+    "id": "H3-013",
+    "lang": "en",
+    "pred": "ABSTAIN",
+    "expected": "KF-CW-120",
+    "ms": 0.2
+   },
+   {
+    "id": "H3-014",
+    "lang": "hi-Latn",
+    "pred": "ABSTAIN",
+    "expected": "KF-CW-120",
+    "ms": 0.2
+   },
+   {
+    "id": "H3-015",
+    "lang": "hi-Deva",
+    "pred": "ABSTAIN",
+    "expected": "KF-CW-120",
+    "ms": 0.2
+   },
+   {
+    "id": "H3-016",
+    "lang": "en",
+    "pred": "ABSTAIN",
+    "expected": "KF-CW-060",
+    "ms": 0.2
+   },
+   {
+    "id": "H3-017",
+    "lang": "hi-Latn",
+    "pred": "ABSTAIN",
+    "expected": "KF-CW-060",
+    "ms": 0.2
+   },
+   {
+    "id": "H3-018",
+    "lang": "hi-Deva",
+    "pred": "ABSTAIN",
+    "expected": "KF-CW-060",
+    "ms": 0.2
+   },
+   {
+    "id": "H3-019",
+    "lang": "en",
+    "pred": "ABSTAIN",
+    "expected": "ABSTAIN",
+    "ms": 0.2
+   },
+   {
+    "id": "H3-020",
+    "lang": "hi-Latn",
+    "pred": "ABSTAIN",
+    "expected": "ABSTAIN",
+    "ms": 0.2
+   },
+   {
+    "id": "H3-021",
+    "lang": "hi-Deva",
+    "pred": "ABSTAIN",
+    "expected": "ABSTAIN",
+    "ms": 0.2
+   },
+   {
+    "id": "H3-022",
+    "lang": "en",
+    "pred": "ABSTAIN",
+    "expected": "KF-MM-400",
+    "ms": 0.2
+   },
+   {
+    "id": "H3-023",
+    "lang": "hi-Latn",
+    "pred": "ABSTAIN",
+    "expected": "ABSTAIN",
+    "ms": 0.2
+   },
+   {
+    "id": "H3-024",
+    "lang": "hi-Deva",
+    "pred": "ABSTAIN",
+    "expected": "KF-MM-400",
+    "ms": 0.3
+   },
+   {
+    "id": "H3-025",
+    "lang": "en",
+    "pred": "ABSTAIN",
+    "expected": "KF-MM-150",
+    "ms": 0.2
+   },
+   {
+    "id": "H3-026",
+    "lang": "hi-Latn",
+    "pred": "ABSTAIN",
+    "expected": "KF-MM-150",
+    "ms": 0.2
+   },
+   {
+    "id": "H3-027",
+    "lang": "hi-Deva",
+    "pred": "ABSTAIN",
+    "expected": "KF-MM-150",
+    "ms": 0.2
+   },
+   {
+    "id": "H3-028",
+    "lang": "en",
+    "pred": "ABSTAIN",
+    "expected": "ABSTAIN",
+    "ms": 0.2
+   },
+   {
+    "id": "H3-029",
+    "lang": "hi-Latn",
+    "pred": "ABSTAIN",
+    "expected": "ABSTAIN",
+    "ms": 0.2
+   },
+   {
+    "id": "H3-030",
+    "lang": "hi-Deva",
+    "pred": "ABSTAIN",
+    "expected": "ABSTAIN",
+    "ms": 0.2
+   },
+   {
+    "id": "H3-031",
+    "lang": "en",
+    "pred": "ABSTAIN",
+    "expected": "ABSTAIN",
+    "ms": 0.2
+   },
+   {
+    "id": "H3-032",
+    "lang": "hi-Latn",
+    "pred": "ABSTAIN",
+    "expected": "ABSTAIN",
+    "ms": 0.2
+   },
+   {
+    "id": "H3-033",
+    "lang": "hi-Deva",
+    "pred": "ABSTAIN",
+    "expected": "ABSTAIN",
+    "ms": 0.2
+   },
+   {
+    "id": "H3-034",
+    "lang": "en",
+    "pred": "ABSTAIN",
+    "expected": "ABSTAIN",
+    "ms": 0.1
+   },
+   {
+    "id": "H3-035",
+    "lang": "hi-Latn",
+    "pred": "ABSTAIN",
+    "expected": "ABSTAIN",
+    "ms": 0.1
+   },
+   {
+    "id": "H3-036",
+    "lang": "hi-Deva",
+    "pred": "ABSTAIN",
+    "expected": "ABSTAIN",
+    "ms": 0.2
+   },
+   {
+    "id": "H3-037",
+    "lang": "en",
+    "pred": "ABSTAIN",
+    "expected": "KF-CB-200",
+    "ms": 0.2
+   },
+   {
+    "id": "H3-038",
+    "lang": "en",
+    "pred": "ABSTAIN",
+    "expected": "KF-CB-200",
+    "ms": 0.2
+   },
+   {
+    "id": "H3-039",
+    "lang": "hi-Deva",
+    "pred": "ABSTAIN",
+    "expected": "KF-CB-200",
+    "ms": 0.2
+   }
+  ],
+  "exact+bm25": [
+   {
+    "id": "H3-001",
+    "lang": "en",
+    "pred": "ABSTAIN",
+    "expected": "KF-CB-200",
+    "ms": 0.2
+   },
+   {
+    "id": "H3-002",
+    "lang": "hi-Latn",
+    "pred": "ABSTAIN",
+    "expected": "KF-CB-200",
+    "ms": 0.2
+   },
+   {
+    "id": "H3-003",
+    "lang": "hi-Deva",
+    "pred": "ABSTAIN",
+    "expected": "KF-CB-200",
+    "ms": 0.2
+   },
+   {
+    "id": "H3-004",
+    "lang": "en",
+    "pred": "ABSTAIN",
+    "expected": "KF-CB-075",
+    "ms": 0.2
+   },
+   {
+    "id": "H3-005",
+    "lang": "hi-Latn",
+    "pred": "ABSTAIN",
+    "expected": "KF-CB-075",
+    "ms": 0.2
+   },
+   {
+    "id": "H3-006",
+    "lang": "hi-Deva",
+    "pred": "ABSTAIN",
+    "expected": "KF-CB-075",
+    "ms": 0.2
+   },
+   {
+    "id": "H3-007",
+    "lang": "en",
+    "pred": "KF-CB-200",
+    "expected": "KF-CB-200",
+    "ms": 0.2
+   },
+   {
+    "id": "H3-008",
+    "lang": "en",
+    "pred": "KF-CB-200",
+    "expected": "KF-CB-200",
+    "ms": 0.2
+   },
+   {
+    "id": "H3-009",
+    "lang": "hi-Deva",
+    "pred": "KF-CB-200",
+    "expected": "KF-CB-200",
+    "ms": 0.2
+   },
+   {
+    "id": "H3-010",
+    "lang": "en",
+    "pred": "ABSTAIN",
+    "expected": "ABSTAIN",
+    "ms": 0.2
+   },
+   {
+    "id": "H3-011",
+    "lang": "hi-Latn",
+    "pred": "ABSTAIN",
+    "expected": "ABSTAIN",
+    "ms": 0.1
+   },
+   {
+    "id": "H3-012",
+    "lang": "hi-Deva",
+    "pred": "ABSTAIN",
+    "expected": "ABSTAIN",
+    "ms": 0.2
+   },
+   {
+    "id": "H3-013",
+    "lang": "en",
+    "pred": "KF-CW-120",
+    "expected": "KF-CW-120",
+    "ms": 0.2
+   },
+   {
+    "id": "H3-014",
+    "lang": "hi-Latn",
+    "pred": "KF-CW-120",
+    "expected": "KF-CW-120",
+    "ms": 0.2
+   },
+   {
+    "id": "H3-015",
+    "lang": "hi-Deva",
+    "pred": "ABSTAIN",
+    "expected": "KF-CW-120",
+    "ms": 0.2
+   },
+   {
+    "id": "H3-016",
+    "lang": "en",
+    "pred": "KF-CW-120",
+    "expected": "KF-CW-060",
+    "ms": 0.2
+   },
+   {
+    "id": "H3-017",
+    "lang": "hi-Latn",
+    "pred": "KF-CW-120",
+    "expected": "KF-CW-060",
+    "ms": 0.2
+   },
+   {
+    "id": "H3-018",
+    "lang": "hi-Deva",
+    "pred": "ABSTAIN",
+    "expected": "KF-CW-060",
+    "ms": 0.2
+   },
+   {
+    "id": "H3-019",
+    "lang": "en",
+    "pred": "ABSTAIN",
+    "expected": "ABSTAIN",
+    "ms": 0.1
+   },
+   {
+    "id": "H3-020",
+    "lang": "hi-Latn",
+    "pred": "ABSTAIN",
+    "expected": "ABSTAIN",
+    "ms": 0.2
+   },
+   {
+    "id": "H3-021",
+    "lang": "hi-Deva",
+    "pred": "ABSTAIN",
+    "expected": "ABSTAIN",
+    "ms": 0.2
+   },
+   {
+    "id": "H3-022",
+    "lang": "en",
+    "pred": "ABSTAIN",
+    "expected": "KF-MM-400",
+    "ms": 0.2
+   },
+   {
+    "id": "H3-023",
+    "lang": "hi-Latn",
+    "pred": "ABSTAIN",
+    "expected": "ABSTAIN",
+    "ms": 0.2
+   },
+   {
+    "id": "H3-024",
+    "lang": "hi-Deva",
+    "pred": "ABSTAIN",
+    "expected": "KF-MM-400",
+    "ms": 0.2
+   },
+   {
+    "id": "H3-025",
+    "lang": "en",
+    "pred": "ABSTAIN",
+    "expected": "KF-MM-150",
+    "ms": 0.2
+   },
+   {
+    "id": "H3-026",
+    "lang": "hi-Latn",
+    "pred": "ABSTAIN",
+    "expected": "KF-MM-150",
+    "ms": 0.2
+   },
+   {
+    "id": "H3-027",
+    "lang": "hi-Deva",
+    "pred": "ABSTAIN",
+    "expected": "KF-MM-150",
+    "ms": 0.2
+   },
+   {
+    "id": "H3-028",
+    "lang": "en",
+    "pred": "ABSTAIN",
+    "expected": "ABSTAIN",
+    "ms": 0.2
+   },
+   {
+    "id": "H3-029",
+    "lang": "hi-Latn",
+    "pred": "ABSTAIN",
+    "expected": "ABSTAIN",
+    "ms": 0.2
+   },
+   {
+    "id": "H3-030",
+    "lang": "hi-Deva",
+    "pred": "ABSTAIN",
+    "expected": "ABSTAIN",
+    "ms": 0.2
+   },
+   {
+    "id": "H3-031",
+    "lang": "en",
+    "pred": "ABSTAIN",
+    "expected": "ABSTAIN",
+    "ms": 0.1
+   },
+   {
+    "id": "H3-032",
+    "lang": "hi-Latn",
+    "pred": "ABSTAIN",
+    "expected": "ABSTAIN",
+    "ms": 0.1
+   },
+   {
+    "id": "H3-033",
+    "lang": "hi-Deva",
+    "pred": "ABSTAIN",
+    "expected": "ABSTAIN",
+    "ms": 0.2
+   },
+   {
+    "id": "H3-034",
+    "lang": "en",
+    "pred": "ABSTAIN",
+    "expected": "ABSTAIN",
+    "ms": 0.1
+   },
+   {
+    "id": "H3-035",
+    "lang": "hi-Latn",
+    "pred": "ABSTAIN",
+    "expected": "ABSTAIN",
+    "ms": 0.1
+   },
+   {
+    "id": "H3-036",
+    "lang": "hi-Deva",
+    "pred": "ABSTAIN",
+    "expected": "ABSTAIN",
+    "ms": 0.2
+   },
+   {
+    "id": "H3-037",
+    "lang": "en",
+    "pred": "ABSTAIN",
+    "expected": "KF-CB-200",
+    "ms": 0.1
+   },
+   {
+    "id": "H3-038",
+    "lang": "en",
+    "pred": "ABSTAIN",
+    "expected": "KF-CB-200",
+    "ms": 0.1
+   },
+   {
+    "id": "H3-039",
+    "lang": "hi-Deva",
+    "pred": "ABSTAIN",
+    "expected": "KF-CB-200",
+    "ms": 0.2
+   }
+  ],
+  "exact+bge-m3": [
+   {
+    "id": "H3-001",
+    "lang": "en",
+    "pred": "ABSTAIN",
+    "expected": "KF-CB-200",
+    "ms": 6833.4
+   },
+   {
+    "id": "H3-002",
+    "lang": "hi-Latn",
+    "pred": "ABSTAIN",
+    "expected": "KF-CB-200",
+    "ms": 835.3
+   },
+   {
+    "id": "H3-003",
+    "lang": "hi-Deva",
+    "pred": "ABSTAIN",
+    "expected": "KF-CB-200",
+    "ms": 949.6
+   },
+   {
+    "id": "H3-004",
+    "lang": "en",
+    "pred": "ABSTAIN",
+    "expected": "KF-CB-075",
+    "ms": 319.7
+   },
+   {
+    "id": "H3-005",
+    "lang": "hi-Latn",
+    "pred": "ABSTAIN",
+    "expected": "KF-CB-075",
+    "ms": 215.0
+   },
+   {
+    "id": "H3-006",
+    "lang": "hi-Deva",
+    "pred": "KF-CB-075",
+    "expected": "KF-CB-075",
+    "ms": 365.3
+   },
+   {
+    "id": "H3-007",
+    "lang": "en",
+    "pred": "KF-CB-200",
+    "expected": "KF-CB-200",
+    "ms": 244.3
+   },
+   {
+    "id": "H3-008",
+    "lang": "en",
+    "pred": "KF-CB-200",
+    "expected": "KF-CB-200",
+    "ms": 702.8
+   },
+   {
+    "id": "H3-009",
+    "lang": "hi-Deva",
+    "pred": "KF-CB-200",
+    "expected": "KF-CB-200",
+    "ms": 265.2
+   },
+   {
+    "id": "H3-010",
+    "lang": "en",
+    "pred": "ABSTAIN",
+    "expected": "ABSTAIN",
+    "ms": 213.4
+   },
+   {
+    "id": "H3-011",
+    "lang": "hi-Latn",
+    "pred": "ABSTAIN",
+    "expected": "ABSTAIN",
+    "ms": 228.6
+   },
+   {
+    "id": "H3-012",
+    "lang": "hi-Deva",
+    "pred": "ABSTAIN",
+    "expected": "ABSTAIN",
+    "ms": 272.3
+   },
+   {
+    "id": "H3-013",
+    "lang": "en",
+    "pred": "KF-CW-120",
+    "expected": "KF-CW-120",
+    "ms": 192.2
+   },
+   {
+    "id": "H3-014",
+    "lang": "hi-Latn",
+    "pred": "ABSTAIN",
+    "expected": "KF-CW-120",
+    "ms": 276.1
+   },
+   {
+    "id": "H3-015",
+    "lang": "hi-Deva",
+    "pred": "ABSTAIN",
+    "expected": "KF-CW-120",
+    "ms": 417.5
+   },
+   {
+    "id": "H3-016",
+    "lang": "en",
+    "pred": "ABSTAIN",
+    "expected": "KF-CW-060",
+    "ms": 207.2
+   },
+   {
+    "id": "H3-017",
+    "lang": "hi-Latn",
+    "pred": "ABSTAIN",
+    "expected": "KF-CW-060",
+    "ms": 160.5
+   },
+   {
+    "id": "H3-018",
+    "lang": "hi-Deva",
+    "pred": "ABSTAIN",
+    "expected": "KF-CW-060",
+    "ms": 917.7
+   },
+   {
+    "id": "H3-019",
+    "lang": "en",
+    "pred": "ABSTAIN",
+    "expected": "ABSTAIN",
+    "ms": 176.8
+   },
+   {
+    "id": "H3-020",
+    "lang": "hi-Latn",
+    "pred": "ABSTAIN",
+    "expected": "ABSTAIN",
+    "ms": 395.4
+   },
+   {
+    "id": "H3-021",
+    "lang": "hi-Deva",
+    "pred": "ABSTAIN",
+    "expected": "ABSTAIN",
+    "ms": 292.0
+   },
+   {
+    "id": "H3-022",
+    "lang": "en",
+    "pred": "ABSTAIN",
+    "expected": "KF-MM-400",
+    "ms": 194.8
+   },
+   {
+    "id": "H3-023",
+    "lang": "hi-Latn",
+    "pred": "ABSTAIN",
+    "expected": "ABSTAIN",
+    "ms": 123.5
+   },
+   {
+    "id": "H3-024",
+    "lang": "hi-Deva",
+    "pred": "ABSTAIN",
+    "expected": "KF-MM-400",
+    "ms": 295.7
+   },
+   {
+    "id": "H3-025",
+    "lang": "en",
+    "pred": "ABSTAIN",
+    "expected": "KF-MM-150",
+    "ms": 172.7
+   },
+   {
+    "id": "H3-026",
+    "lang": "hi-Latn",
+    "pred": "ABSTAIN",
+    "expected": "KF-MM-150",
+    "ms": 161.1
+   },
+   {
+    "id": "H3-027",
+    "lang": "hi-Deva",
+    "pred": "ABSTAIN",
+    "expected": "KF-MM-150",
+    "ms": 320.6
+   },
+   {
+    "id": "H3-028",
+    "lang": "en",
+    "pred": "ABSTAIN",
+    "expected": "ABSTAIN",
+    "ms": 193.9
+   },
+   {
+    "id": "H3-029",
+    "lang": "hi-Latn",
+    "pred": "ABSTAIN",
+    "expected": "ABSTAIN",
+    "ms": 162.2
+   },
+   {
+    "id": "H3-030",
+    "lang": "hi-Deva",
+    "pred": "ABSTAIN",
+    "expected": "ABSTAIN",
+    "ms": 481.0
+   },
+   {
+    "id": "H3-031",
+    "lang": "en",
+    "pred": "ABSTAIN",
+    "expected": "ABSTAIN",
+    "ms": 195.5
+   },
+   {
+    "id": "H3-032",
+    "lang": "hi-Latn",
+    "pred": "ABSTAIN",
+    "expected": "ABSTAIN",
+    "ms": 172.7
+   },
+   {
+    "id": "H3-033",
+    "lang": "hi-Deva",
+    "pred": "ABSTAIN",
+    "expected": "ABSTAIN",
+    "ms": 232.3
+   },
+   {
+    "id": "H3-034",
+    "lang": "en",
+    "pred": "ABSTAIN",
+    "expected": "ABSTAIN",
+    "ms": 311.2
+   },
+   {
+    "id": "H3-035",
+    "lang": "hi-Latn",
+    "pred": "ABSTAIN",
+    "expected": "ABSTAIN",
+    "ms": 349.9
+   },
+   {
+    "id": "H3-036",
+    "lang": "hi-Deva",
+    "pred": "ABSTAIN",
+    "expected": "ABSTAIN",
+    "ms": 308.3
+   },
+   {
+    "id": "H3-037",
+    "lang": "en",
+    "pred": "ABSTAIN",
+    "expected": "KF-CB-200",
+    "ms": 169.0
+   },
+   {
+    "id": "H3-038",
+    "lang": "en",
+    "pred": "ABSTAIN",
+    "expected": "KF-CB-200",
+    "ms": 204.3
+   },
+   {
+    "id": "H3-039",
+    "lang": "hi-Deva",
+    "pred": "ABSTAIN",
+    "expected": "KF-CB-200",
+    "ms": 296.6
+   }
+  ],
+  "exact+bge-m3+rerank": [
+   {
+    "id": "H3-001",
+    "lang": "en",
+    "pred": "ABSTAIN",
+    "expected": "KF-CB-200",
+    "ms": 3006.3
+   },
+   {
+    "id": "H3-002",
+    "lang": "hi-Latn",
+    "pred": "ABSTAIN",
+    "expected": "KF-CB-200",
+    "ms": 768.8
+   },
+   {
+    "id": "H3-003",
+    "lang": "hi-Deva",
+    "pred": "ABSTAIN",
+    "expected": "KF-CB-200",
+    "ms": 661.6
+   },
+   {
+    "id": "H3-004",
+    "lang": "en",
+    "pred": "ABSTAIN",
+    "expected": "KF-CB-075",
+    "ms": 408.2
+   },
+   {
+    "id": "H3-005",
+    "lang": "hi-Latn",
+    "pred": "ABSTAIN",
+    "expected": "KF-CB-075",
+    "ms": 400.0
+   },
+   {
+    "id": "H3-006",
+    "lang": "hi-Deva",
+    "pred": "KF-CB-075",
+    "expected": "KF-CB-075",
+    "ms": 553.3
+   },
+   {
+    "id": "H3-007",
+    "lang": "en",
+    "pred": "KF-CB-200",
+    "expected": "KF-CB-200",
+    "ms": 404.4
+   },
+   {
+    "id": "H3-008",
+    "lang": "en",
+    "pred": "KF-CB-200",
+    "expected": "KF-CB-200",
+    "ms": 427.3
+   },
+   {
+    "id": "H3-009",
+    "lang": "hi-Deva",
+    "pred": "KF-CB-200",
+    "expected": "KF-CB-200",
+    "ms": 540.9
+   },
+   {
+    "id": "H3-010",
+    "lang": "en",
+    "pred": "ABSTAIN",
+    "expected": "ABSTAIN",
+    "ms": 381.0
+   },
+   {
+    "id": "H3-011",
+    "lang": "hi-Latn",
+    "pred": "ABSTAIN",
+    "expected": "ABSTAIN",
+    "ms": 339.7
+   },
+   {
+    "id": "H3-012",
+    "lang": "hi-Deva",
+    "pred": "ABSTAIN",
+    "expected": "ABSTAIN",
+    "ms": 494.1
+   },
+   {
+    "id": "H3-013",
+    "lang": "en",
+    "pred": "KF-CW-120",
+    "expected": "KF-CW-120",
+    "ms": 388.3
+   },
+   {
+    "id": "H3-014",
+    "lang": "hi-Latn",
+    "pred": "ABSTAIN",
+    "expected": "KF-CW-120",
+    "ms": 391.0
+   },
+   {
+    "id": "H3-015",
+    "lang": "hi-Deva",
+    "pred": "ABSTAIN",
+    "expected": "KF-CW-120",
+    "ms": 582.6
+   },
+   {
+    "id": "H3-016",
+    "lang": "en",
+    "pred": "ABSTAIN",
+    "expected": "KF-CW-060",
+    "ms": 434.1
+   },
+   {
+    "id": "H3-017",
+    "lang": "hi-Latn",
+    "pred": "ABSTAIN",
+    "expected": "KF-CW-060",
+    "ms": 387.3
+   },
+   {
+    "id": "H3-018",
+    "lang": "hi-Deva",
+    "pred": "ABSTAIN",
+    "expected": "KF-CW-060",
+    "ms": 517.1
+   },
+   {
+    "id": "H3-019",
+    "lang": "en",
+    "pred": "ABSTAIN",
+    "expected": "ABSTAIN",
+    "ms": 373.6
+   },
+   {
+    "id": "H3-020",
+    "lang": "hi-Latn",
+    "pred": "ABSTAIN",
+    "expected": "ABSTAIN",
+    "ms": 367.5
+   },
+   {
+    "id": "H3-021",
+    "lang": "hi-Deva",
+    "pred": "ABSTAIN",
+    "expected": "ABSTAIN",
+    "ms": 533.3
+   },
+   {
+    "id": "H3-022",
+    "lang": "en",
+    "pred": "ABSTAIN",
+    "expected": "KF-MM-400",
+    "ms": 396.7
+   },
+   {
+    "id": "H3-023",
+    "lang": "hi-Latn",
+    "pred": "ABSTAIN",
+    "expected": "ABSTAIN",
+    "ms": 342.6
+   },
+   {
+    "id": "H3-024",
+    "lang": "hi-Deva",
+    "pred": "ABSTAIN",
+    "expected": "KF-MM-400",
+    "ms": 516.4
+   },
+   {
+    "id": "H3-025",
+    "lang": "en",
+    "pred": "ABSTAIN",
+    "expected": "KF-MM-150",
+    "ms": 395.9
+   },
+   {
+    "id": "H3-026",
+    "lang": "hi-Latn",
+    "pred": "ABSTAIN",
+    "expected": "KF-MM-150",
+    "ms": 390.4
+   },
+   {
+    "id": "H3-027",
+    "lang": "hi-Deva",
+    "pred": "ABSTAIN",
+    "expected": "KF-MM-150",
+    "ms": 565.2
+   },
+   {
+    "id": "H3-028",
+    "lang": "en",
+    "pred": "ABSTAIN",
+    "expected": "ABSTAIN",
+    "ms": 370.9
+   },
+   {
+    "id": "H3-029",
+    "lang": "hi-Latn",
+    "pred": "ABSTAIN",
+    "expected": "ABSTAIN",
+    "ms": 340.2
+   },
+   {
+    "id": "H3-030",
+    "lang": "hi-Deva",
+    "pred": "ABSTAIN",
+    "expected": "ABSTAIN",
+    "ms": 622.0
+   },
+   {
+    "id": "H3-031",
+    "lang": "en",
+    "pred": "ABSTAIN",
+    "expected": "ABSTAIN",
+    "ms": 408.8
+   },
+   {
+    "id": "H3-032",
+    "lang": "hi-Latn",
+    "pred": "ABSTAIN",
+    "expected": "ABSTAIN",
+    "ms": 352.4
+   },
+   {
+    "id": "H3-033",
+    "lang": "hi-Deva",
+    "pred": "ABSTAIN",
+    "expected": "ABSTAIN",
+    "ms": 465.3
+   },
+   {
+    "id": "H3-034",
+    "lang": "en",
+    "pred": "ABSTAIN",
+    "expected": "ABSTAIN",
+    "ms": 417.2
+   },
+   {
+    "id": "H3-035",
+    "lang": "hi-Latn",
+    "pred": "ABSTAIN",
+    "expected": "ABSTAIN",
+    "ms": 367.2
+   },
+   {
+    "id": "H3-036",
+    "lang": "hi-Deva",
+    "pred": "ABSTAIN",
+    "expected": "ABSTAIN",
+    "ms": 443.5
+   },
+   {
+    "id": "H3-037",
+    "lang": "en",
+    "pred": "ABSTAIN",
+    "expected": "KF-CB-200",
+    "ms": 394.6
+   },
+   {
+    "id": "H3-038",
+    "lang": "en",
+    "pred": "ABSTAIN",
+    "expected": "KF-CB-200",
+    "ms": 380.5
+   },
+   {
+    "id": "H3-039",
+    "lang": "hi-Deva",
+    "pred": "ABSTAIN",
+    "expected": "KF-CB-200",
+    "ms": 553.9
+   }
+  ]
+ }
+}

@@ -15,3 +15,7 @@ are documented. 48 are hand-written; 6 are templated variants of a hand-written 
 - The 4 demo messages used to hand-set thresholds on 2026-12-01 are tagged
   `seen_during_tuning` and are always in `dev`.
 - n = 54 is small and all of it is fictional. Results on this set are indicative only.
+- 2026-12-01: 7 labels changed. They had followed a family-name alias ("choco wafer", "masala munch",
+  "namkeen") that pointed at one pack, although the text never says which pack. Each is tagged
+  `relabelled_2026-12-01_family_alias`. The dev/test assignment did not change. See
+  docs/evals/MATCHING_ABLATION.md §4.

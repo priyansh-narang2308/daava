@@ -115,3 +115,64 @@ from dev.
 Holdout-2 has now been seen. Fixing the family-name aliases, or retuning min_sim against these
 results, would turn it into tuning data. Any later score on it must be labelled post-hoc. The
 fix and its re-check need a fresh blind set.
+
+## 4. Family-name fix, relabel, and a clean re-measure on holdout-3
+
+### What changed (commits `17dc06b`, `6413f86`)
+
+- **Catalogue.** "masala munch", "namkeen", "मसाला मंच नमकीन", "choco wafer", "chocolate wafer" and
+  "चॉको वेफर" now sit on every pack of their family, not on one pack.
+  - An exact hit on a family name narrows the choice to that family.
+  - bge-m3 may then pick the pack from the size phrase, under the same thresholds. Texts shared by
+    several packs are ignored by dense similarity because they cannot tell the packs apart.
+  - Otherwise Daava asks, e.g. "150 g or 400 g?".
+- **Labels.** 7 dev/test messages had been labelled from those aliases, e.g. "25 cases of choco
+  wafer". Their text never names a pack, so the text-only label is now "ask". Sharma's "masala
+  munch" claims still resolve to 150 g through the ledger, which is NO_ENTITLEMENT because the
+  product is not in the scheme.
+  - Every relabelled row is tagged `relabelled_2026-12-01_family_alias`.
+  - The manifest now keeps every message on its original side of the split. The split is
+    byte-for-byte the same IDs as before.
+- **Dev re-calibration** (`calibration_dev_20261201_112801.json`): the same thresholds were chosen
+  (min_sim 0.78, margin 0.095). bge-m3 16/16 with 0 wrong, exact aliases 11/16.
+
+### Post-hoc re-scores (sets already seen: NOT held-out evidence)
+
+| set (post-hoc) | exact | +BM25 | +bge-m3 | +bge-m3+reranker |
+|---|---|---|---|---|
+| test, 20 answerable after relabel | 17, 0 wrong | 17, 1 wrong | 17, 0 wrong | 17, 0 wrong |
+| holdout-2, 23 answerable | 0, 0 wrong | 5, 1 wrong | 5, 0 wrong | 5, 0 wrong |
+
+Holdout-2 wrong matches dropped from 6 to 0. Two earlier "correct" answers for small Masala Munch
+were only right because the faulty alias happened to point at the small pack. Those messages now
+get a question.
+
+### Holdout-3: fresh blind set, scored once (`4feb1ec` frozen before scoring)
+
+Evidence: `apps/daava/evals/results/matching_ablation_holdout3_20261201_113119.json` (E).
+
+- Same local writer (`gemma4:e2b`) and scenarios as holdout-2, with new seeds (5000+), so the two
+  sets are correlated in style.
+- 39 messages: 23 answerable and 16 must-ask; 15 English, 11 Hinglish, 13 Devanagari.
+- Labels are hand-written from the text.
+
+| variant (holdout-3) | wrong | correct / answerable | abstain recall | en | hi-Deva | hi-Latn |
+|---|---|---|---|---|---|---|
+| exact alias only | 0 | 0/23 | 1.0 | 0/10 | 0/8 | 0/5 |
+| exact + BM25 | **2** | 5/23 | 1.0 | 3/10, 1 wrong | 1/8 | 1/5, 1 wrong |
+| exact + bge-m3 | **0** | **5/23** | 1.0 | 3/10 | 2/8 | 0/5 |
+| exact + bge-m3 + reranker | **0** | **5/23** | 1.0 | 3/10 | 2/8 | 0/5 |
+
+### Conclusions
+
+- **Safe on blind text:** bge-m3 made 0 wrong matches and asked on all 16 must-ask messages.
+- **Better than the deterministic baseline:** 5 correct vs 0 for exact aliases, which meets the
+  CLAUDE.md bar on this set. BM25 reaches the same 5 but adds 2 wrong.
+- **Reranker:** no effect on holdout-2 or holdout-3. It removed 2 wrong matches on the original
+  test split, before the family fix. Whether it is still needed is an open question; it costs about
+  250 ms per message.
+- **Coverage is the weak point.** Only 22% of answerable blind messages are matched. Most
+  "bigger / smaller / family pack" wording leads to a clarification question. Because the most
+  conservative thresholds were chosen, the cost of an error here is a question, not a wrong payout.
+  Raising coverage is the next piece of work. It must be tuned on dev and confirmed on a new
+  blind set.

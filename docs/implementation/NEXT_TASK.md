@@ -1,17 +1,15 @@
 # Next task
 
-**Fix family-name aliases (needs your OK: it changes frozen dev/test labels).** Waiting for a go-ahead.
+**Raise matching coverage without adding wrong matches.** Waiting for "go" (or pick another task below).
 
-Holdout-2 (blind-written, scored once) showed:
-- bge-m3 beats exact aliases (7 vs 2 correct of 23, same wrong). DECISION-06 is settled: keep the SIE matcher.
-- All 6 wrong matches come from catalogue aliases that name a whole product family but point at one pack: "masala munch", "namkeen", "मसाला मंच नमकीन" → 150 g only. "choco wafer", "chocolate wafer", "चॉको वेफर" → 60 g only has the same flaw.
+Where it stands (docs/evals/MATCHING_ABLATION.md §4):
+- On blind holdout-3, bge-m3 makes 0 wrong matches and asks on every must-ask message. But it matches only 5 of 23 answerable messages. Most "bigger / smaller / family pack" wording leads to a question.
+- The reranker showed no effect after the family fix and costs about 250 ms per message.
 
-Proposed change:
-1. Move family names out of single-SKU aliases into a family list. A family-name hit becomes AMBIGUOUS, with that family's packs as the options.
-2. Relabel the dev/test messages whose label depended on those aliases (e.g. "25 cases of choco wafer" no longer names a size, so Daava must ask). Regenerate the manifest and record each relabel and its reason.
-3. Re-run dev calibration. The test split and holdout-2 have been seen, so report any re-score on them as **post-hoc**. A clean re-measure needs a fresh blind set (holdout-3, same generator with new seeds).
-
-Full numbers: `docs/evals/MATCHING_ABLATION.md` §3.
+Candidate work (tune on dev only, then confirm on a NEW blind set, holdout-4):
+1. Extend the deterministic size cue to size words: bigger/larger/bada/बड़ा/family vs smaller/chhota/छोटा. It applies only when the family is already settled and exactly two packs remain.
+2. Re-check the min_sim corner. Dev has no paraphrase failures left to learn from, so add paraphrase-style messages to dev first.
+3. Decide on the reranker: keep it for safety, or drop it to save about 250 ms.
 
 ## After that (suggested)
 1. DAAVA-015: SQLite store + append-only audit log (claims are in memory today).
