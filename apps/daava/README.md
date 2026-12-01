@@ -21,17 +21,19 @@ Distributor-side agent for Indian FMCG distributors (Track 1, Infer-a-Thon 2026)
 ./scripts/check.sh
 ```
 
-3. Run live local SIE smoke and 5-case end-to-end vertical slice:
+3. Run live local SIE smoke, 5-case end-to-end vertical slice, or open the interactive approval console (`http://127.0.0.1:8000`):
 
 ```bash
 cd apps/daava
 uv run pytest -m live_local -q
 uv run python scripts/demo_vertical_slice.py
+cd ../..
+PYTHONPATH=.:starter_kit SIE_BASE_URL=http://127.0.0.1:8090 uv run --project apps/daava uvicorn apps.daava.backend.api.app:create_app --factory --port 8000
 ```
 
 ## Architecture & Pipeline
 
-- **Webhook & API (`backend/api/app.py`):** HMAC-SHA256 Kapso webhook ingestion (`POST /webhooks/kapso`) with replay-window and deduplication checks, plus `GET /claims`, `GET /claims/{claim_id}`, `POST /claims/{claim_id}/approve`, `POST /runs/distributor`, and `GET /outbox`.
+- **Webhook & API (`backend/api/app.py`) + Approval Console (`frontend/src/index.html`):** HMAC-SHA256 Kapso webhook ingestion (`POST /webhooks/kapso`) with replay-window and deduplication checks, single-file claims inbox, evidence/dossier viewer, 1-click approve/reject (`POST /claims/{id}/approve`, `POST /claims/{id}/reject`), PII-redacted execution trace export (`GET /claims/{id}/trace`), and `DAAVA_ENV=development` demo replay controls (`/demo/replay`, `/demo/reset`, `/demo/message`).
 - **Voice Ingestion (`backend/ingestion/voice.py`):** Transcribes WhatsApp voice notes via `SIE.transcribe()` (`openai/whisper-large-v3-turbo` over `sie_audio_prep`).
 - **Entity Extraction (`backend/sie/client.py`):** Multilingual entity extraction with `urchade/gliner_multi_pii-v1`.
 - **Cross-Script SKU Matcher (`backend/matching/`):** Hybrid `BAAI/bge-m3` cosine similarity + `Qwen/Qwen3-Reranker-0.6B` reranking calibrated on `dev` (`n=25`) with explicit abstention when similarity or margin falls below threshold.
@@ -70,4 +72,3 @@ VipraTech already targets distributor-side tracking of raised claims across prin
 - **Synthetic TTS Hindi voice note (`case2_gupta_hindi.ogg`):** Synthetic TTS renders `"पैंतीस पेटी"` as `"पैंटीस पेटी"` in `whisper-large-v3-turbo`, so the pipeline enters clarification rather than guessing the quantity.
 - **In-memory claim/outbox state:** Claims and outbox records currently live in memory (`DAAVA-015` SQLite persistence pending).
 - **Dry-run WhatsApp outbox:** Live Kapso sends are disabled by policy (`DryRunOutbox`); outbound messages are guard-checked and logged locally.
-- **Web console pending:** API endpoints run in FastAPI today; the static approval and trace frontend (`DAAVA-065`..`070`) is the next build item.

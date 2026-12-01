@@ -1,34 +1,51 @@
-"""HTTP surface: Kapso webhook receiver (DAAVA-060) plus minimal console endpoints (slim DAAVA-064).
+"""HTTP surface: Kapso webhook receiver, console API, trace export, and dev demo controls.
 
-POST /webhooks/kapso  - Kapso delivery. Raw body HMAC-SHA256 in X-Webhook-Signature (hex),
-                        dedupe on X-Idempotency-Key, single or {"batch": true, "data": [...]}.
-                        Refused outright when KAPSO_WEBHOOK_SECRET is empty.
-GET  /claims, /claims/{id}       - claims and their dossiers
-POST /claims/{id}/approve        - a named person approves (money waits for this)
-POST /runs/distributor           - month-end ledger run for one retailer (DEMO case 5)
-GET  /outbox                     - what would have been sent (dry run)
-
-Processing is synchronous here so the demo is deterministic; Kapso retries
-immediately, +10 s and +40 s on non-2xx, so a slow model call must move to a
-background queue before connecting a real number (noted in DAAVA-060).
+POST /webhooks/kapso        - Kapso delivery (HMAC-SHA256 + idempotency dedupe).
+GET  /                      - Single-file approval & trace console (DECISION-04).
+GET  /meta                  - Runtime mode, entity catalogs, queue counts.
+GET  /claims, /claims/{id}  - Claims list and dossiers with trace, audit history, outbox.
+GET  /claims/{id}/trace     - PII-redacted trace JSON export (DAAVA-065).
+GET  /activity              - Redacted inbound/pipeline activity feed.
+POST /claims/{id}/approve   - Named human approval (money waits for this).
+POST /claims/{id}/reject    - Named human rejection with explicit reason (DAAVA-068).
+POST /runs/distributor      - Month-end ledger run for one retailer (DEMO case 5).
+GET  /outbox                - Dry-run sent and guard-blocked outbound messages.
+POST /demo/{reset,replay,message} - Repeatable demo controls (DAAVA_ENV=development only).
 """
 from __future__ import annotations
 
 import datetime as dt
+import json
+import os
+from pathlib import Path
 from typing import Callable
 
 from fastapi import FastAPI, HTTPException, Request
-from pydantic import BaseModel
+from fastapi.responses import FileResponse, JSONResponse
+from pydantic import BaseModel, Field
 
 from kit.mocks import Deduper, parse_webhook, verify_signature
 
+from ..config import get_settings
 from ..engine.pipeline import Daava
+from ..ingestion.world import load_world
+from ..messaging.outbox import DryRunOutbox
+from ..models.claim import ClaimStatus
 from ..models.message import InboundMessage, UnsupportedMessage
+from ..sie.client import FakeSIE, SIE
+from .demo import DEMO_NOW, LocalFixtureMedia, build_demo_event, replay_demo_cases
+
+FRONTEND_HTML = Path(__file__).resolve().parents[2] / "frontend" / "src" / "index.html"
 
 
 class ApproveBody(BaseModel):
-    approver_id: str
-    approval_id: str
+    approver_id: str = Field(min_length=1)
+    approval_id: str = Field(min_length=1)
+
+
+class RejectBody(BaseModel):
+    approver_id: str = Field(min_length=1)
+    reason: str = Field(min_length=1)
 
 
 class RunBody(BaseModel):
@@ -36,10 +53,84 @@ class RunBody(BaseModel):
     sku: str
 
 
-def build_app(daava: Daava, webhook_secret: str,
-              clock: Callable[[], dt.datetime] = lambda: dt.datetime.now(dt.timezone.utc)) -> FastAPI:
+class DemoMessageBody(BaseModel):
+    sender_phone: str = Field(min_length=10, max_length=15)
+    text: str = Field(min_length=1)
+    format: str = "text"
+    media_filename: str = "NTL-26-27-1290.pdf"
+
+
+def build_app(
+    daava: Daava,
+    webhook_secret: str,
+    clock: Callable[[], dt.datetime] = lambda: dt.datetime.now(dt.timezone.utc),
+    *,
+    env_name: str | None = None,
+    demo_enabled: bool | None = None,
+) -> FastAPI:
     app = FastAPI(title="Daava", version="0.1.0")
     dedupe = Deduper()
+    active_env = env_name if env_name is not None else os.environ.get("DAAVA_ENV", "development")
+    allow_demo = (active_env == "development") if demo_enabled is None else demo_enabled
+    demo_seq = 100
+
+    def _require_demo() -> None:
+        if not allow_demo:
+            raise HTTPException(403, "demo controls are disabled unless DAAVA_ENV=development")
+
+    @app.get("/", include_in_schema=False)
+    def console_index():
+        if not FRONTEND_HTML.is_file():
+            raise HTTPException(404, "console HTML not found")
+        return FileResponse(FRONTEND_HTML)
+
+    @app.get("/meta")
+    def meta():
+        statuses = [c.status for c in daava.claims.values()]
+        sie_backend = (
+            "fake (offline)"
+            if isinstance(daava.sie, FakeSIE)
+            else f"local SIE ({getattr(daava.sie, 'base_url', 'http://127.0.0.1:8090')})"
+        )
+        return {
+            "env": active_env,
+            "demo_controls_enabled": allow_demo,
+            "live_send_enabled": False,
+            "sie_backend": sie_backend,
+            "counts": {
+                "claims": len(daava.claims),
+                "pending_approval": sum(1 for s in statuses if s is ClaimStatus.PENDING_APPROVAL),
+                "on_hold": sum(1 for s in statuses if s is ClaimStatus.ON_HOLD),
+                "approved": sum(1 for s in statuses if s is ClaimStatus.APPROVED),
+                "rejected": sum(1 for s in statuses if s is ClaimStatus.REJECTED),
+                "outbox_sent": len(daava.outbox.sent),
+                "outbox_held": len(daava.outbox.held),
+                "clarifications_open": len(daava.pending),
+            },
+            "parties": [
+                {
+                    "id": p.id,
+                    "name": p.name,
+                    "city": p.city,
+                    "masked_phone": f"…{p.phone[-4:]}" if p.phone else None,
+                    "phone": p.phone if allow_demo else None,
+                }
+                for p in daava.world.parties.values()
+            ],
+            "skus": [
+                {"code": s.code, "name": s.name, "pack_size": s.pack_size}
+                for s in daava.world.skus.values()
+            ],
+            "schemes": [
+                {
+                    "id": s.id,
+                    "title": s.title,
+                    "valid_from": s.valid_from.isoformat(),
+                    "valid_to": s.valid_to.isoformat(),
+                }
+                for s in daava.world.schemes.values()
+            ],
+        }
 
     @app.post("/webhooks/kapso")
     async def kapso_webhook(request: Request):
@@ -66,14 +157,53 @@ def build_app(daava: Daava, webhook_secret: str,
 
     @app.get("/claims")
     def claims():
-        return [{"id": c.id, "party_id": c.party_id, "status": c.status.value, "total": str(c.total.amount)}
-                for c in daava.claims.values()]
+        rows = []
+        for c in daava.claims.values():
+            d = daava.dossiers.get(c.id, {})
+            line = c.lines[0]
+            rows.append({
+                "id": c.id,
+                "party_id": c.party_id,
+                "party_name": d.get("party", {}).get("name", c.party_id),
+                "scheme_id": c.scheme_id,
+                "scheme_title": d.get("scheme", {}).get("title", c.scheme_id),
+                "sku_code": line.sku_code,
+                "sku_name": d.get("sku", {}).get("name", line.sku_code),
+                "status": c.status.value,
+                "total": str(c.total.amount),
+                "held_amount": d.get("held_amount", "0"),
+                "approval_level": d.get("approval_level"),
+                "version": c.version,
+                "received_on": c.received_on.isoformat(),
+                "reason_codes": list(line.reason_codes),
+                "approval": d.get("approval"),
+                "rejection": d.get("rejection"),
+            })
+        return rows
 
     @app.get("/claims/{claim_id}")
     def claim(claim_id: str):
         if claim_id not in daava.dossiers:
             raise HTTPException(404, "no such claim")
-        return daava.dossiers[claim_id]
+        trace = daava.claim_trace(claim_id)
+        return {
+            **daava.dossiers[claim_id],
+            "history": trace["history"],
+            "trace": trace,
+            "outbox": trace["outbox"],
+        }
+
+    @app.get("/claims/{claim_id}/trace")
+    def claim_trace(claim_id: str, download: bool = False):
+        if claim_id not in daava.claims:
+            raise HTTPException(404, "no such claim")
+        payload = daava.claim_trace(claim_id)
+        headers = {"Content-Disposition": f'attachment; filename="trace-{claim_id}.json"'} if download else {}
+        return JSONResponse(payload, headers=headers)
+
+    @app.get("/activity")
+    def activity():
+        return list(reversed(daava.activity))
 
     @app.post("/claims/{claim_id}/approve")
     def approve(claim_id: str, body: ApproveBody):
@@ -86,8 +216,23 @@ def build_app(daava: Daava, webhook_secret: str,
         return {"status": r.status, "reply": r.reply.text if r.reply else None,
                 "reply_status": r.reply.status.value if r.reply else None}
 
+    @app.post("/claims/{claim_id}/reject")
+    def reject(claim_id: str, body: RejectBody):
+        if claim_id not in daava.claims:
+            raise HTTPException(404, "no such claim")
+        try:
+            r = daava.reject(claim_id, body.approver_id, body.reason, now=clock())
+        except ValueError as e:
+            raise HTTPException(409, str(e)) from e
+        return {"status": r.status, "reply": r.reply.text if r.reply else None,
+                "reply_status": r.reply.status.value if r.reply else None}
+
     @app.post("/runs/distributor")
     def run(body: RunBody):
+        if body.party_id not in daava.world.parties:
+            raise HTTPException(404, f"unknown party {body.party_id}")
+        if body.sku not in daava.world.skus:
+            raise HTTPException(404, f"unknown sku {body.sku}")
         r = daava.run_distributor(body.party_id, body.sku, as_of=clock())
         return r.dossier
 
@@ -96,4 +241,60 @@ def build_app(daava: Daava, webhook_secret: str,
         return {"sent_dry_run": [m.model_dump(mode="json") for m in daava.outbox.sent],
                 "held": [m.model_dump(mode="json") for m in daava.outbox.held]}
 
+    @app.post("/demo/reset")
+    def demo_reset():
+        nonlocal dedupe
+        _require_demo()
+        daava.reset()
+        dedupe = Deduper()
+        return {"ok": True, "claims": 0}
+
+    @app.post("/demo/replay")
+    def demo_replay():
+        nonlocal dedupe
+        _require_demo()
+        dedupe = Deduper()
+        results = replay_demo_cases(daava, clock=lambda: DEMO_NOW)
+        return {"ok": True, "results": results, "claims": len(daava.claims)}
+
+    @app.post("/demo/message")
+    def demo_message(body: DemoMessageBody):
+        nonlocal demo_seq
+        _require_demo()
+        if body.format not in {"text", "voice", "pdf"}:
+            raise HTTPException(400, f"unsupported demo format: {body.format}")
+        demo_seq += 1
+        payload = build_demo_event(
+            demo_seq,
+            body.sender_phone,
+            body.format,
+            body.text,
+            media_filename=body.media_filename,
+        )
+        raw = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+        out = []
+        for event in parse_webhook(raw):
+            msg = InboundMessage.from_kapso(event, received_at=clock(), idempotency_key=f"ui-demo-{demo_seq}")
+            r = daava.handle(msg)
+            out.append({
+                "message_id": msg.id,
+                "status": r.status,
+                "claim_id": r.claim.id if r.claim else None,
+                "reply": r.reply.text if r.reply else None,
+                "reply_status": r.reply.status.value if r.reply else None,
+            })
+        return {"ok": True, "results": out}
+
     return app
+
+
+def create_app() -> FastAPI:
+    """Factory entrypoint for `uvicorn apps.daava.backend.api.app:create_app --factory`."""
+    settings = get_settings()
+    world = load_world(settings.data_dir)
+    use_fake = os.environ.get("DAAVA_SIE_MODE", "").lower() == "fake"
+    sie = FakeSIE() if use_fake else SIE(base_url=settings.sie_base_url, timeout_s=settings.sie_timeout_seconds)
+    media = LocalFixtureMedia(settings.data_dir) if settings.env == "development" else None
+    secret = settings.kapso_webhook_secret or ("demo-webhook-secret-not-real" if settings.env == "development" else "")
+    daava = Daava(world, sie, outbox=DryRunOutbox(), media=media)
+    return build_app(daava, secret, env_name=settings.env)

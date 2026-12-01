@@ -53,6 +53,11 @@ T = {
         Language.HI_DEVA: "आपका {scheme} क्रेडिट {amount} ({qty} पेटी) मंज़ूर हो गया है (रेफ़ {approval})। "
                           "क्रेडिट नोट जल्द भेजेंगे।",
     },
+    "rejected": {
+        Language.EN: "Your {scheme} claim ({claim_id}) for {sku} was declined after review.",
+        Language.HI_LATN: "Aapka {scheme} claim ({claim_id}, {sku}) review ke baad decline ho gaya hai.",
+        Language.HI_DEVA: "आपका {scheme} क्लेम ({claim_id}, {sku}) समीक्षा के बाद अस्वीकृत हो गया है।",
+    },
 }
 WHAT = {"product": {Language.EN: "the product", Language.HI_LATN: "product", Language.HI_DEVA: "प्रोडक्ट"},
         "quantity": {Language.EN: "how many cases", Language.HI_LATN: "kitni peti", Language.HI_DEVA: "कितनी पेटी"},
