@@ -31,7 +31,7 @@ sys.path[:0] = [str(APP.parents[1]), str(APP.parents[1] / "starter_kit")]
 from kit.evals import ablation, to_markdown  # noqa: E402
 
 from apps.daava.backend.engine.pipeline import GLINER_LABELS  # noqa: E402
-from apps.daava.backend.evals.dataset import MANIFEST, load_holdout2, load_messages  # noqa: E402
+from apps.daava.backend.evals.dataset import MANIFEST, load_holdout, load_messages  # noqa: E402
 from apps.daava.backend.evals.matching import ABSTAIN  # noqa: E402
 from apps.daava.backend.matching.matcher import Mode, Outcome, Policy, decide  # noqa: E402
 
@@ -63,8 +63,12 @@ def main(argv=None) -> int:
 
     ap = argparse.ArgumentParser()
     ap.add_argument("--holdout2", action="store_true", help="score holdout-2 instead of the test split")
+    ap.add_argument("--holdout3", action="store_true", help="score holdout-3 instead of the test split")
+    ap.add_argument("--posthoc", action="store_true",
+                    help="this set was already scored before a change; label the result post-hoc (not held-out)")
     args = ap.parse_args(argv)
-    split = "holdout2" if args.holdout2 else "test"
+    split = "holdout3" if args.holdout3 else "holdout2" if args.holdout2 else "test"
+    tag = f"{split}_posthoc" if args.posthoc else split
     from apps.daava.backend.ingestion.world import load_world
     from apps.daava.backend.matching.index import EntityIndex
     from apps.daava.backend.sie.client import SIE
@@ -73,7 +77,8 @@ def main(argv=None) -> int:
     cal = json.loads(Path(cal_path).read_text(encoding="utf-8"))["modes"]["with_size_cue"]
     policies = {m: Policy(**cal[m.value]["chosen"]) for m in Mode}
 
-    msgs = load_holdout2(final_report=True) if args.holdout2 else load_messages("test", final_report=True)
+    msgs = (load_holdout(split, final_report=True) if split != "test"
+            else load_messages("test", final_report=True))
     rows = [{"id": m["id"], "lang": m["language"], "input": m["text"], "expected": m["expect"]["sku_text"]}
             for m in msgs]
     world = load_world(APP / "data")
@@ -105,11 +110,13 @@ def main(argv=None) -> int:
             "reranker (vs exact+bge-m3)": beats(table[Mode.DENSE_RERANK.value]["overall"],
                                                 table[Mode.DENSE.value]["overall"])}
     manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
-    out = APP / "evals" / "results" / f"matching_ablation_{split}_{dt.datetime.now():%Y%m%d_%H%M%S}.json"
+    out = APP / "evals" / "results" / f"matching_ablation_{tag}_{dt.datetime.now():%Y%m%d_%H%M%S}.json"
     out.write_text(json.dumps({
-        "note": f"FROZEN {split} set, run once after dev calibration. Fictional, small n: indicative only.",
-        "split": split, "n": len(rows),
-        "messages_sha256": manifest["files"]["holdout2/messages.jsonl" if args.holdout2 else "messages/messages.jsonl"],
+        "note": (f"POST-HOC re-score of {split}: this set was scored before the change under test, so this is "
+                 "NOT a held-out result." if args.posthoc else
+                 f"FROZEN {split} set, scored once after dev calibration.") + " Fictional, small n: indicative only.",
+        "split": split, "posthoc": args.posthoc, "n": len(rows),
+        "messages_sha256": manifest["files"][f"{split}/messages.jsonl" if split != "test" else "messages/messages.jsonl"],
         "calibration_file": Path(cal_path).name, "backend": "local SIE 127.0.0.1:8090", "models": dict(sie.models),
         "variants": table, "model_beats_variant_without_it": keep,
         "rows": {rep["name"]: [{k: r[k] for k in ("id", "lang", "pred", "expected", "ms")} for r in rep["rows"]]

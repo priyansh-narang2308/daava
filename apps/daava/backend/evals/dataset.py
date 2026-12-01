@@ -40,17 +40,23 @@ def load_messages(split: str, *, final_report: bool = False) -> list[dict]:
     return [r for r in rows if r["id"] in ids]
 
 
-HOLDOUT2 = DATA / "holdout2" / "messages.jsonl"
+def holdout_path(name: str) -> Path:
+    return DATA / name / "messages.jsonl"
+
+
+HOLDOUT2 = holdout_path("holdout2")
+
+
+def load_holdout(name: str, *, final_report: bool = False) -> list[dict]:
+    """Blind-written held-out sets (holdout2, holdout3; scripts/make_holdout2.py). Never used for tuning."""
+    if not final_report:
+        raise HeldOutSplitLocked(f"{name} is held out; open it only for the final report")
+    path = holdout_path(name)
+    manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
+    if manifest["files"][f"{name}/messages.jsonl"] != _sha(path):
+        raise ManifestMismatch(f"{name}/messages.jsonl changed; run scripts/make_manifest.py and record why")
+    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
 
 
 def load_holdout2(*, final_report: bool = False) -> list[dict]:
-    """Holdout-2: paraphrase-heavy messages written blind to the alias list (scripts/make_holdout2.py).
-
-    Never used for tuning; opened only for a final report.
-    """
-    if not final_report:
-        raise HeldOutSplitLocked("holdout2 is held out; open it only for the final report")
-    manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
-    if manifest["files"]["holdout2/messages.jsonl"] != _sha(HOLDOUT2):
-        raise ManifestMismatch("holdout2/messages.jsonl changed; run scripts/make_manifest.py and record why")
-    return [json.loads(line) for line in HOLDOUT2.read_text(encoding="utf-8").splitlines() if line.strip()]
+    return load_holdout("holdout2", final_report=final_report)
