@@ -2,17 +2,20 @@
   "files": {
     "README.md": "89ad5ab341b971e3d5c102f7916437bcf819ed66abe4454895e5ecc154497d0c",
     "catalogs/parties.csv": "c2dcd681db5d24aeeb3cfaa2c8ba50be8edbd648fea7cc9343ad5ad3f4872d1d",
-    "catalogs/skus.csv": "b4769071dfaf74cc0c724076750b943478e77122fc545506ea1409c8aeb79d01",
+    "catalogs/skus.csv": "5504bc39727ff7bd092c9e7cdc343c226ee30b14099d7ceb825cefbac5bcf28b",
     "circulars/SCH-KF-2026-11.pdf": "af73c11c87d6a77c01275b1d71d16071775987a8e361d73bbc87697b45818f13",
     "circulars/SCH-KF-2026-11.truth.json": "963ef43123ba54fe42aad246f8e66aa92d51d6009c5fb85ccdaaf10c9647dbe5",
     "circulars/SCH-KF-2026-11.txt": "d3e614610cf151fdc617bda9caeb7ff3a075e233e3a84c8b86c0b1b95550eaa5",
     "holdout2/labels.json": "83e2c5f2514f205eb257c6ba52442d52ae02a44cc70ecc8f674a20e8fdc5253e",
     "holdout2/messages.jsonl": "9919d2059df57e2b4858565286ea9202d743b0ae59d6aad8a7aa7621c8ec29ef",
     "holdout2/raw.jsonl": "901fe9db82a3b6c33b1934f5a3334e73e85736656fe4e9f845981dc541671f4c",
+    "holdout3/labels.json": "b5a27f9432d21143fe2fa583342601dcdd2e9d263aadf4a27a7ff076b6e6f34c",
+    "holdout3/messages.jsonl": "e5d874897f13bc9493753fcacd4919969c021f8bb60e87a65a9ee3694a12c8ce",
+    "holdout3/raw.jsonl": "d3f1cd6c5a1c9379891e83eaef2262fdbbde2c53766843d474415fb90dfd74f2",
     "invoices/NTL-26-27-1290.pdf": "223bf89b3579715485d96886fe730ed09a4420be4e074ce86b87231d8cb429c7",
     "ledgers/ledger_2026-11.csv": "2c1415d7f9b193fe3546a963db29c6e00675b82fa65bb93b6444e7709323ce71",
     "messages/README.md": "188a4ae74d58fa5c92b6947808687021aee2d2ff2f0d0553738d4e941684468d",
-    "messages/messages.jsonl": "40ce3468eef696ba73135f67f7bd3d4bbeaca1b5203d79a4e7a5dd6b9d82fd10"
+    "messages/messages.jsonl": "51df323189295888ec238b37236401c0dd10913e71468425e91462807770e78c"
   },
   "messages": {
     "n": 54,
@@ -83,12 +86,12 @@
           "hi-Deva": 9,
           "hi-Latn": 8
         },
-        "must_abstain_or_ask": 6,
+        "must_abstain_or_ask": 10,
         "n": 25,
         "statuses": {
-          "NEEDS_CLARIFICATION": 5,
+          "NEEDS_CLARIFICATION": 7,
           "NO_ENTITLEMENT": 4,
-          "ON_HOLD": 4,
+          "ON_HOLD": 2,
           "PENDING_APPROVAL": 12
         }
       },
@@ -98,12 +101,12 @@
           "hi-Deva": 9,
           "hi-Latn": 10
         },
-        "must_abstain_or_ask": 8,
+        "must_abstain_or_ask": 11,
         "n": 29,
         "statuses": {
-          "NEEDS_CLARIFICATION": 6,
+          "NEEDS_CLARIFICATION": 8,
           "NO_ENTITLEMENT": 2,
-          "ON_HOLD": 5,
+          "ON_HOLD": 3,
           "PENDING_APPROVAL": 16
         }
       }

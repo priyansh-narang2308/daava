@@ -1,0 +1,172 @@
+{
+ "brand-only/en": {
+  "options": [],
+  "sku_text": "ABSTAIN"
+ },
+ "brand-only/hi-Deva": {
+  "note": "names no product or brand at all",
+  "options": [],
+  "sku_text": "ABSTAIN"
+ },
+ "brand-only/hi-Latn": {
+  "options": [],
+  "sku_text": "ABSTAIN"
+ },
+ "cb-200g/en": {
+  "sku_text": "KF-CB-200"
+ },
+ "cb-200g/hi-Deva": {
+  "sku_text": "KF-CB-200"
+ },
+ "cb-200g/hi-Latn": {
+  "language": "en",
+  "note": "writer answered in English, not Hinglish; language relabelled",
+  "sku_text": "KF-CB-200"
+ },
+ "cb-big-typo/en": {
+  "note": "only typo produced is 'Thnks'",
+  "sku_text": "KF-CB-200"
+ },
+ "cb-big-typo/hi-Deva": {
+  "sku_text": "KF-CB-200"
+ },
+ "cb-big-typo/hi-Latn": {
+  "language": "en",
+  "note": "writer answered in English, not Hinglish; language relabelled",
+  "sku_text": "KF-CB-200"
+ },
+ "cb-big/en": {
+  "sku_text": "KF-CB-200"
+ },
+ "cb-big/hi-Deva": {
+  "sku_text": "KF-CB-200"
+ },
+ "cb-big/hi-Latn": {
+  "sku_text": "KF-CB-200"
+ },
+ "cb-nosize/en": {
+  "options": [
+   "KF-CB-200",
+   "KF-CB-075"
+  ],
+  "sku_text": "ABSTAIN"
+ },
+ "cb-nosize/hi-Deva": {
+  "options": [
+   "KF-CB-200",
+   "KF-CB-075"
+  ],
+  "sku_text": "ABSTAIN"
+ },
+ "cb-nosize/hi-Latn": {
+  "options": [
+   "KF-CB-200",
+   "KF-CB-075"
+  ],
+  "sku_text": "ABSTAIN"
+ },
+ "cb-small/en": {
+  "sku_text": "KF-CB-075"
+ },
+ "cb-small/hi-Deva": {
+  "sku_text": "KF-CB-075"
+ },
+ "cb-small/hi-Latn": {
+  "sku_text": "KF-CB-075"
+ },
+ "cw-big/en": {
+  "sku_text": "KF-CW-120"
+ },
+ "cw-big/hi-Deva": {
+  "sku_text": "KF-CW-120"
+ },
+ "cw-big/hi-Latn": {
+  "sku_text": "KF-CW-120"
+ },
+ "cw-nosize/en": {
+  "options": [
+   "KF-CW-060",
+   "KF-CW-120"
+  ],
+  "sku_text": "ABSTAIN"
+ },
+ "cw-nosize/hi-Deva": {
+  "options": [
+   "KF-CW-060",
+   "KF-CW-120"
+  ],
+  "sku_text": "ABSTAIN"
+ },
+ "cw-nosize/hi-Latn": {
+  "options": [
+   "KF-CW-060",
+   "KF-CW-120"
+  ],
+  "sku_text": "ABSTAIN"
+ },
+ "cw-small/en": {
+  "sku_text": "KF-CW-060"
+ },
+ "cw-small/hi-Deva": {
+  "sku_text": "KF-CW-060"
+ },
+ "cw-small/hi-Latn": {
+  "sku_text": "KF-CW-060"
+ },
+ "mm-big/en": {
+  "sku_text": "KF-MM-400"
+ },
+ "mm-big/hi-Deva": {
+  "sku_text": "KF-MM-400"
+ },
+ "mm-big/hi-Latn": {
+  "note": "writer omitted the pack size; labelled from the text, not the scenario",
+  "options": [
+   "KF-MM-150",
+   "KF-MM-400"
+  ],
+  "sku_text": "ABSTAIN"
+ },
+ "mm-nosize/en": {
+  "options": [
+   "KF-MM-150",
+   "KF-MM-400"
+  ],
+  "sku_text": "ABSTAIN"
+ },
+ "mm-nosize/hi-Deva": {
+  "options": [
+   "KF-MM-150",
+   "KF-MM-400"
+  ],
+  "sku_text": "ABSTAIN"
+ },
+ "mm-nosize/hi-Latn": {
+  "options": [
+   "KF-MM-150",
+   "KF-MM-400"
+  ],
+  "sku_text": "ABSTAIN"
+ },
+ "mm-small/en": {
+  "sku_text": "KF-MM-150"
+ },
+ "mm-small/hi-Deva": {
+  "sku_text": "KF-MM-150"
+ },
+ "mm-small/hi-Latn": {
+  "sku_text": "KF-MM-150"
+ },
+ "other/en": {
+  "options": [],
+  "sku_text": "ABSTAIN"
+ },
+ "other/hi-Deva": {
+  "options": [],
+  "sku_text": "ABSTAIN"
+ },
+ "other/hi-Latn": {
+  "options": [],
+  "sku_text": "ABSTAIN"
+ }
+}

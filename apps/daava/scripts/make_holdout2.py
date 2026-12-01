@@ -1,9 +1,13 @@
-"""Holdout-2 (DECISION-06): paraphrase-heavy messages written blind to the alias list.
+"""Blind held-out sets (holdout2, holdout3): paraphrase-heavy messages written blind to the alias list.
 
     ollama serve   (local, free)
-    cd apps/daava && uv run python scripts/make_holdout2.py --generate   # writes data/holdout2/raw.jsonl
-    (a person reviews raw.jsonl and writes labels.json by hand)
-    cd apps/daava && uv run python scripts/make_holdout2.py --freeze     # writes data/holdout2/messages.jsonl
+    cd apps/daava && uv run python scripts/make_holdout2.py --generate [--name holdout3 --seed-base 5000]
+    (a person reviews data/<name>/raw.jsonl and writes labels.json by hand)
+    cd apps/daava && uv run python scripts/make_holdout2.py --freeze [--name holdout3]
+
+holdout2: seeds 1000+, scored once 2026-12-01 (before the family-alias fix).
+holdout3: seeds 5000+, written after that fix to re-measure it cleanly. Same writer
+and scenarios, so the two sets are correlated in style; they are not independent samples.
 
 Why: the first test split was written by the same author as the catalogue aliases,
 which flatters exact-alias matching. Here the writer is a local open model
@@ -23,7 +27,8 @@ import json
 import urllib.request
 from pathlib import Path
 
-OUT = Path(__file__).resolve().parents[1] / "data" / "holdout2"
+DATA = Path(__file__).resolve().parents[1] / "data"
+OUT = DATA / "holdout2"   # overridden by --name
 MODEL = "gemma4:e2b"
 OLLAMA = "http://127.0.0.1:11434/api/generate"
 
@@ -66,12 +71,12 @@ Quantity: {qty} cases (cartons).
 Output only the message text, one or two sentences, no quotes, no explanation."""
 
 
-def generate() -> int:
+def generate(seed_base: int = 1000) -> int:
     OUT.mkdir(parents=True, exist_ok=True)
     rows = []
     for si, (sid, intended, product) in enumerate(SCENARIOS):
         for li, (lang, desc) in enumerate(LANG.items()):
-            seed = 1000 + si * 10 + li
+            seed = seed_base + si * 10 + li
             body = json.dumps({"model": MODEL, "prompt": PROMPT.format(lang=desc, product=product, qty=QTY[si]),
                                "stream": False, "think": False,
                                "options": {"seed": seed, "temperature": 0.8, "num_predict": 120}}).encode()
@@ -94,7 +99,7 @@ def freeze() -> int:
         lab = labels[r["key"]]
         if lab.get("drop"):
             continue
-        rows.append({"id": f"H2-{len(rows) + 1:03d}", "key": r["key"], "language": lab.get("language", r["language"]),
+        rows.append({"id": f"H{OUT.name[-1]}-{len(rows) + 1:03d}", "key": r["key"], "language": lab.get("language", r["language"]),
                      "text": r["text"],
                      "writer": r["writer"], "seed": r["seed"],
                      "expect": {"sku_text": lab["sku_text"], "options": lab.get("options", [])},
@@ -109,5 +114,8 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--generate", action="store_true")
     ap.add_argument("--freeze", action="store_true")
+    ap.add_argument("--name", default="holdout2")
+    ap.add_argument("--seed-base", type=int, default=1000)
     a = ap.parse_args()
-    raise SystemExit(generate() if a.generate else freeze() if a.freeze else ap.print_help() or 1)
+    OUT = DATA / a.name
+    raise SystemExit(generate(a.seed_base) if a.generate else freeze() if a.freeze else ap.print_help() or 1)
