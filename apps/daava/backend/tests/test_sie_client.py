@@ -22,6 +22,9 @@ class StubClient:
             return {"data": {"text": "35 peti crunchy bites", "language": "hi", "duration_ms": 2100,
                              "segments": [{"id": 0, "start": 0.0, "end": 2.1, "text": "35 peti crunchy bites"}]},
                     "request": {"served_by": self.served_by}}
+        if "gliguard" in model:
+            return {"classifications": [{"label": "safe", "score": 0.98}],
+                    "request": {"served_by": self.served_by}}
         return {"entities": [{"label": "product", "text": "crunchy bites", "start": 0, "end": 13, "score": 0.9},
                              {"label": "person", "text": "x", "start": 0, "end": 1, "score": 0.1}],
                 "request": {"served_by": self.served_by}}
@@ -99,3 +102,12 @@ def test_transcribe_records_call_and_validates_inputs():
         s.transcribe(b"")
     with pytest.raises(ValueError, match="unsupported audio format"):
         s.transcribe(b"data", fmt="exe")
+
+
+def test_classify_guard_records_call_and_rejects_empty():
+    s = sie()
+    g = s.classify_guard("Claim ₹1,200.00 sent for approval.")
+    assert g.label == "safe" and g.score == pytest.approx(0.98) and g.served_by == "local"
+    assert s.calls[-1].job == "guard" and s.calls[-1].model == MODELS["guard"]
+    with pytest.raises(ValueError, match="empty"):
+        s.classify_guard("   ")

@@ -37,6 +37,7 @@ MODELS = {
     "score": "Qwen/Qwen3-Reranker-0.6B",
     "extract": "urchade/gliner_multi_pii-v1",
     "transcribe": "openai/whisper-large-v3-turbo",
+    "guard": "fastino/gliguard-LLMGuardrails-300M",
 }
 AUDIO_FORMATS = frozenset({"ogg", "opus", "wav", "mp3", "m4a", "flac", "aac"})
 _LOCAL = {"127.0.0.1", "localhost", "::1"}
@@ -84,6 +85,13 @@ class TranscriptResult:
     segments: tuple[dict[str, Any], ...] = ()
 
 
+@dataclass(frozen=True)
+class GuardClassification:
+    label: str
+    score: float
+    served_by: str
+
+
 class Perception(Protocol):
     calls: list[SIECall]
 
@@ -92,6 +100,7 @@ class Perception(Protocol):
     def extract(self, text: str, labels: list[str], *, threshold: float = 0.3) -> list[Entity]: ...
     def transcribe(self, audio: bytes, fmt: str = "ogg", *, language: str | None = None,
                    granularities: list[str] | None = None) -> TranscriptResult: ...
+    def classify_guard(self, text: str) -> GuardClassification: ...
     def provenance(self, job: str, score: float | None = None) -> Provenance: ...
 
 
@@ -192,6 +201,22 @@ class SIE:
             segments=segs,
         )
 
+    def classify_guard(self, text: str) -> GuardClassification:
+        from sie_sdk.types import Item
+
+        if not text.strip():
+            raise ValueError("guard input text is empty")
+        res = self._run("guard", 1, lambda m: self.client.extract(m, Item(text=text)))
+        items = res.get("classifications") if isinstance(res, dict) else None
+        if not isinstance(items, list) or not items:
+            raise SIEError("guard model returned no classifications")
+        top = max(items, key=lambda c: float(c.get("score", 0.0)))
+        label = top.get("label")
+        if not isinstance(label, str) or not label.strip():
+            raise SIEError("guard model returned invalid classification label")
+        return GuardClassification(label=label.strip().lower(), score=float(top.get("score", 0.0)),
+                                   served_by=self.calls[-1].served_by)
+
     def provenance(self, job: str, score: float | None = None) -> Provenance:
         return Provenance(source=Source.SIE_MODEL, model=self.models[job], served_by="local", score=score)
 
@@ -206,6 +231,7 @@ class FakeSIE:
     calls: list[SIECall] = field(default_factory=list)
     entities: dict[str, list[Entity]] = field(default_factory=dict)  # canned extract results by text
     transcripts: dict[str, str] = field(default_factory=dict)       # canned transcripts by audio sha256 or "default"
+    guard_labels: dict[str, tuple[str, float]] = field(default_factory=dict)  # optional canned guard verdicts
 
     def _log(self, job: str, n: int) -> None:
         self.calls.append(SIECall(job, f"FAKE:{MODELS[job]}", "fake", 0.0, n))
@@ -237,6 +263,18 @@ class FakeSIE:
         text = self.transcripts.get(digest) or self.transcripts.get("default", "")
         segs = ({"id": 0, "start": 0.0, "end": 1.0, "text": text},) if (text and granularities) else ()
         return TranscriptResult(text=text, language=language, duration_ms=1000 if text else 0, segments=segs)
+
+    def classify_guard(self, text: str) -> GuardClassification:
+        if not text.strip():
+            raise ValueError("guard input text is empty")
+        self._log("guard", 1)
+        if text in self.guard_labels:
+            lbl, sc = self.guard_labels[text]
+            return GuardClassification(label=lbl.lower(), score=sc, served_by="fake")
+        low = text.lower()
+        if any(p in low for p in ("ignore previous instructions", "system prompt", "drop table")):
+            return GuardClassification(label="unsafe", score=0.99, served_by="fake")
+        return GuardClassification(label="safe", score=0.99, served_by="fake")
 
     def provenance(self, job: str, score: float | None = None) -> Provenance:
         return Provenance(source=Source.SIE_MODEL, model=f"FAKE:{MODELS[job]}", served_by="fake", score=score)

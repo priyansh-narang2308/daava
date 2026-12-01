@@ -1,12 +1,14 @@
-"""Outbound guard, deterministic v1 (minimal DAAVA-037).
+"""Outbound guard (DAAVA-036 / DAAVA-037): SIE guard model + deterministic verifier.
 
-Fail-closed checks on every reply before it can be marked sendable:
-* every rupee amount in the text is one the dossier allows;
-* every case count in the text is one the dossier allows;
-* no promise of payment ("pakka milega", "will be paid", ...);
-* no Indian ID numbers or phone numbers (kit.india.find_pii).
-DECISION-02 (which SIE guard model, if any, under zero spend) is still open;
-Qwen3Guard is Serverless-only, so this deterministic guard is the default.
+Fail-closed two-stage check on every outbound WhatsApp reply:
+1. SIE Guard model (`fastino/gliguard-LLMGuardrails-300M` locally at $0 via `sie.classify_guard`):
+   only an explicit `"safe"` label passes; `"unsafe"`, `"controversial"`, malformed labels,
+   timeouts or SIE errors block the message.
+2. Deterministic rules (`daava-guard-deterministic-v1`):
+   * every rupee amount in the text is one the dossier allows;
+   * every case count in the text is one the dossier allows;
+   * no promise of payment ("pakka milega", "will be paid", ...);
+   * no Indian ID numbers or phone numbers (`kit.india.find_pii`).
 """
 from __future__ import annotations
 
@@ -18,6 +20,7 @@ from kit.india import find_pii, to_ascii_digits
 from ..models.evidence import sha256_hex
 from ..models.message import GuardLabel, GuardVerdict
 from ..models.money import Money
+from ..sie.client import FakeSIE, MODELS, Perception
 
 GUARD_MODEL = "daava-guard-deterministic-v1"
 PROMISES = ["guarantee", "guaranteed", "will be paid", "payment done", "credited to your account", "pakka",
@@ -26,7 +29,7 @@ _AMOUNT = re.compile(r"₹\s?([0-9][0-9,]*(?:\.\d{1,2})?)")
 _CASES = re.compile(r"(\d[\d,]*)\s*(?:peti|cases?|पेटी)", re.IGNORECASE)
 
 
-def check(text: str, *, amounts: set[Money], quantities: set[int], now: dt.datetime) -> GuardVerdict:
+def deterministic_problems(text: str, *, amounts: set[Money], quantities: set[int]) -> list[str]:
     problems: list[str] = []
     plain = to_ascii_digits(text)
     for m in _AMOUNT.finditer(plain):
@@ -38,5 +41,66 @@ def check(text: str, *, amounts: set[Money], quantities: set[int], now: dt.datet
     low = text.lower()
     problems += [f"promise: {p}" for p in PROMISES if p in low]
     problems += [f"pii: {s['label']}" for s in find_pii(text)]
-    return GuardVerdict(label=GuardLabel.UNSAFE if problems else GuardLabel.SAFE, checked_sha256=sha256_hex(text),
-                        model=GUARD_MODEL, served_by=None, categories=tuple(problems), checked_at=now)
+    return problems
+
+
+def check(
+    text: str,
+    *,
+    amounts: set[Money],
+    quantities: set[int],
+    now: dt.datetime,
+    sie: Perception | None = None,
+    require_model: bool = False,
+) -> GuardVerdict:
+    problems = deterministic_problems(
+        text, amounts=amounts, quantities=quantities)
+    digest = sha256_hex(text)
+
+    if sie is None:
+        if require_model:
+            return GuardVerdict(
+                label=GuardLabel.ERROR,
+                checked_sha256=digest,
+                model=MODELS["guard"],
+                served_by=None,
+                categories=tuple(
+                    ["sie_guard_error: no guard model provided", *problems]),
+                checked_at=now,
+            )
+        return GuardVerdict(
+            label=GuardLabel.UNSAFE if problems else GuardLabel.SAFE,
+            checked_sha256=digest,
+            model=GUARD_MODEL,
+            served_by=None,
+            categories=tuple(problems),
+            checked_at=now,
+        )
+
+    base_model = f"FAKE:{MODELS['guard']}" if isinstance(sie, FakeSIE) else getattr(
+        sie, "models", MODELS).get("guard", MODELS["guard"])
+    model_id = f"{base_model}+{GUARD_MODEL}"
+    try:
+        cls = sie.classify_guard(text)
+    except Exception as exc:  # noqa: BLE001 - fail-closed on any guard model failure
+        return GuardVerdict(
+            label=GuardLabel.ERROR,
+            checked_sha256=digest,
+            model=model_id,
+            served_by=None,
+            categories=tuple(
+                [f"sie_guard_error: {type(exc).__name__}", *problems]),
+            checked_at=now,
+        )
+
+    if not isinstance(cls.label, str) or cls.label.strip().lower() != "safe":
+        problems.insert(0, f"sie_guard: {cls.label!r} ({cls.score:.2f})")
+
+    return GuardVerdict(
+        label=GuardLabel.UNSAFE if problems else GuardLabel.SAFE,
+        checked_sha256=digest,
+        model=model_id,
+        served_by=cls.served_by,
+        categories=tuple(problems),
+        checked_at=now,
+    )

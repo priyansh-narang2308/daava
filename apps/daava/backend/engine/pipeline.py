@@ -334,7 +334,8 @@ class Daava:
         now = now or dt.datetime.now(dt.timezone.utc)
         out = OutboundMessage(id=f"out-{next(self._out_ids):04d}", to=to, language=lang, text=text, claim_id=claim_id,
                               in_reply_to=in_reply_to, commits_money=commits_money, approval_id=approval_id)
-        verdict = guard.check(text, amounts={a for a in amounts if a}, quantities={q for q in quantities if q}, now=now)
+        verdict = guard.check(text, amounts={a for a in amounts if a}, quantities={q for q in quantities if q},
+                              now=now, sie=self.sie, require_model=True)
         out = out.with_guard(verdict)
         if out.sendable:
             out = out.mark_sendable()
