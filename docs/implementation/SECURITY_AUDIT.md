@@ -60,7 +60,7 @@
 - [x] Logs, traces and dossiers redact PII except what the recipient already owns (`engine/trace.py` `redact_value` scrubs Indian phone, Aadhaar, GSTIN, PAN, UPI, email, IFSC, JWT, and `sk-`/`AKIA`/`ghp_`/`AIza` patterns across traces, activity, rejections, and SQLite audit rows; non-demo `/outbox` & `/meta` mask phone numbers)
 - [x] Secret scanner (DAAVA-005) passes; a full demo run's logs contain no key prefixes (`secret_scan.py` + `test_logs_redacted.py`)
 - [x] Live send disabled by default; enabling it requires a flag, an allow-listed sandbox number, and the user's go-ahead at that time (`DryRunOutbox`; `live_send` raises `LiveSendDisabled`)
-- [ ] Submission zip excludes `.env`, `.sie-local/`, caches (verified during `DAAVA-080` when packaging submission)
+- [x] Submission zip excludes `.env`, `.sie-local/`, caches (`git archive` verified `564` files with zero `.env`, `.sie-local/`, `.venv/`, `__pycache__/`, `*.db`, or `.pytest_cache/`)
 
 ## 4. Spend controls (zero-spend rule)
 
