@@ -1,8 +1,3 @@
-Workflow: Distributor accountants recover FMCG trade-scheme payouts by hand from circulars, ERP exports, invoices and WhatsApp.
-Input: Hinglish and English WhatsApp texts, Hindi voice notes, PDFs, invoice photos and ERP ledger CSVs (synthetic).
-Action: Daava matches products, checks the scheme rules in code, asks when unsure, and prepares a claim for a named approver.
-Proof: Blind holdout-4: 75% coverage, 0 wrong matches (apps/daava/evals/results/matching_ablation_holdout4_20261201_182213.json).
-
 <p align="center">
   <img src="docs/assets/readme/hero.png" alt="Daava — from messy WhatsApp, voice notes and ledgers to a claim a person can approve" width="100%">
 </p>
