@@ -309,6 +309,7 @@ table.tbl th { font-size: 11px; text-transform: uppercase; color: var(--muted); 
   <div class="actions-bar" id="actionsBar">
     <button class="btn" id="btnRefresh">Refresh</button>
     <button class="btn" id="btnLedgerModal">+ Ledger Run</button>
+    <button class="btn" id="btnWorkbench">Document Workbench</button>
     <button class="btn" id="btnDemoMsg" style="display:none">+ Synthetic Message</button>
     <button class="btn primary" id="btnReplay" style="display:none">Replay 5 Demo Cases</button>
     <button class="btn danger" id="btnReset" style="display:none">Reset</button>
@@ -860,6 +861,99 @@ $('#btnLedgerModal').onclick = () => {
         notify(`Ledger run created ${d.claim_id} (${d.status})`);
         await refreshAll(false);
         await selectClaim(d.claim_id);
+      } catch (e) { notify(e.message, true); }
+    };
+  });
+};
+
+$('#btnWorkbench').onclick = () => {
+  openDrawer('Ingestion & Agent Workbench', `
+    <div class="card" style="margin-bottom:12px">
+      <div class="card-head" style="margin-bottom:6px"><h3 class="card-title">1. Circular PDF Extractor</h3></div>
+      <div class="field" style="margin-bottom:8px">
+        <input type="file" id="wbPdfFile" accept=".pdf,application/pdf">
+      </div>
+      <button class="btn" id="wbRunPdf" style="width:100%">Extract & Verify Circular</button>
+      <pre id="wbPdfOut" class="mono" style="margin-top:8px;white-space:pre-wrap;font-size:11px;display:none"></pre>
+    </div>
+    <div class="card" style="margin-bottom:12px">
+      <div class="card-head" style="margin-bottom:6px"><h3 class="card-title">2. ERP Ledger CSV Validator</h3></div>
+      <div class="field" style="margin-bottom:8px">
+        <input type="file" id="wbCsvFile" accept=".csv,text/csv">
+      </div>
+      <button class="btn" id="wbRunCsv" style="width:100%">Validate CSV Rows</button>
+      <pre id="wbCsvOut" class="mono" style="margin-top:8px;white-space:pre-wrap;font-size:11px;display:none"></pre>
+    </div>
+    <div class="card" style="margin-bottom:12px">
+      <div class="card-head" style="margin-bottom:6px"><h3 class="card-title">3. Receipt Image OCR (Local Tesseract)</h3></div>
+      <div class="field" style="margin-bottom:8px">
+        <input type="file" id="wbImgFile" accept="image/png,image/jpeg,image/webp,image/tiff,image/bmp">
+      </div>
+      <button class="btn" id="wbRunImg" style="width:100%">Run Local OCR</button>
+      <pre id="wbImgOut" class="mono" style="margin-top:8px;white-space:pre-wrap;font-size:11px;display:none"></pre>
+    </div>
+    <div class="card" style="margin-bottom:0">
+      <div class="card-head" style="margin-bottom:6px"><h3 class="card-title">4. Tool-Calling Agent Planner</h3></div>
+      <div class="field" style="margin-bottom:8px">
+        <label>Mode</label>
+        <select id="wbAgentMode">
+          <option value="scripted">Scripted Planner (deterministic)</option>
+          <option value="local">Local Ollama (qwen3.5:2b)</option>
+        </select>
+      </div>
+      <div class="field" style="margin-bottom:8px">
+        <label>Inbound Message</label>
+        <textarea id="wbAgentText" rows="2">Sharma Kirana se crunchy bites 200g 60 peti claim</textarea>
+      </div>
+      <button class="btn primary" id="wbRunAgent" style="width:100%">Plan & Verify Claim</button>
+      <pre id="wbAgentOut" class="mono" style="margin-top:8px;white-space:pre-wrap;font-size:11px;display:none"></pre>
+    </div>
+  `, () => {
+    const showOut = (sel, obj) => {
+      const el = $(sel);
+      el.style.display = 'block';
+      el.textContent = JSON.stringify(obj, null, 2);
+    };
+    $('#wbRunPdf').onclick = async () => {
+      const f = $('#wbPdfFile').files[0];
+      if (!f) { notify('Select a circular PDF first', true); return; }
+      try {
+        const res = await fetch('/circulars/extract?doc_id=' + encodeURIComponent(f.name), {
+          method: 'POST', headers: {'content-type': 'application/pdf'}, body: await f.arrayBuffer(),
+        });
+        showOut('#wbPdfOut', await res.json());
+      } catch (e) { notify(e.message, true); }
+    };
+    $('#wbRunCsv').onclick = async () => {
+      const f = $('#wbCsvFile').files[0];
+      if (!f) { notify('Select a ledger CSV first', true); return; }
+      try {
+        const res = await fetch('/ledger/import?doc_id=' + encodeURIComponent(f.name), {
+          method: 'POST', headers: {'content-type': 'text/csv'}, body: await f.arrayBuffer(),
+        });
+        showOut('#wbCsvOut', await res.json());
+      } catch (e) { notify(e.message, true); }
+    };
+    $('#wbRunImg').onclick = async () => {
+      const f = $('#wbImgFile').files[0];
+      if (!f) { notify('Select a receipt image first', true); return; }
+      try {
+        const res = await fetch('/claims/ocr', {method: 'POST', body: await f.arrayBuffer()});
+        showOut('#wbImgOut', await res.json());
+      } catch (e) { notify(e.message, true); }
+    };
+    $('#wbRunAgent').onclick = async () => {
+      try {
+        const res = await api('/agent/plan', {
+          method: 'POST',
+          headers: {'content-type': 'application/json'},
+          body: JSON.stringify({
+            text: $('#wbAgentText').value,
+            sender_phone: '919800000101',
+            mode: $('#wbAgentMode').value,
+          }),
+        });
+        showOut('#wbAgentOut', {status: res.status, spend_usd: res.spend_usd, verifier_failures: res.verifier_failures, dossier: res.dossier, reply: res.reply});
       } catch (e) { notify(e.message, true); }
     };
   });

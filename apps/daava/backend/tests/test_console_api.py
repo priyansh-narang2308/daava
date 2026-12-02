@@ -105,3 +105,10 @@ def test_reject_claim_with_reason_and_empty_reason_validation():
     assert detail["rejection"]["reason"] == "Expired circular date"
     assert detail["history"][-1]["to_status"] == "REJECTED"
     assert client.post(f"/claims/{cid}/reject", json={"approver_id": "acc-1", "reason": "again"}).status_code == 409
+
+
+def test_console_html_exposes_workbench_and_upload_endpoints():
+    client, _ = _client()
+    html = client.get("/").text
+    for needle in ("btnWorkbench", "/circulars/extract", "/ledger/import", "/claims/ocr", "/agent/plan"):
+        assert needle in html
