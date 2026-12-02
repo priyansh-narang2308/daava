@@ -34,6 +34,7 @@ from ..extraction.circular import extract_circular
 from ..ingestion.ledger_csv import parse_ledger_csv
 from ..ingestion.pdf import InvalidPdfError, MAX_PDF_BYTES, NoTextLayer, ingest_pdf
 from ..ingestion.world import load_world
+from ..messaging.media import CompositeMediaStore, KapsoMediaClient
 from ..messaging.outbox import DryRunOutbox
 from ..models.claim import ClaimStatus
 from ..models.schemas import SCHEMA_MODELS
@@ -471,7 +472,9 @@ def create_app() -> FastAPI:
     world = load_world(settings.data_dir)
     use_fake = os.environ.get("DAAVA_SIE_MODE", "").lower() == "fake"
     sie = FakeSIE() if use_fake else SIE(base_url=settings.sie_base_url, timeout_s=settings.sie_timeout_seconds)
-    media = LocalFixtureMedia(settings.data_dir) if settings.env == "development" else None
+    remote_media = KapsoMediaClient(api_key=settings.kapso_api_key) if settings.has_kapso_credentials else None
+    local_media = LocalFixtureMedia(settings.data_dir) if settings.env == "development" else None
+    media = CompositeMediaStore(local_store=local_media, remote_store=remote_media) if (local_media or remote_media) else None
     secret = settings.kapso_webhook_secret or ("demo-webhook-secret-not-real" if settings.env == "development" else "")
     store = DaavaStore.from_database_url(settings.database_url)
     daava = Daava(world, sie, outbox=DryRunOutbox(), media=media, store=store)

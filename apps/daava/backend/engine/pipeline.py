@@ -228,7 +228,7 @@ class Daava:
                 return self._ask(msg, lang, "media", steps)
             try:
                 pdf_text = "\n".join(pdf_pages(self.media.fetch(msg.raw.media_url)))
-            except NoTextLayer:
+            except (NoTextLayer, FileNotFoundError, TimeoutError, ValueError, OSError, RuntimeError):
                 return self._ask(msg, lang, "media", steps)
             attachment = (f"{msg.raw.doc_id}.pdf", pdf_text)
             found = find_invoice_numbers(pdf_text)
