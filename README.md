@@ -1,8 +1,3 @@
-Workflow: Daava recovers FMCG trade-scheme payouts for Indian distributors — it turns messy WhatsApp texts, Hindi voice notes, PDFs, invoice photos and ERP ledgers into evidence-backed claims that a named person approves before any money moves.
-Input: Kapso-format WhatsApp webhooks (Hinglish / English text, Devanagari voice notes, PDF and image attachments), scheme-circular PDFs and month-end ERP ledger CSVs — all synthetic fixtures.
-Action: Local Superlinked SIE models extract fields, match product names and guard replies; deterministic Decimal rules R-101…R-105 compute the entitlement; Daava asks when unsure, holds what fails a rule and locks every rupee behind a human approval gate with a hash-chained audit log.
-Proof: Blind holdout-4 matching 75% coverage with 0 wrong matches (apps/daava/evals/results/matching_ablation_holdout4_20261201_182213.json); live E2E test split n=29 with 0 errors (apps/daava/evals/results/e2e_eval_test_live_20261202_001850.json); `./scripts/check.sh` green.
-
 <p align="center">
   <img src="docs/assets/readme/hero.png" alt="Daava — from messy WhatsApp, voice notes and ledgers to a claim a person can approve" width="100%">
 </p>
