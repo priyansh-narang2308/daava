@@ -27,6 +27,7 @@ from pydantic import BaseModel, Field, field_validator
 
 from kit.mocks import Deduper, parse_webhook, verify_signature
 
+from ..agent.planner import run_agent_claim
 from ..config import get_settings
 from ..engine.pipeline import Daava
 from ..extraction.circular import extract_circular
@@ -101,6 +102,19 @@ class DemoMessageBody(BaseModel):
         if cleaned in (".", "..") or any(sep in cleaned for sep in ("/", "\\", "..", "\x00")):
             raise ValueError("media_filename must be a bare filename without path traversal")
         return cleaned
+
+
+class AgentPlanBody(BaseModel):
+    text: str = Field(min_length=1)
+    sender_phone: str = ""
+    mode: str = "scripted"
+    model: str = "qwen3.5:2b"
+    received_on: str = "2026-12-02"
+
+    @field_validator("text", "mode", "model", "received_on")
+    @classmethod
+    def _non_blank(cls, v: str) -> str:
+        return _strip_non_empty(v)
 
 
 def build_app(
@@ -390,6 +404,21 @@ def build_app(
                 "errors": [{"line": e.line, "reason": e.reason, "raw": e.raw} for e in parsed.errors],
             },
             status_code=status_code,
+        )
+
+    @app.post("/agent/plan")
+    def agent_plan_endpoint(body: AgentPlanBody):
+        """Run the tool-calling agent planner (scripted or local Ollama) with deterministic verifiers."""
+        if body.mode not in {"scripted", "local"}:
+            raise HTTPException(400, f"unsupported planner mode: {body.mode!r}")
+        return run_agent_claim(
+            daava,
+            body.text,
+            sender_phone=body.sender_phone,
+            received_on=body.received_on,
+            mode=body.mode,
+            model=body.model,
+            save_trace=False,
         )
 
     @app.post("/demo/reset")
