@@ -72,3 +72,21 @@ def test_post_agent_plan_endpoint():
 
     bad = client.post("/agent/plan", json={"text": "test", "mode": "claude"})
     assert bad.status_code == 400
+
+
+def test_agent_verifier_stays_consistent_after_prior_claim_exists():
+    from apps.daava.backend.api.demo import DEMO_NOW, replay_demo_cases
+
+    daava = Daava(load_world(DATA), FakeSIE())
+    replay_demo_cases(daava, clock=lambda: DEMO_NOW)
+    res = run_agent_claim(
+        daava,
+        "Sharma Kirana se crunchy bites 200g 60 peti claim",
+        sender_phone="919800000101",
+        received_on="2026-12-02",
+        mode="scripted",
+        save_trace=False,
+    )
+    assert res["status"] == "ON_HOLD"
+    assert res["verifier_failures"] == []
+    assert Money(res["dossier"]["amount"]) == Money("0")

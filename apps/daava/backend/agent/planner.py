@@ -162,7 +162,7 @@ def build_daava_agent(
 ) -> Agent:
     """Create a configured `kit.agent.Agent` using `scripted` or `local` (Ollama) planner."""
     reg = build_daava_tools(daava)
-    verifiers = all_verifiers(daava.world)
+    verifiers = all_verifiers(daava.world, ledger_for=daava._ledger_view)  # noqa: SLF001
     if mode == "scripted":
         planner = build_scripted_planner(daava, sender_phone=sender_phone, received_on=received_on)
         return Agent(SYSTEM_PROMPT, reg, planner=planner, verifiers=verifiers, repair_rounds=0, max_steps=10)

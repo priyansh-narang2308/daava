@@ -29,7 +29,11 @@ def _tool_steps(trace: Trace, name: str) -> list[tuple[dict[str, Any], dict[str,
     return out
 
 
-def verify_totals_recomputed(world: World) -> Verifier:
+def verify_totals_recomputed(
+    world: World,
+    *,
+    ledger_for: Callable[[str, str], LedgerView] | None = None,
+) -> Verifier:
     """Independently recompute `evaluate_line` totals for any entitlement or dossier tool step."""
     def _check(trace: Trace) -> tuple[bool, str]:
         for name in ("compute_entitlement", "build_claim_dossier"):
@@ -43,13 +47,16 @@ def verify_totals_recomputed(world: World) -> Verifier:
                 qty = int(qty_raw) if qty_raw else None
                 rec = dt.date.fromisoformat(inp["received_on"]) if inp.get("received_on") else dt.date(2026, 12, 2)
                 refs = [normalise_invoice_no(str(r).split("#", 1)[0]) for r in (inp.get("invoice_refs") or [])]
-                dec = evaluate_line(
-                    scheme,
-                    LineInput(party, sku_code, qty, rec, refs),
-                    LedgerView(tuple(world.lines_for(party_id, sku_code)),
-                               credited=frozenset(world.credited_keys()),
-                               line_evidence=world.line_evidence),
+                lv = (
+                    ledger_for(party_id, sku_code)
+                    if ledger_for is not None
+                    else LedgerView(
+                        tuple(world.lines_for(party_id, sku_code)),
+                        credited=frozenset(world.credited_keys()),
+                        line_evidence=world.line_evidence,
+                    )
                 )
+                dec = evaluate_line(scheme, LineInput(party, sku_code, qty, rec, refs), lv)
                 if Money(out["amount"]) != dec.amount or Money(out["held_amount"]) != dec.held_amount:
                     return False, (
                         f"{name} total mismatch: tool reported {out['amount']}/{out['held_amount']} "
@@ -118,9 +125,13 @@ def verify_outbound_guard(trace: Trace) -> tuple[bool, str]:
     return True, f"all {len(drafts)} drafted replies passed outbound guard"
 
 
-def all_verifiers(world: World) -> list[Verifier]:
+def all_verifiers(
+    world: World,
+    *,
+    ledger_for: Callable[[str, str], LedgerView] | None = None,
+) -> list[Verifier]:
     return [
-        verify_totals_recomputed(world),
+        verify_totals_recomputed(world, ledger_for=ledger_for),
         verify_evidence_present,
         verify_reply_language,
         verify_human_approval_gate,
