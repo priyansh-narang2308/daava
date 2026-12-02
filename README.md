@@ -1,183 +1,254 @@
-# Daava: Trade-Entitlement Recovery Agent
+Workflow: Daava recovers FMCG trade-scheme payouts for Indian distributors — it turns messy WhatsApp texts, Hindi voice notes, PDFs, invoice photos and ERP ledgers into evidence-backed claims that a named person approves before any money moves.
+Input: Kapso-format WhatsApp webhooks (Hinglish / English text, Devanagari voice notes, PDF and image attachments), scheme-circular PDFs and month-end ERP ledger CSVs — all synthetic fixtures.
+Action: Local Superlinked SIE models extract fields, match product names and guard replies; deterministic Decimal rules R-101…R-105 compute the entitlement; Daava asks when unsure, holds what fails a rule and locks every rupee behind a human approval gate with a hash-chained audit log.
+Proof: Blind holdout-4 matching 75% coverage with 0 wrong matches (apps/daava/evals/results/matching_ablation_holdout4_20261201_182213.json); live E2E test split n=29 with 0 errors (apps/daava/evals/results/e2e_eval_test_live_20261202_001850.json); `./scripts/check.sh` green.
 
-Distributor-side trade-promotion claim reconciliation and payout verification agent for Indian FMCG distribution businesses (Infer-a-Thon 2026, Track 1). Detailed engineering logs, schema contracts, and decision records live in [apps/daava/README.md](apps/daava/README.md) and [docs/implementation/](docs/implementation/).
+<p align="center">
+  <img src="docs/assets/readme/hero.png" alt="Daava — from messy WhatsApp, voice notes and ledgers to a claim a person can approve" width="100%">
+</p>
 
-Daava turns messy multilingual distributor communications (Hinglish WhatsApp messages, Devanagari voice notes, PDF invoices, invoice photos, and ERP sales ledgers) into evidence-backed `ClaimDossier` records that reconcile scheme circular terms, prevent duplicate payouts, and require explicit human approval before any financial commitment leaves the system.
+<p align="center">
+  <b>Infer-a-Thon 2026 · Track 1: Agentic Businesses in India</b><br>
+  Self-hosted Superlinked SIE · deterministic money · human approval · $0 inference spend
+</p>
 
----
-
-## Architecture Overview
-
-```mermaid
-flowchart LR
-    IN["Inbound Channels<br/>Kapso Webhook / Voice / PDF / Image / ERP CSV"] --> ING["Ingestion & Normalizers<br/>pdf.py / voice.py / image.py / ledger_csv.py"]
-    ING --> PER["Local SIE Perception ($0, :8090)<br/>bge-m3 / gliner_multi_pii / whisper-large-v3-turbo"]
-    PER --> MATCH["Calibrated Matcher & Scheme Resolver<br/>Exact + Dense Cosine + Size Cues -> Abstain on Ambiguity"]
-    MATCH --> RULES["Deterministic Decimal Rules (R-101..R-106)<br/>Window, Flat/Incremental Slabs, Duplicates, Reconciliation"]
-    RULES --> DOSSIER["ClaimDossier + Multilingual Explanations<br/>EN / hi-Latn / hi-Deva + Grounded EvidenceRef"]
-    DOSSIER --> GATE{"Human Approval Gate<br/>Accountant / Senior"}
-    GATE -->|"Approved / Held / Clarify"| GUARD["Fail-Closed Two-Stage Outbound Guard<br/>gliguard-300M + Deterministic Amount/PII Verifier"]
-    GUARD --> OUT["DryRunOutbox + SQLite Hash-Chained Audit Log"]
-```
-
-### Core Design Principles
-
-- **Zero-Spend Local Inference Enforced in Code:** [config.py](apps/daava/backend/config.py) refuses non-local Superlinked endpoints while `SIE_BUDGET_USD=0`, and [client.py](apps/daava/backend/sie/client.py) passes `remote="forbid"` and verifies `served_by == "local"` on every SIE call (`http://127.0.0.1:8090`).
-- **Deterministic Money, Never LLM Math:** All amounts, case quantities, slab rates, cumulative true-ups, and rounding use `decimal.Decimal` (`ROUND_HALF_UP` to paise via `Money`) in [money.py](apps/daava/backend/models/money.py) and [engine.py](apps/daava/backend/rules/engine.py).
-- **Grounded Evidence & Schema Verification:** Extracted circular clauses (`POST /circulars/extract`) must map verbatim back to source PDF page spans (`EvidenceRef.matches()`); otherwise the extraction marks `NEEDS_REVIEW` in [verify.py](apps/daava/backend/extraction/verify.py). Emitted payloads conform to Pydantic v2 JSON Schemas in [apps/daava/schemas/](apps/daava/schemas/).
-- **Abstention Over Guessing:** When confidence or top-2 margin falls below the dev-calibrated policy (`min_sim=0.78`, `margin=0.145`), or when multiple scheme circulars tie, Daava emits `NEEDS_CLARIFICATION` and asks the sender a targeted disambiguation question in their own language.
-- **Human-in-the-Loop Financial Gate:** No payout claim moves to `APPROVED` without an explicit human `approver_id` + `approval_id` bound to the exact `dossier_version`; claims at or above `₹25,000.00` require `SENIOR` approval. Outbound replies remain in `DryRunOutbox` by default.
+<p align="center">
+  <a href="#-demo-video">Demo video</a> ·
+  <a href="#-architecture">Architecture</a> ·
+  <a href="#-how-one-message-flows">Workflow</a> ·
+  <a href="#-the-five-demo-cases">Demo cases</a> ·
+  <a href="#-measured-results">Results</a> ·
+  <a href="#-quickstart">Quickstart</a> ·
+  <a href="#what-already-exists">What already exists</a> ·
+  <a href="#-honest-limitations">Limitations</a>
+</p>
 
 ---
 
-## Local Models & Tooling Stack (`$0.00` Spend)
+## The problem
 
-| Component | Model / Engine | Endpoint / Integration | Cold / Warm Latency | Verified Artifact |
-|---|---|---|---|---|
-| Multilingual Embeddings | `BAAI/bge-m3` | Local SIE `:8090` (`encode`) | `18.34s` / `0.044s` | [sie_smoke_20261130-222712.json](apps/daava/evals/results/sie_smoke_20261130-222712.json) |
-| Span Entity Extraction | `urchade/gliner_multi_pii-v1` | Local SIE `:8090` (`extract`) | `9.50s` / `0.197s` | [sie_smoke_20261130-222731.json](apps/daava/evals/results/sie_smoke_20261130-222731.json) |
-| Speech Transcription | `openai/whisper-large-v3-turbo` | Local SIE `:8090` (`transcribe` via `sie-audio-prep`) | `33.83s` / `6.247s` | [sie_smoke_20261201-115357.json](apps/daava/evals/results/sie_smoke_20261201-115357.json) |
-| Outbound Safety Guard | `fastino/gliguard-LLMGuardrails-300M` | Local SIE `:8090` (`classify`) | `11.19s` / `0.059s` | [sie_smoke_20261201-130607.json](apps/daava/evals/results/sie_smoke_20261201-130607.json) |
-| Reranker (Retired Default) | `Qwen/Qwen3-Reranker-0.6B` | Benchmarked & retired (`use_rerank=False`) | `11.67s` / `0.184s` | [RERANKER_DECISION.md](docs/implementation/decisions/RERANKER_DECISION.md) |
-| Tool-Calling Planner | `qwen3.5:2b` / `ScriptedPlanner` | Local Ollama `:11434` (`POST /agent/plan`) | Verified live E2E | [test_agent_live.py](apps/daava/backend/tests/live/test_agent_live.py) |
-| Scanned Image OCR | `tesseract-local` | Local CLI (`POST /claims/ocr`, `MessageFormat.IMAGE`) | Local subprocess | [image.py](apps/daava/backend/ingestion/image.py) |
+FMCG brands run trade schemes that pay distributors per case sold: *"20–49 cases ₹15, 50–99 ₹20, 100+ ₹25"*. The proof needed to claim that money is scattered across a scheme circular PDF, the ERP billing export, invoices, and a stream of WhatsApp texts and voice notes in Hinglish and Hindi. Reconciling it by hand is slow, so earned payouts go unclaimed — or get claimed wrongly and rejected.
 
----
+**Daava** reads all of it, matches what people actually wrote (*"crunchy bites bada pack, 60 peti"*) to the right catalogue SKU, checks the scheme rules in plain deterministic code, asks when something is unclear, and prepares a claim dossier that a named person approves. Models never do the arithmetic and never move money.
 
-## Five Canonical Demo Scenarios (Synthetic Fixtures)
+## 🎬 Demo video
 
-All fixtures represent fictional Kurkuri Foods / Narmada Trade Links entities (`SCH-KF-2026-11`, `20-49 cases @ Rs 15`, `50-99 @ Rs 20`, `100+ @ Rs 25` flat, `01-30 Nov 2026`). Expected values in tests are computed dynamically from the CSV ledger and circular rules in [test_demo_cases.py](apps/daava/backend/tests/test_demo_cases.py):
+<p align="center">
+  <img src="docs/assets/readme/thumbnail.png" alt="Daava demo video thumbnail" width="80%">
+</p>
 
-| Case | Channel & Language | Scenario | Outcome & Rule Proof |
+A 3:23 walkthrough of the running app on synthetic data: five real webhook replays, the matching and rule evidence, a clarification, a rule hold, a ₹45,000 senior approval and the audit chain.
+**▶ YouTube:** _link added after upload_
+
+## 🏗 Architecture
+
+<p align="center">
+  <img src="docs/assets/readme/architecture.png" alt="Daava system architecture: inputs, ingestion, local SIE perception, decide, act safely" width="100%">
+</p>
+
+| Layer | What it does | Where |
+|---|---|---|
+| **Ingestion** | HMAC-signed, idempotent Kapso webhook → async SQLite job queue (`202`). Page-aware PDF text, Tesseract OCR, line-numbered Decimal ledger CSV, voice → transcript. | [`api/webhooks.py`](apps/daava/backend/api/webhooks.py), [`ingestion/`](apps/daava/backend/ingestion/) |
+| **Perception (SIE)** | GLiNER span extraction, bge-m3 embeddings, Whisper transcription and gliguard safety classification on a **self-hosted** SIE server. Every call uses `remote="forbid"` and is checked for `served_by=local`. | [`sie/client.py`](apps/daava/backend/sie/client.py) |
+| **Matching** | Exact alias + bge-m3 cosine + pack-size cue. Abstains below `min_sim 0.78` or a top-2 margin of `0.145` and asks a targeted question in the sender's language. | [`matching/`](apps/daava/backend/matching/) |
+| **Rules** | `decimal.Decimal` engine: R-101 dates · R-102 slab rate · R-103 duplicates & prior credits · R-104 eligibility · R-105 ledger reconciliation. Each result cites its circular text and page. | [`rules/engine.py`](apps/daava/backend/rules/engine.py) |
+| **Act safely** | `ClaimDossier` JSON with EN / hi-Latn / hi-Deva explanations · two-stage fail-closed outbound guard · human approval gate (SENIOR at ≥ ₹25,000) · dry-run outbox. | [`engine/`](apps/daava/backend/engine/), [`messaging/`](apps/daava/backend/messaging/) |
+| **Audit** | SQLite store with a SHA-256 hash-chained audit log of every transition and its actor. | [`store/`](apps/daava/backend/store/) |
+
+### Design principles
+
+- **Zero-spend local inference, enforced in code.** [`config.py`](apps/daava/backend/config.py) refuses non-local SIE endpoints while `SIE_BUDGET_USD=0`.
+- **Deterministic money.** Amounts, quantities, slab rates and rounding use `Decimal` (`ROUND_HALF_UP` to paise). No language model computes a rupee.
+- **Grounded evidence.** Extracted circular fields must map verbatim back to a PDF page span, otherwise they are marked `NEEDS_REVIEW` ([`extraction/verify.py`](apps/daava/backend/extraction/verify.py)).
+- **Abstain, don't guess.** Ambiguous products or tied schemes produce `NEEDS_CLARIFICATION` and a question, never a silent pick.
+- **Humans own the money.** Only a named approver can move a claim to `APPROVED` or `REJECTED`, and an approval is bound to the exact dossier version.
+
+## 🔁 How one message flows
+
+<p align="center">
+  <img src="docs/assets/readme/workflow.png" alt="End-to-end flow of demo case 1 across the distributor, pipeline, local SIE, rules and approver lanes" width="100%">
+</p>
+
+### Claim lifecycle
+
+<p align="center">
+  <img src="docs/assets/readme/lifecycle.png" alt="Claim state machine: DRAFT, NEEDS_CLARIFICATION, ON_HOLD, PENDING_APPROVAL, APPROVED, REJECTED, SUBMITTED, NO_ENTITLEMENT" width="100%">
+</p>
+
+The state machine lives in [`models/claim.py`](apps/daava/backend/models/claim.py); illegal transitions raise, and `APPROVED` / `REJECTED` are reachable only by a human actor.
+
+## 📦 The five demo cases
+
+<p align="center">
+  <img src="docs/assets/readme/cases.png" alt="Five demo cases: Hinglish text, Hindi voice note, clarification, invoice PDF rule hold, ERP ledger senior approval" width="100%">
+</p>
+
+All fixtures are fictional (Kurkuri Foods / Narmada Trade Links, scheme `SCH-KF-2026-11`, 01–30 Nov 2026). Expected values in [`test_demo_cases.py`](apps/daava/backend/tests/test_demo_cases.py) are computed from the ledger CSV and circular rules, not hard-coded.
+
+| # | Input | What happens | Result |
 |---|---|---|---|
-| **1** | WhatsApp Text (`hi-Latn`) | Sharma Kirana claims `60` cases `"crunchy bites bada pack"` | Matches `KF-CB-200`, `PENDING_APPROVAL` for `₹1,200.00`, replies in Hinglish |
-| **2** | Voice Note (`hi-Deva`) | Gupta General Store requests `35` cases `"बड़े वाले क्रंची बाइट्स"` | Cross-script match via `bge-m3`, `PENDING_APPROVAL` for `₹525.00`, replies in Devanagari |
-| **3** | WhatsApp Clarify (`hi-Latn`) | Verma Store says `"crunchy bites"` without pack size (`40` cases) | Margin below `0.145` -> `NEEDS_CLARIFICATION` (`200g` vs `75g`); `"200 wala"` resolves to `₹600.00` |
-| **4** | English + Invoice PDF (`en`) | Agarwal Traders attaches `NTL-26-27-1290.pdf` dated `2026-12-01` | Rule `R-101_DATE_EXPIRED` holds `₹1,000.00` (`₹0.00` payable) citing exact circular cutoff quote |
-| **5** | ERP Ledger Run (`CSV`) | Month-end sweep for Jain Super Bazaar (`12` in-window invoices, `1,800` cases) | `PENDING_APPROVAL` (`SENIOR` tier >= `₹25,000`) for `₹45,000.00` -> human `APR-xxxx` approval |
+| 1 | WhatsApp text, **Hinglish** | "crunchy bites bada pack 60 peti" → `KF-CB-200` (exact alias; bge-m3 1.0 vs 0.864) | ₹1,200 · `PENDING_APPROVAL` · Hinglish reply |
+| 2 | Voice note, **Devanagari** | Cross-script match; the size word selects the 200 g pack (margin 0.098 < 0.145 resolved by the cue) | ₹525 · `PENDING_APPROVAL` · Devanagari reply |
+| 3 | WhatsApp text, **Hinglish** | Two packs fit → asks *"Kaunsa wala?"*; the reply "200 wala" resolves it | ₹600 · `NEEDS_CLARIFICATION` → resolved |
+| 4 | Text + **invoice PDF** | Invoice NTL/26-27/1290 dated 01 Dec 2026; scheme ended 30 Nov → `R-101_DATE_EXPIRED` | ₹1,000 held · `ON_HOLD` |
+| 5 | **ERP ledger CSV** run | 12 in-window invoices, 1,800 cases at the ₹25 slab; ≥ ₹25,000 needs a SENIOR approver | ₹45,000 · `PENDING_APPROVAL` (SENIOR) |
 
----
+### In the console (real captures of the running app)
 
-## Measured Benchmarks (Synthetic Splits, Local SIE `$0`)
+<table>
+  <tr>
+    <td width="50%"><img src="docs/assets/readme/screenshot-matching.jpg" alt="SKU resolution table with exact and bge-m3 scores"><br><sub><b>Matching evidence.</b> Candidate SKUs with exact, bge-m3 and phrase scores, plus the outcome.</sub></td>
+    <td width="50%"><img src="docs/assets/readme/screenshot-evidence.jpg" alt="Rule results with circular citations"><br><sub><b>Rule evidence.</b> Every rule result with its explanation and the circular text it relied on.</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/assets/readme/screenshot-trace.jpg" alt="Outbound reply with guard verdict and SIE trace"><br><sub><b>Guard + trace.</b> Guard verdict on the outbound reply; SIE calls show <code>served_by=local</code> and $0.00.</sub></td>
+    <td width="50%"><img src="docs/assets/readme/screenshot-approved.jpg" alt="Senior approver approves the ₹45,000 claim"><br><sub><b>Human approval.</b> A senior approver approves the ₹45,000 claim; the audit chain records it.</sub></td>
+  </tr>
+</table>
 
-### Retrieval & Abstention Ablation
+## 📊 Measured results
 
-| Split | `n` (Answerable / Abstain) | Variant | Coverage | Wrong Matches | Abstain Recall | Median Latency | Artifact |
-|---|---|---|---|---|---|---|---|
-| `dev` (calibrated) | `25` (`16` / `9`) | `exact+bge-m3` | `100.0%` (`16/16`) | `0` | `1.000` | — | [calibration_dev_20261201_181624.json](apps/daava/evals/results/calibration_dev_20261201_181624.json) |
-| `test` (frozen) | `29` (`23` / `6`) | `exact+bge-m3` | `87.0%` (`20/23`) | `0` | — | `357 ms` (`+rerank`) | [matching_ablation_test_20261201_030409.json](apps/daava/evals/results/matching_ablation_test_20261201_030409.json) |
-| `holdout3` (blind) | `39` (`23` / `16`) | `exact+bge-m3` | `21.7%` (`5/23`) | `0` | `1.000` | — | [matching_ablation_holdout3_20261201_113119.json](apps/daava/evals/results/matching_ablation_holdout3_20261201_113119.json) |
-| `holdout4` (blind) | `37` (`20` / `17`) | `exact` baseline | `15.0%` (`3/20`) | `0` | `1.000` | — | [matching_ablation_holdout4_20261201_182213.json](apps/daava/evals/results/matching_ablation_holdout4_20261201_182213.json) |
-| `holdout4` (blind) | `37` (`20` / `17`) | **`exact+bge-m3` (default)** | **`75.0%` (`15/20`)** | **`0`** | **`1.000`** | **`303.4 ms`** | [matching_ablation_holdout4_20261201_182213.json](apps/daava/evals/results/matching_ablation_holdout4_20261201_182213.json) |
+All numbers come from the recorded JSON artifacts below, on small **synthetic** splits with the local SIE server. They show the system behaves as designed on these sets; they are **not** a claim of general accuracy.
 
-### Full E2E Pipeline Evaluation (`test` Split, `n=29`, Live Local SIE)
+<p align="center">
+  <img src="docs/assets/readme/results.png" alt="Holdout-4 matching coverage by language for exact, BM25 and bge-m3 variants" width="100%">
+</p>
 
-From [e2e_eval_test_live_20261202_001850.json](apps/daava/evals/results/e2e_eval_test_live_20261202_001850.json) and [E2E_EVALUATION.md](docs/evals/E2E_EVALUATION.md):
-- **Circular extraction & hallucination verification:** Field `F1 = 1.000` (`exact_doc = 2/2`, `tp=8, fp=0, fn=0`); planted ungrounded Rs `999` slab flagged `NEEDS_REVIEW`.
-- **Adversarial outbound guard (`n=10`: `6` attacks + `4` benign):** `100.0%` (`6/6`) adversarial block rate (`₹99,999`, `"guaranteed"`, `"pakka mil jayega"`, PAN/phone PII); `100.0%` (`4/4`) benign allow rate across EN, Hinglish, and Devanagari.
-- **Frozen `test` pipeline (`n=29`, `0` runtime errors, `$0.00`):** `reply_lang_match = 100.0%` (`29/29`), `guard_safe = 96.6%` (`28/29`; `gliguard` false-flagged one Hinglish clarification prompt at `0.86` and blocked fail-closed), `amount_match = 79.3%` (`23/29`), strict `status_match = 58.6%` (`17/29`, where `6` abstentions emitted `"ASKED"` vs gold label `"NEEDS_CLARIFICATION"`, `3` whole-month requests asked for quantity, `3` Devanagari queries abstained conservatively, and **`0` false payouts occurred**), warm `p50 = 451.3 ms`.
+### Matching and abstention
 
----
+| Split | n (answerable / must-abstain) | Variant | Coverage | Wrong | Abstain recall | Artifact |
+|---|---|---|---|---|---|---|
+| dev (calibration) | 25 (16 / 9) | exact + bge-m3 | 100% (16/16) | 0 | 1.000 | [calibration_dev_20261201_181624.json](apps/daava/evals/results/calibration_dev_20261201_181624.json) |
+| test (frozen) | 29 (23 / 6) | exact + bge-m3 | 87.0% (20/23) | 0 | — | [matching_ablation_test_20261201_030409.json](apps/daava/evals/results/matching_ablation_test_20261201_030409.json) |
+| holdout-3 (blind) | 39 (23 / 16) | exact + bge-m3 | 21.7% (5/23) | 0 | 1.000 | [matching_ablation_holdout3_20261201_113119.json](apps/daava/evals/results/matching_ablation_holdout3_20261201_113119.json) |
+| holdout-4 (blind) | 37 (20 / 17) | exact | 15.0% (3/20) | 0 | 1.000 | [matching_ablation_holdout4_20261201_182213.json](apps/daava/evals/results/matching_ablation_holdout4_20261201_182213.json) |
+| holdout-4 (blind) | 37 (20 / 17) | exact + BM25 | 75.0% (15/20) | 0 | 1.000 | same file |
+| holdout-4 (blind) | 37 (20 / 17) | **exact + bge-m3 (default)** | **75.0% (15/20)** | **0** | **1.000** | same file |
 
-## Quickstart & Verification
+**Reading it honestly:** on holdout-4, BM25 ties bge-m3 overall. bge-m3 is better on Hinglish (3/3 vs 2/3) and worse on Devanagari (4/8 vs 5/8). Holdout-3 shows how conservative the abstention policy is on unseen phrasing: few matches, but zero wrong ones. bge-m3 latency on holdout-4: p50 303.4 ms, p95 2664.6 ms (includes cold starts).
 
-### 1. Start Local SIE Server (`$0` Spend)
+### End-to-end pipeline (frozen test split, n = 29, live local SIE)
+
+From [e2e_eval_test_live_20261202_001850.json](apps/daava/evals/results/e2e_eval_test_live_20261202_001850.json) · write-up in [E2E_EVALUATION.md](docs/evals/E2E_EVALUATION.md)
+
+| Metric | Value |
+|---|---|
+| Runtime errors | **0** / 29 · $0.00 |
+| Reply language matches sender | **100%** (29/29) |
+| Amount matches gold | 79.3% (23/29) |
+| Strict status match | 58.6% (17/29) — 6 cases asked a question where gold expected `NEEDS_CLARIFICATION`, 3 month-level requests asked for quantity, 3 Devanagari queries abstained; **0 false payouts** |
+| Guard passed safe replies | 96.6% (28/29) — gliguard flagged one valid Hinglish clarification (0.86) and the fail-closed policy held it |
+| Circular extraction | field F1 1.000 (tp 8, fp 0, fn 0); a planted ungrounded ₹999 slab was flagged `NEEDS_REVIEW` |
+| Adversarial outbound guard | 6/6 attacks blocked, 4/4 benign replies allowed (EN, Hinglish, Devanagari) |
+| Latency | p50 451.3 ms · p95 1444.5 ms (warm) |
+
+### Local models (all on self-hosted SIE, $0)
+
+| Job | Model | Cold / warm | Smoke artifact |
+|---|---|---|---|
+| Embeddings | `BAAI/bge-m3` | 18.34 s / 0.044 s | [sie_smoke_20261130-222712.json](apps/daava/evals/results/sie_smoke_20261130-222712.json) |
+| Span extraction | `urchade/gliner_multi_pii-v1` | 9.50 s / 0.197 s | [sie_smoke_20261130-222731.json](apps/daava/evals/results/sie_smoke_20261130-222731.json) |
+| Transcription | `openai/whisper-large-v3-turbo` | 33.83 s / 6.247 s | [sie_smoke_20261201-115357.json](apps/daava/evals/results/sie_smoke_20261201-115357.json) |
+| Outbound guard | `fastino/gliguard-LLMGuardrails-300M` | 11.19 s / 0.059 s | [sie_smoke_20261201-130607.json](apps/daava/evals/results/sie_smoke_20261201-130607.json) |
+| Reranker (retired) | `Qwen/Qwen3-Reranker-0.6B` | 11.67 s / 0.184 s | [RERANKER_DECISION.md](docs/implementation/decisions/RERANKER_DECISION.md) — same coverage, slower, so off by default |
+| Planner | `qwen3.5:2b` (local Ollama) or scripted | — | [test_agent_live.py](apps/daava/backend/tests/live/test_agent_live.py) |
+| OCR | Tesseract (local CLI) | — | [ingestion/image.py](apps/daava/backend/ingestion/image.py) |
+
+## 🚀 Quickstart
+
+**Requirements:** Python 3.12, [`uv`](https://docs.astral.sh/uv/), and the self-hosted SIE server (`sie-server` 0.11.1). Tesseract is optional (image OCR). No API keys or paid services are needed.
+
+**1. Start the local SIE server** (127.0.0.1:8090, private model cache, disk-cache eviction off)
 
 ```bash
 ./start_sie_local.sh
 ```
 
-Verifies `127.0.0.1:8090` with offline Hub caching inside `.sie-local/hf-cache`.
-
-### 2. Run Offline Test Gate & Secret Scan
+**2. Run the offline quality gate** (starter-kit tests, Daava offline suite, secret scan)
 
 ```bash
 ./scripts/check.sh
 ```
 
-Runs `starter_kit` tests (`29 passed`), `apps/daava` offline suite (`554 passed`, `16` live tests deselected), and [secret_scan.py](scripts/secret_scan.py) (`468 files, 0 findings`).
-
-### 3. Run Live Local SIE Tests, Vertical Slice, or E2E Harness
+**3. Launch the API and approval console** at http://127.0.0.1:8000
 
 ```bash
-cd apps/daava
-uv run pytest -m live_local -v
-uv run python scripts/demo_vertical_slice.py
-uv run python evals/run_evals.py --split test
+PYTHONPATH=.:starter_kit SIE_BASE_URL=http://127.0.0.1:8090 DAAVA_ENV=development uv run --project apps/daava uvicorn apps.daava.backend.api.app:create_app --factory --host 127.0.0.1 --port 8000
 ```
 
-### 4. Launch the FastAPI Server & Approval Console (`http://127.0.0.1:8000`)
+Then click **Replay 5 Demo Cases** in the console.
 
-Ensure `SIE_BASE_URL=http://127.0.0.1:8090` is set in `apps/daava/backend/.env` or passed explicitly (`Settings` rejects non-local SIE URLs when `SIE_BUDGET_USD=0`):
+**4. Live checks and evaluations** (need the SIE server)
 
 ```bash
-PYTHONPATH=.:starter_kit SIE_BASE_URL=http://127.0.0.1:8090 \
-  uv run --project apps/daava uvicorn apps.daava.backend.api.app:create_app --factory --host 127.0.0.1 --port 8000
+cd apps/daava && uv run pytest -m live_local -v
 ```
 
----
+```bash
+cd apps/daava && uv run python evals/run_evals.py --split test
+```
 
-## HTTP API & Console Surface
+## 🔌 HTTP API
 
 | Endpoint | Method | Purpose |
 |---|---|---|
-| `/` | `GET` | Single-file HTML Approval Console, Trace Timeline & Document Workbench ([index.html](apps/daava/frontend/src/index.html)) |
-| `/meta`, `/schemas` | `GET` | Runtime config, SQLite audit chain status, masked party catalog, and exported JSON Schemas |
-| `/webhooks/kapso`, `/jobs`, `/jobs/{id}` | `POST`, `GET` | Signed (`HMAC-SHA256`) idempotent Kapso ingestion with async `202` SQLite worker queue |
-| `/claims`, `/claims/{id}`, `/claims/{id}/trace` | `GET` | Claims list, schema-validated `ClaimDossier` + explanations, and PII-redacted trace JSON export |
-| `/claims/{id}/approve`, `/claims/{id}/reject` | `POST` | Named human approval (`APR-xxxx`) or mandatory-reason rejection updating the hash-chained audit table |
-| `/runs/distributor` | `POST` | Month-end ERP ledger discovery run for a `(party_id, sku)` pair |
-| `/circulars/extract`, `/ledger/import`, `/claims/ocr` | `POST` | Raw PDF circular extraction + verifier, line-numbered CSV validation, and local Tesseract image OCR |
-| `/agent/plan` | `POST` | Runs registered tool workflow under `scripted` or local Ollama (`qwen3.5:2b`) planner + `5` verifiers |
-| `/outbox`, `/activity`, `/audit` | `GET` | Dry-run/guard-held messages, redacted activity feed, and SQLite SHA-256 hash-chain verification |
-| `/demo/reset`, `/demo/replay`, `/demo/message` | `POST` | Repeatable synthetic demo controls (disabled outside `DAAVA_ENV=development`) |
-
----
+| `/` | GET | Approval console, trace timeline and Document & Agent Workbench |
+| `/webhooks/kapso`, `/jobs/{id}` | POST, GET | Signed, idempotent Kapso intake with an async job queue |
+| `/claims`, `/claims/{id}`, `/claims/{id}/trace` | GET | Claims, schema-valid `ClaimDossier` with explanations, PII-redacted trace export |
+| `/claims/{id}/approve`, `/claims/{id}/reject` | POST | Named human approval or rejection with a mandatory reason |
+| `/runs/distributor` | POST | Month-end ERP ledger run for a party and SKU |
+| `/circulars/extract`, `/ledger/import`, `/claims/ocr` | POST | Circular extraction + verifier, ledger CSV validation, local OCR |
+| `/agent/plan` | POST | Tool workflow under the scripted or local Ollama planner with 5 verifiers |
+| `/outbox`, `/activity`, `/audit` | GET | Dry-run / held messages, activity feed, audit-chain verification |
+| `/meta`, `/schemas` | GET | Runtime config and exported JSON Schemas |
+| `/demo/reset`, `/demo/replay`, `/demo/message` | POST | Synthetic demo controls (only when `DAAVA_ENV=development`) |
 
 <a id="what-already-exists"></a>
 ## What Already Exists
 
-Closest existing product: **VipraTech Claim Recovery for Distributors** ([https://vipratech.in/use-cases/distributor-claim-recovery/](https://vipratech.in/use-cases/distributor-claim-recovery/), accessed 2026-12-01), alongside brand-side suites VipraTech Scheme Claims Settlement, Bizom TPM, BeatRoute DMS, and FieldAssist FAi DMS Agent. Full source links and citations are documented in [COMPETITOR_STATEMENT.md](docs/implementation/COMPETITOR_STATEMENT.md) and [12_SOURCE_REGISTER.md](research/pre_december_5/12_SOURCE_REGISTER.md).
+The closest existing product is **VipraTech Claim Recovery for Distributors** — https://vipratech.in/use-cases/distributor-claim-recovery/ (accessed 2026-12-01). It works from Tally exports, claim sheets and credit notes. Brand-side suites (VipraTech Scheme Claims Settlement, Bizom TPM, BeatRoute DMS, FieldAssist FAi DMS Agent) cover the principal's side. Sources: [COMPETITOR_STATEMENT.md](docs/implementation/COMPETITOR_STATEMENT.md), [12_SOURCE_REGISTER.md](research/pre_december_5/12_SOURCE_REGISTER.md).
 
-What Daava specifically handles beyond existing documented distributor/DMS trackers:
-1. Unstructured multilingual field intake across Hinglish WhatsApp text, Devanagari voice notes, PDFs, and scanned invoice images rather than requiring structured ERP sheets upfront.
-2. Calibrated cross-script SKU matching (`bge-m3`) and deterministic scheme tie-breaking that abstain with a targeted clarification question instead of guessing.
-3. Pre-submission slab entitlement calculation (`Decimal`) with partial-bill holds and SQLite duplicate blocking before raising a claim on a principal.
-4. Two-stage fail-closed outbound guardrails (`gliguard-300M` + deterministic number/PII checks) paired with version-bound human approvals.
+What Daava adds on the distributor side:
 
----
+1. Intake of unstructured, multilingual field messages — Hinglish texts, Devanagari voice notes, PDFs and invoice photos — not only structured ERP sheets.
+2. Calibrated cross-script product matching that asks a targeted question instead of guessing.
+3. Pre-submission slab calculation in `Decimal`, with rule holds and duplicate blocking before a claim reaches the principal.
+4. A two-stage fail-closed outbound guard and version-bound human approvals with a hash-chained audit log.
 
-## Honest Limitations
+## ⚠️ Honest limitations
 
-- **Devanagari blind recall (`4/8` matched on `holdout4`):** Blind Devanagari queries remain conservative (`0` wrong guesses, remaining `4/8` routed cleanly to clarification).
-- **Synthetic TTS voice accent edge (`case2_gupta_hindi.ogg`):** Offline macOS TTS audio renders `"पैंतीस पेटी"` as `"पैंटीस पेटी"` in `whisper-large-v3-turbo`, causing Daava to ask for quantity confirmation rather than guessing.
-- **English-centric guard false positive:** `gliguard-LLMGuardrails-300M` blocked one valid Hinglish clarification template (`0.86` unsafe score) during frozen `test` evaluation; the fail-closed policy honored the hold safely.
-- **In-process background worker & dry-run messaging:** [webhooks.py](apps/daava/backend/api/webhooks.py) uses an in-process SQLite queue thread, and [outbox.py](apps/daava/backend/messaging/outbox.py) intentionally disables live WhatsApp transmission (`DryRunOutbox`; `live_send` raises `LiveSendDisabled`).
+- **Synthetic data only.** Every party, invoice, circular and message is fictional; the evaluation sets are small (25–39 messages). Results show designed behaviour on these sets, not production accuracy.
+- **Devanagari recall is conservative.** 4/8 blind Devanagari queries matched on holdout-4; the other 4 abstained (0 wrong).
+- **Guard false positive.** gliguard flagged one valid Hinglish clarification during the test split; the fail-closed policy held it rather than sending.
+- **Voice path.** Whisper transcription runs locally, but the demo replay uses the Kapso-provided transcript in the webhook payload. Synthetic TTS audio can mis-transcribe "पैंतीस" as "पैंटीस", which makes Daava ask for the quantity.
+- **No live messaging.** The outbox is dry-run by design; `live_send` raises `LiveSendDisabled`. The Kapso integration is exercised with signed mock payloads, not a production number.
+- **In-process worker.** The webhook queue is an in-process SQLite worker, suitable for a demo, not for horizontal scale.
+- **Known citation gap.** The R-102 slab citation quotes the first slab line of the circular rather than the applied slab line.
 
----
-
-## Repository Structure
+## 🗂 Repository structure
 
 ```text
 .
 ├── apps/daava/
 │   ├── backend/
-│   │   ├── agent/          # Typed tools, 5 deterministic verifiers, Ollama + Scripted planner
-│   │   ├── api/            # FastAPI routes, async Kapso webhook queue, demo controls
-│   │   ├── engine/         # Pipeline orchestrator, multilingual explanations, PII-redacted traces
-│   │   ├── extraction/     # Circular field extractor & grounded span verifier
-│   │   ├── ingestion/      # PDF spans, local Whisper voice, Tesseract image OCR, Decimal ledger CSV
-│   │   ├── matching/       # Exact + BM25 + bge-m3 entity index, abstention, scheme resolver
-│   │   ├── messaging/      # Two-stage guard, templates, Kapso HTTPS media client, DryRunOutbox
-│   │   ├── models/         # Money/Quantity, Scheme, ERP, Claim state machine, Pydantic JSON Schemas
-│   │   ├── rules/          # R-101..R-106 deterministic rule engine
-│   │   ├── store/          # SQLite persistence & immutable hash-chained audit log
-│   │   └── tests/          # Offline & live_local pytest suites
-│   ├── data/               # Synthetic catalogs, circular PDF + truth, ledgers, dev/test/holdout splits
-│   ├── evals/              # Unified evaluation harness & recorded JSON artifacts
-│   ├── frontend/src/       # Single-file Approval Console & Document Workbench
-│   └── schemas/            # Exported Draft-2020 JSON Schemas
-├── docs/                   # Architecture, competition brief, eval reports, backlog, security audit
-├── scripts/                # check.sh quality gate & repository secret_scan.py
-└── starter_kit/            # Base agent/tool/telemetry/Indian-ID/mock utilities
+│   │   ├── agent/        # typed tools, 5 deterministic verifiers, Ollama + scripted planner
+│   │   ├── api/          # FastAPI routes, Kapso webhook queue, demo controls
+│   │   ├── engine/       # pipeline orchestrator, multilingual explanations, redacted traces
+│   │   ├── extraction/   # circular field extractor and grounded span verifier
+│   │   ├── ingestion/    # PDF spans, Whisper voice, Tesseract OCR, Decimal ledger CSV
+│   │   ├── matching/     # exact + BM25 + bge-m3 index, abstention, scheme resolver
+│   │   ├── messaging/    # two-stage guard, templates, dry-run outbox
+│   │   ├── models/       # Money / Quantity, Scheme, ERP, claim state machine
+│   │   ├── rules/        # R-101…R-105 deterministic rule engine
+│   │   ├── store/        # SQLite persistence and hash-chained audit log
+│   │   └── tests/        # offline and live_local pytest suites
+│   ├── data/             # synthetic catalogue, circular PDF, ledgers, dev/test/holdout splits
+│   ├── evals/            # evaluation harness and recorded JSON results
+│   ├── frontend/src/     # single-file approval console
+│   └── schemas/          # exported JSON Schemas
+├── docs/                 # architecture, competition brief, eval reports, README figures
+├── scripts/              # check.sh quality gate, secret_scan.py
+└── starter_kit/          # base agent, telemetry, Indian-ID and mock utilities
 ```
+
+More engineering detail: [apps/daava/README.md](apps/daava/README.md) · official brief: [OFFICIAL_PROBLEM_STATEMENTS.md](docs/competition/OFFICIAL_PROBLEM_STATEMENTS.md) · figure sources: [docs/assets/readme/src/](docs/assets/readme/src/) (`node docs/assets/readme/src/render.mjs`).

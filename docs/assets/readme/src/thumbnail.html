@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Daava YouTube thumbnail</title>
+<!-- Render: node docs/assets/readme/src/render.mjs docs/assets/readme/src/thumbnail.html <outDir>  (2560x1440, downscale to 1280x720) -->
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #333; font-family: -apple-system, "SF Pro Display", "Helvetica Neue", Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+  .board { position: relative; width: 1280px; height: 720px; overflow: hidden;
+    background: radial-gradient(1200px 700px at 85% 40%, #1f3b2d 0%, #141613 55%, #0e0f0d 100%); color: #fff; }
+  .grid { position: absolute; inset: 0; background-image: radial-gradient(rgba(255,255,255,.07) 1px, transparent 1px); background-size: 24px 24px; }
+  .abs { position: absolute; }
+  .shot { left: 610px; top: 118px; width: 760px; border-radius: 18px; overflow: hidden; background: #fff;
+    box-shadow: 0 40px 90px rgba(0,0,0,.55), 0 0 0 1.5px rgba(255,255,255,.12); transform: rotate(-2.5deg); }
+  .shot .bar { height: 30px; background: #efede6; display: flex; align-items: center; gap: 7px; padding-left: 14px; }
+  .shot .bar i { width: 11px; height: 11px; border-radius: 50%; display: block; }
+  .shot img { display: block; width: 760px; }
+  .bubble { left: 520px; top: 66px; background: #dcf8c6; color: #111b21; border-radius: 22px 22px 22px 6px; padding: 18px 24px;
+    font-size: 30px; font-weight: 600; box-shadow: 0 18px 40px rgba(0,0,0,.45); transform: rotate(-3deg); }
+  .bubble small { display: block; font-size: 16px; font-weight: 600; color: #4a6b57; margin-bottom: 4px; letter-spacing: .02em; }
+  .result { left: 820px; top: 486px; background: #0f5132; border: 2px solid #3fae74; border-radius: 22px; padding: 18px 26px;
+    box-shadow: 0 24px 50px rgba(0,0,0,.5); transform: rotate(-2deg); }
+  .result .amt { font-size: 58px; font-weight: 850; letter-spacing: -.02em; line-height: 1; }
+  .result .lbl { font-size: 21px; font-weight: 700; color: #bfe8d0; margin-top: 8px; }
+  .arrow { left: 1065px; top: 395px; font-size: 64px; color: #7ee2a8; font-weight: 900; transform: rotate(95deg); text-shadow: 0 6px 20px rgba(0,0,0,.6); }
+  .logo { left: 56px; top: 52px; display: flex; align-items: center; gap: 14px; }
+  .logo .m { width: 54px; height: 54px; border-radius: 14px; background: #fff; color: #141613; display: grid; place-items: center; font-weight: 900; font-size: 30px; }
+  .logo .t { font-size: 40px; font-weight: 850; letter-spacing: -.02em; }
+  .h1 { left: 56px; top: 150px; width: 560px; font-size: 76px; line-height: .98; font-weight: 900; letter-spacing: -.035em; }
+  .h1 .g { color: #7ee2a8; }
+  .sub { left: 58px; top: 482px; width: 520px; font-size: 26px; line-height: 1.3; color: #d6d4cc; font-weight: 600; }
+  .chips { left: 56px; top: 600px; display: flex; gap: 10px; flex-wrap: wrap; width: 640px; }
+  .chip { font-size: 19px; font-weight: 800; padding: 9px 15px; border-radius: 999px; background: rgba(255,255,255,.1); border: 1.5px solid rgba(255,255,255,.22); }
+  .chip.g { background: #7ee2a8; color: #0e2a1b; border-color: #7ee2a8; }
+</style>
+</head>
+<body>
+<section class="board" id="thumbnail">
+  <div class="grid"></div>
+  <div class="abs shot">
+    <div class="bar"><i style="background:#e5534b"></i><i style="background:#e8b339"></i><i style="background:#4fb35a"></i></div>
+    <img src="../screenshot-console.jpg">
+  </div>
+  <div class="abs bubble"><small>WhatsApp · Hinglish</small>“crunchy bites bada pack, 60 peti”</div>
+  <div class="abs result"><div class="amt">₹1,200</div><div class="lbl">claim ready · waits for a human</div></div>
+
+  <div class="abs logo"><div class="m">D</div><div class="t">Daava</div></div>
+  <div class="abs h1">Messy WhatsApp <span class="g">→</span> <span class="g">claim</span> ready to approve</div>
+  <div class="abs sub">An AI agent for Indian FMCG distributors. Rules in code, a person signs off.</div>
+  <div class="abs chips">
+    <span class="chip">Hinglish</span><span class="chip">Hindi voice</span><span class="chip">PDF</span><span class="chip">ERP</span>
+    <span class="chip g">Local SIE · $0</span>
+  </div>
+</section>
+</body>
+</html>

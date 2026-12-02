@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Daava README figures</title>
+<!-- Source for the README figures. Render with: node docs/assets/readme/src/render.mjs -->
+<style>
+  :root {
+    --bg: #f6f5f0; --card: #ffffff; --ink: #181816; --muted: #65635c; --line: #e4e1d8;
+    --accent: #0f5132; --accent-2: #16804c; --accent-bg: #e7f3ec;
+    --amber: #92400e; --amber-bg: #fef3c7; --blue: #1e40af; --blue-bg: #e0e7ff;
+    --red: #991b1b; --red-bg: #fee2e2; --dark: #181816;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #ddd; font-family: -apple-system, "SF Pro Text", "Helvetica Neue", Arial, sans-serif; color: var(--ink);
+         -webkit-font-smoothing: antialiased; }
+  .board { position: relative; background: var(--bg); overflow: hidden; margin: 0 0 40px 0; }
+  .board::before { content: ""; position: absolute; inset: 0;
+    background-image: radial-gradient(#d9d6cc 1px, transparent 1px); background-size: 22px 22px; opacity: .55; }
+  .abs { position: absolute; }
+  .eyebrow { font-size: 15px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+  .title { font-size: 40px; font-weight: 750; letter-spacing: -.02em; }
+  .sub { font-size: 19px; color: var(--muted); line-height: 1.45; }
+  .card { position: absolute; background: var(--card); border: 1.5px solid var(--line); border-radius: 18px;
+          box-shadow: 0 10px 30px rgba(24,24,22,.06), 0 2px 6px rgba(24,24,22,.04); padding: 18px 20px; }
+  .card h4 { font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); font-weight: 700; margin-bottom: 6px; }
+  .card h3 { font-size: 21px; font-weight: 700; letter-spacing: -.01em; margin-bottom: 6px; }
+  .card p { font-size: 15px; color: var(--muted); line-height: 1.42; }
+  .card.dark { background: var(--dark); border-color: var(--dark); color: #fff; }
+  .card.dark h4, .card.dark p { color: #b9b7ae; }
+  .card.green { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .card.green h4, .card.green p { color: #cfe8db; }
+  .card.soft { background: var(--accent-bg); border-color: #c4e2d1; }
+  .pill { display: inline-block; font: 600 12.5px/1 "SF Mono", ui-monospace, Menlo, monospace; padding: 6px 9px; border-radius: 8px;
+          background: #f1efe8; border: 1px solid var(--line); color: var(--ink); margin: 6px 4px 0 0; }
+  .dark .pill { background: #2a2a27; border-color: #3a3a36; color: #e9e7df; }
+  .green .pill { background: #136440; border-color: #1d7a50; color: #e8f6ee; }
+  .tag { display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: .04em; padding: 5px 9px; border-radius: 999px; }
+  .t-green { background: var(--accent-bg); color: var(--accent); border: 1px solid #bfdfcc; }
+  .t-amber { background: var(--amber-bg); color: var(--amber); border: 1px solid #f6d98a; }
+  .t-blue { background: var(--blue-bg); color: var(--blue); border: 1px solid #c7d2fe; }
+  .t-red { background: var(--red-bg); color: var(--red); border: 1px solid #fecaca; }
+  .t-gray { background: #efede6; color: #4a4943; border: 1px solid var(--line); }
+  .mono { font-family: "SF Mono", ui-monospace, Menlo, monospace; }
+  svg.wires { position: absolute; inset: 0; pointer-events: none; }
+  svg text { font-family: -apple-system, "SF Pro Text", "Helvetica Neue", Arial, sans-serif; }
+  .logo { width: 58px; height: 58px; border-radius: 15px; background: var(--dark); color: #fff; display: grid; place-items: center;
+          font-weight: 800; font-size: 30px; }
+  .foot { position: absolute; left: 60px; bottom: 26px; font-size: 13.5px; color: var(--muted); }
+</style>
+</head>
+<body>
+
+<!-- ============================================================ HERO 1600x660 -->
+<section class="board" id="hero" style="width:1600px;height:660px">
+  <div class="abs" style="left:70px;top:72px;display:flex;align-items:center;gap:18px">
+    <div class="logo">D</div>
+    <div style="font-size:54px;font-weight:800;letter-spacing:-.03em">Daava</div>
+  </div>
+  <div class="abs eyebrow" style="left:72px;top:164px">Trade-entitlement recovery · Indian FMCG distributors</div>
+  <div class="abs" style="left:70px;top:198px;width:640px;font-size:35px;font-weight:750;letter-spacing:-.02em;line-height:1.16">
+    From messy WhatsApp, voice notes and ledgers to a claim a person can approve.
+  </div>
+  <div class="abs sub" style="left:72px;top:345px;width:620px">
+    Reads Hinglish texts, Hindi voice notes, PDFs and ERP exports, matches what people wrote to the catalogue,
+    checks the scheme rules in deterministic code, and holds every rupee for a named approver.
+  </div>
+  <div class="abs" style="left:70px;top:470px;width:660px;display:flex;flex-wrap:wrap;gap:10px">
+    <span class="tag t-green">Self-hosted Superlinked SIE</span>
+    <span class="tag t-gray">bge-m3 · GLiNER · gliguard · Whisper</span>
+    <span class="tag t-gray">Decimal rules R-101…R-105</span>
+    <span class="tag t-amber">Human approval before money</span>
+    <span class="tag t-gray">Hash-chained audit log</span>
+    <span class="tag t-green">$0 inference · runs locally</span>
+  </div>
+  <div class="abs" style="left:770px;top:76px;width:770px;height:504px;border-radius:16px;overflow:hidden;background:#fff;
+       border:1.5px solid var(--line);box-shadow:0 30px 70px rgba(24,24,22,.16),0 6px 16px rgba(24,24,22,.08)">
+    <div style="height:34px;background:#efede6;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px;padding-left:14px">
+      <i style="width:11px;height:11px;border-radius:50%;background:#e5534b"></i><i style="width:11px;height:11px;border-radius:50%;background:#e8b339"></i>
+      <i style="width:11px;height:11px;border-radius:50%;background:#4fb35a"></i>
+      <span class="mono" style="margin-left:16px;font-size:12px;color:var(--muted)">127.0.0.1:8000 · Daava approval console (real capture)</span>
+    </div>
+    <img src="../screenshot-console.jpg" style="width:770px;display:block">
+  </div>
+  <div class="foot" style="left:72px">Infer-a-Thon 2026 · Track 1: Agentic Businesses in India · all data shown is synthetic</div>
+</section>
+
+<!-- ============================================================ ARCHITECTURE 1600x1060 -->
+<section class="board" id="architecture" style="width:1600px;height:1060px">
+  <div class="abs eyebrow" style="left:60px;top:50px">System architecture</div>
+  <div class="abs title" style="left:60px;top:78px">Models read and match. Code decides the money. A person approves.</div>
+
+  <div class="abs eyebrow" style="left:60px;top:170px">1 · Inputs</div>
+  <div class="abs eyebrow" style="left:330px;top:170px">2 · Ingestion</div>
+  <div class="abs eyebrow" style="left:620px;top:170px">3 · Perception (local SIE)</div>
+  <div class="abs eyebrow" style="left:960px;top:170px">4 · Decide</div>
+  <div class="abs eyebrow" style="left:1290px;top:170px">5 · Act safely</div>
+
+  <div class="card" style="left:60px;top:205px;width:220px;height:82px"><h3 style="font-size:17px">WhatsApp text</h3><p>Hinglish · English</p></div>
+  <div class="card" style="left:60px;top:307px;width:220px;height:82px"><h3 style="font-size:17px">Voice note</h3><p>Hindi · Devanagari</p></div>
+  <div class="card" style="left:60px;top:409px;width:220px;height:82px"><h3 style="font-size:17px">PDF</h3><p>Scheme circular · invoice</p></div>
+  <div class="card" style="left:60px;top:511px;width:220px;height:82px"><h3 style="font-size:17px">Photo</h3><p>Receipt / invoice image</p></div>
+  <div class="card" style="left:60px;top:613px;width:220px;height:82px"><h3 style="font-size:17px">ERP ledger CSV</h3><p>Month-end billing export</p></div>
+
+  <div class="card" style="left:330px;top:205px;width:240px;height:180px">
+    <h4>Kapso webhook</h4><h3 style="font-size:18px">Signed, idempotent intake</h3>
+    <p>HMAC-SHA256 check, idempotency key, async SQLite job queue (202)</p>
+  </div>
+  <div class="card" style="left:330px;top:405px;width:240px;height:290px">
+    <h4>Normalisers</h4><h3 style="font-size:18px">Text, spans, rows</h3>
+    <p>Page-aware PDF text · Tesseract OCR · line-numbered Decimal CSV · voice → transcript</p>
+    <span class="pill">pdf.py</span><span class="pill">image.py</span><span class="pill">ledger_csv.py</span><span class="pill">voice.py</span>
+  </div>
+
+  <div class="card dark" style="left:620px;top:205px;width:290px;height:490px">
+    <h4>Superlinked SIE · 127.0.0.1:8090</h4>
+    <h3 style="font-size:20px">Specialist models, self-hosted</h3>
+    <p style="margin-bottom:10px"><code>remote="forbid"</code>, every call checked for <code>served_by=local</code>, $0.00 credits</p>
+    <div style="border-top:1px solid #34342f;padding-top:10px;margin-top:6px">
+      <p style="color:#fff;font-weight:600">extract</p><span class="pill">urchade/gliner_multi_pii-v1</span>
+      <p style="color:#fff;font-weight:600;margin-top:12px">encode</p><span class="pill">BAAI/bge-m3</span>
+      <p style="color:#fff;font-weight:600;margin-top:12px">transcribe</p><span class="pill">whisper-large-v3-turbo</span>
+      <p style="color:#fff;font-weight:600;margin-top:12px">guard</p><span class="pill">gliguard-LLMGuardrails-300M</span>
+    </div>
+  </div>
+
+  <div class="card" style="left:960px;top:205px;width:280px;height:220px">
+    <h4>Matcher</h4><h3 style="font-size:18px">Messy name → catalogue SKU</h3>
+    <p>Exact alias + bge-m3 cosine + pack-size cue. Low score or thin top-2 margin ⇒ <b style="color:var(--blue)">ask, don't guess</b>.</p>
+    <span class="pill">min_sim 0.78</span><span class="pill">margin 0.145</span>
+  </div>
+  <div class="card" style="left:960px;top:445px;width:280px;height:250px">
+    <h4>Rules engine</h4><h3 style="font-size:18px">Deterministic Decimal rules</h3>
+    <p>Dates · eligibility · slab rate · duplicates &amp; prior credits · ledger reconciliation. Each result cites its evidence.</p>
+    <span class="pill">R-101</span><span class="pill">R-102</span><span class="pill">R-103</span><span class="pill">R-104</span><span class="pill">R-105</span>
+  </div>
+
+  <div class="card soft" style="left:1290px;top:205px;width:250px;height:150px">
+    <h4>Claim dossier</h4><h3 style="font-size:18px">Structured JSON</h3>
+    <p>Lines, evidence quotes, EN / hi-Latn / hi-Deva explanations</p>
+  </div>
+  <div class="card green" style="left:1290px;top:375px;width:250px;height:160px">
+    <h4>Human approval gate</h4><h3 style="font-size:18px">Named approver</h3>
+    <p>Accountant · SENIOR at ≥ ₹25,000 · bound to the dossier version</p>
+  </div>
+  <div class="card" style="left:1290px;top:555px;width:250px;height:140px">
+    <h4>Outbound guard</h4><h3 style="font-size:18px">Fail-closed, two stage</h3>
+    <p>gliguard + amount / PII checks on every reply</p>
+  </div>
+
+  <div class="card" style="left:60px;top:750px;width:1480px;height:92px;display:flex;align-items:center;gap:26px">
+    <div><h4>Persistence</h4><h3 style="font-size:18px;margin:0">SQLite store + SHA-256 hash-chained audit log</h3></div>
+    <p style="flex:1">Every transition (pipeline or human) is appended with its actor, reason and the previous hash; the console shows the chain as verified.</p>
+    <span class="tag t-green">Audit verified</span>
+  </div>
+  <div class="card" style="left:60px;top:870px;width:720px;height:120px">
+    <h4>Reply channel</h4><h3 style="font-size:18px">Dry-run outbox</h3>
+    <p>Replies in the sender's language. Live WhatsApp send is disabled by design; blocked messages are held, never sent.</p>
+  </div>
+  <div class="card" style="left:820px;top:870px;width:720px;height:120px">
+    <h4>Operator surface</h4><h3 style="font-size:18px">FastAPI + approval console</h3>
+    <p>Claims, evidence, trace export, Document &amp; Agent Workbench, local Ollama or scripted planner with 5 verifiers.</p>
+  </div>
+
+  <svg class="wires" width="1600" height="1060">
+    <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#8b887e"/></marker></defs>
+    <g stroke="#8b887e" stroke-width="2" fill="none" marker-end="url(#ah)">
+      <path d="M280 246 C305 246 305 285 328 285"/>
+      <path d="M280 348 C305 348 305 305 328 305"/>
+      <path d="M280 450 C305 450 305 520 328 520"/>
+      <path d="M280 552 L328 552"/>
+      <path d="M280 654 C305 654 305 585 328 585"/>
+      <path d="M450 385 L450 403"/>
+      <path d="M570 550 C595 550 595 450 618 450"/>
+      <path d="M910 315 L958 315"/>
+      <path d="M1100 425 L1100 443"/>
+      <path d="M1240 300 C1265 300 1265 270 1288 270"/>
+      <path d="M1240 570 C1268 570 1262 295 1288 295"/>
+      <path d="M1415 355 L1415 373"/>
+      <path d="M1415 535 L1415 553"/>
+      <path d="M1415 695 L1415 748"/>
+      <path d="M1415 842 L1415 868"/>
+    </g>
+  </svg>
+  <div class="foot">Source: apps/daava/backend · all inference on the local SIE server, $0 spend</div>
+</section>
+
+<!-- ============================================================ WORKFLOW 1600x1000 -->
+<section class="board" id="workflow" style="width:1600px;height:1000px">
+  <div class="abs eyebrow" style="left:60px;top:50px">One message, end to end</div>
+  <div class="abs title" style="left:60px;top:78px">"crunchy bites bada pack, 60 peti" → ₹1,200, waiting for approval</div>
+  <div class="abs" style="left:60px;top:170px;height:150px;display:flex;align-items:center"><span class="tag t-gray">Distributor (WhatsApp)</span></div>
+  <div class="abs" style="left:60px;top:320px;height:150px;display:flex;align-items:center"><span class="tag t-gray">Daava pipeline</span></div>
+  <div class="abs" style="left:60px;top:470px;height:150px;display:flex;align-items:center"><span class="tag t-gray" style="background:#181816;color:#fff;border-color:#181816">Local SIE</span></div>
+  <div class="abs" style="left:60px;top:620px;height:150px;display:flex;align-items:center"><span class="tag t-gray">Rules + store</span></div>
+  <div class="abs" style="left:60px;top:770px;height:150px;display:flex;align-items:center"><span class="tag t-green">Approver</span></div>
+  <div class="abs" style="left:260px;top:320px;width:1280px;border-top:1.5px dashed #d6d2c6"></div>
+  <div class="abs" style="left:260px;top:470px;width:1280px;border-top:1.5px dashed #d6d2c6"></div>
+  <div class="abs" style="left:260px;top:620px;width:1280px;border-top:1.5px dashed #d6d2c6"></div>
+  <div class="abs" style="left:260px;top:770px;width:1280px;border-top:1.5px dashed #d6d2c6"></div>
+  <div class="card " style="left:300px;top:185px;width:260px;height:120px"><h4>1 · Message</h4><p><span style="color:var(--ink)">“Namaste bhaiya, Sharma Kirana se… crunchy bites bada pack 60 peti…”</span></p></div>
+  <div class="card " style="left:300px;top:335px;width:260px;height:120px"><h4>2 · Webhook</h4><p>HMAC verified, deduped, queued; language detected <b class="mono">hi-Latn</b></p></div>
+  <div class="card dark" style="left:590px;top:485px;width:260px;height:120px"><h4>3 · Extract</h4><p>GLiNER spans: shop, product, quantity → typed fields</p></div>
+  <div class="card dark" style="left:880px;top:485px;width:260px;height:120px"><h4>4 · Match</h4><p>exact alias + bge-m3 → <b class="mono" style="color:#fff">KF-CB-200</b> (1.0 vs 0.864)</p></div>
+  <div class="card " style="left:880px;top:635px;width:260px;height:120px"><h4>5 · Rules</h4><p>R-101…R-105 pass · 60 × ₹20 = <b style="color:var(--ink)">₹1,200</b></p></div>
+  <div class="card soft" style="left:1170px;top:635px;width:260px;height:120px"><h4>6 · Dossier</h4><p>PENDING_APPROVAL · evidence + EN / hi-Latn explanation</p></div>
+  <div class="card dark" style="left:1170px;top:485px;width:260px;height:120px"><h4>7 · Guard</h4><p>gliguard + deterministic checks → <b style="color:#86efac">SAFE</b></p></div>
+  <div class="card " style="left:1170px;top:185px;width:260px;height:120px"><h4>8 · Reply (Hinglish)</h4><p><span style="color:var(--ink)">“claim taiyaar hai… approval ke baad hi credit note banega.”</span></p></div>
+  <div class="card green" style="left:1170px;top:785px;width:260px;height:120px"><h4>9 · Approve</h4><p>A named person approves; the audit chain appends the transition</p></div>
+  <svg class="wires" width="1600" height="1000">
+    <defs><marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#8b887e"/></marker></defs>
+    <g stroke="#8b887e" stroke-width="2" fill="none" marker-end="url(#a2)">
+      <path d="M430 305 L430 333"/>
+      <path d="M560 395 C650 395 720 420 720 483"/>
+      <path d="M850 545 L878 545"/>
+      <path d="M1010 605 L1010 633"/>
+      <path d="M1140 695 L1168 695"/>
+      <path d="M1300 635 L1300 607"/>
+      <path d="M1300 485 L1300 307"/>
+      <path d="M1300 755 L1300 783"/>
+    </g>
+  </svg>
+  <div class="abs" style="left:1450px;top:860px;width:120px;font-size:13px;color:var(--muted);line-height:1.4">money stays locked until step 9</div>
+  <div class="foot">Real values from demo case 1 (Sharma Kirana Store), replayed on the local SIE server</div>
+</section>
+
+<!-- ============================================================ LIFECYCLE 1600x700 -->
+<section class="board" id="lifecycle" style="width:1600px;height:700px">
+  <div class="abs eyebrow" style="left:60px;top:50px">Claim lifecycle</div>
+  <div class="abs title" style="left:60px;top:78px">Only a person can move money to APPROVED or REJECTED</div>
+  <div class="abs sub" style="left:60px;top:136px">State machine from <span class="mono">apps/daava/backend/models/claim.py</span> · illegal transitions raise · human-only states in green</div>
+
+  <div class="card" style="left:70px;top:330px;width:190px;height:84px;text-align:center"><h3 style="font-size:19px;margin-top:6px">DRAFT</h3><p>pipeline evaluates</p></div>
+  <div class="card" style="left:410px;top:210px;width:250px;height:84px;text-align:center;border-color:#c7d2fe;background:#f3f5ff"><h3 style="font-size:19px;margin-top:6px;color:var(--blue)">NEEDS_CLARIFICATION</h3><p>asks the sender</p></div>
+  <div class="card" style="left:410px;top:330px;width:250px;height:84px;text-align:center;border-color:#f6d98a;background:#fffbeb"><h3 style="font-size:19px;margin-top:6px;color:var(--amber)">ON_HOLD</h3><p>rule failed, money held</p></div>
+  <div class="card" style="left:410px;top:450px;width:250px;height:84px;text-align:center"><h3 style="font-size:19px;margin-top:6px">PENDING_APPROVAL</h3><p>money locked</p></div>
+  <div class="card" style="left:410px;top:570px;width:250px;height:84px;text-align:center;background:#f4f3ee"><h3 style="font-size:19px;margin-top:6px;color:#4a4943">NO_ENTITLEMENT</h3><p>nothing eligible · final</p></div>
+  <div class="card green" style="left:820px;top:410px;width:220px;height:84px;text-align:center"><h3 style="font-size:19px;margin-top:6px">APPROVED</h3><p>named approver</p></div>
+  <div class="card" style="left:820px;top:240px;width:220px;height:84px;text-align:center;border-color:#fecaca;background:#fff5f5"><h3 style="font-size:19px;margin-top:6px;color:var(--red)">REJECTED</h3><p>human, with reason · final</p></div>
+  <div class="card" style="left:1170px;top:410px;width:220px;height:84px;text-align:center"><h3 style="font-size:19px;margin-top:6px">SUBMITTED</h3><p>to the principal · final</p></div>
+
+  <svg class="wires" width="1600" height="700">
+    <defs><marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#8b887e"/></marker>
+      <marker id="a3g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#16804c"/></marker></defs>
+    <g stroke="#8b887e" stroke-width="2" fill="none" marker-end="url(#a3)">
+      <path d="M260 360 C330 360 340 252 408 252"/>
+      <path d="M260 372 L408 372"/>
+      <path d="M260 384 C330 384 340 492 408 492"/>
+      <path d="M260 396 C320 396 330 612 408 612"/>
+      <path d="M1040 452 L1168 452"/>
+    </g>
+    <g stroke="#8b887e" stroke-width="1.6" fill="none" stroke-dasharray="5 5" marker-end="url(#a3)">
+      <path d="M410 232 C300 200 200 260 170 328"/>
+      <path d="M535 294 L535 328"/>
+      <path d="M410 395 C340 420 300 420 262 404"/>
+      <path d="M930 494 C930 560 700 560 662 520"/>
+    </g>
+    <g stroke="#16804c" stroke-width="2.4" fill="none" marker-end="url(#a3g)">
+      <path d="M660 482 C740 482 750 452 818 452"/>
+      <path d="M660 470 C740 440 760 290 818 285"/>
+      <path d="M660 360 C720 340 760 300 818 296"/>
+    </g>
+    <g font-family="-apple-system" font-size="13" fill="#65635c">
+      <text x="196" y="210">answer arrives → re-evaluate</text>
+      
+      <text x="700" y="578">approval voided by a change → re-approve</text>
+      <text x="1058" y="440">submit</text>
+    </g>
+    <g font-family="-apple-system" font-size="13" fill="#16804c" font-weight="600">
+      <text x="690" y="500">approve</text><text x="742" y="282">reject</text>
+    </g>
+  </svg>
+  <div class="card" style="left:1170px;top:210px;width:370px;height:126px">
+    <h4>Approval tiers</h4>
+    <p><b style="color:var(--ink)">STANDARD</b> below ₹25,000 · <b style="color:var(--ink)">SENIOR</b> at ₹25,000 or more. Approval is bound to the dossier version: any change voids it.</p>
+  </div>
+</section>
+
+<!-- ============================================================ CASES 1600x820 -->
+<section class="board" id="cases" style="width:1600px;height:700px">
+  <div class="abs eyebrow" style="left:60px;top:50px">Five demo cases · synthetic fixtures · live local SIE</div>
+  <div class="abs title" style="left:60px;top:78px">Four input formats, three scripts, every outcome the brief asks for</div>
+  <div id="caserow"></div>
+  <div class="foot">Scheme SCH-KF-2026-11 (fictional Kurkuri Foods): 01–30 Nov 2026 · 20–49 cases ₹15 · 50–99 ₹20 · 100+ ₹25 per case, flat</div>
+</section>
+
+<!-- ============================================================ RESULTS 1600x760 -->
+<section class="board" id="results" style="width:1600px;height:760px">
+  <div class="abs eyebrow" style="left:60px;top:50px">Blind holdout-4 · 37 messages written without seeing the alias list</div>
+  <div class="abs title" style="left:60px;top:78px">Matching coverage by language, with zero wrong matches</div>
+  <div class="abs sub" style="left:60px;top:136px">Coverage = answerable messages matched correctly. Every variant abstained on all 17 must-abstain messages and made 0 wrong matches.</div>
+  <div id="chart" class="abs" style="left:60px;top:200px;width:1480px;height:470px"></div>
+  <div class="foot">Source: apps/daava/evals/results/matching_ablation_holdout4_20261201_182213.json · small synthetic set, not a general accuracy claim</div>
+</section>
+
+<script>
+// ---- cases
+const cases = [
+  ['1', 'WhatsApp text', 'hi-Latn', 'Sharma Kirana Store', '“crunchy bites bada pack 60 peti”',
+   'Matched KF-CB-200 (exact alias, bge-m3 1.0 vs 0.864)', '₹1,200', 'PENDING_APPROVAL', 't-gray'],
+  ['2', 'Voice note', 'hi-Deva', 'Gupta General Store', '“बड़े वाले क्रंची बाइट्स की पैंतीस पेटी”',
+   'Cross-script match; size word picks the 200 g pack (margin 0.098)', '₹525', 'PENDING_APPROVAL', 't-gray'],
+  ['3', 'WhatsApp text', 'hi-Latn', 'Verma Provision Store', '“crunchy bites wala claim daal do, 40 peti”',
+   'Two packs fit → asks “Kaunsa wala?”; reply “200 wala” resolves it', '₹600', 'NEEDS_CLARIFICATION → resolved', 't-blue'],
+  ['4', 'Text + invoice PDF', 'en', 'Agarwal Traders', 'Invoice NTL/26-27/1290 dated 01 Dec 2026',
+   'R-101_DATE_EXPIRED: scheme ended 30 Nov 2026', '₹1,000 held', 'ON_HOLD', 't-amber'],
+  ['5', 'ERP ledger CSV', 'run', 'Jain Super Bazaar', 'Month-end run, 12 in-window invoices',
+   '1,800 cases at the ₹25 slab; ≥ ₹25,000 ⇒ SENIOR approver', '₹45,000', 'PENDING_APPROVAL · SENIOR', 't-green'],
+];
+const row = document.getElementById('caserow');
+cases.forEach((c, i) => {
+  const d = document.createElement('div');
+  d.className = 'card';
+  Object.assign(d.style, { left: (60 + i * 300) + 'px', top: '180px', width: '280px', height: '440px', padding: '22px' });
+  d.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <div style="width:40px;height:40px;border-radius:12px;background:#181816;color:#fff;display:grid;place-items:center;font-weight:800;font-size:19px">${c[0]}</div>
+      <span class="tag t-gray mono">${c[2]}</span></div>
+    <h4 style="margin-top:18px">${c[1]}</h4>
+    <h3 style="font-size:20px">${c[3]}</h3>
+    <div style="margin-top:12px;padding:12px 14px;border-radius:12px;background:#ecf6ef;border:1px solid #cfe7d7;font-size:15.5px;line-height:1.45;min-height:84px">${c[4]}</div>
+    <p style="margin-top:16px;color:#3c3b36;min-height:66px">${c[5]}</p>
+    <div style="margin-top:18px;border-top:1px solid var(--line);padding-top:18px">
+      <div style="font-size:34px;font-weight:800;letter-spacing:-.02em">${c[6]}</div>
+      <span class="tag ${c[8]}" style="margin-top:12px">${c[7]}</span></div>`;
+  row.appendChild(d);
+});
+
+// ---- results chart (values from the holdout-4 ablation JSON)
+const langs = [['English', 9], ['Hinglish (hi-Latn)', 3], ['Devanagari (hi-Deva)', 8]];
+const series = [
+  ['exact aliases', '#c9c5b8', [2, 0, 1]],
+  ['exact + BM25', '#7aa892', [8, 2, 5]],
+  ['exact + bge-m3 (default)', '#0f5132', [8, 3, 4]],
+];
+const W = 1480, H = 470, x0 = 70, y0 = 44, ch = 340, groupW = 340;
+let svg = `<svg width="${W}" height="${H}">`;
+for (let g = 0; g <= 4; g++) {
+  const y = y0 + ch - ch * g / 4;
+  svg += `<line x1="${x0}" x2="${x0 + 3 * groupW + 40}" y1="${y}" y2="${y}" stroke="#e4e1d8"/>`;
+  svg += `<text x="${x0 - 12}" y="${y + 5}" text-anchor="end" font-size="14" fill="#65635c">${g * 25}%</text>`;
+}
+langs.forEach(([name, n], li) => {
+  const gx = x0 + 40 + li * groupW;
+  series.forEach(([, col, vals], si) => {
+    const v = vals[li] / n, h = ch * v, x = gx + si * 100, y = y0 + ch - h;
+    svg += `<rect x="${x}" y="${y}" width="80" height="${Math.max(h, 2)}" rx="8" fill="${col}"/>`;
+    svg += `<text x="${x + 40}" y="${y - 10}" text-anchor="middle" font-size="16" font-weight="700" fill="#181816">${Math.round(v * 100)}%</text>`;
+    svg += `<text x="${x + 40}" y="${y0 + ch + 22}" text-anchor="middle" font-size="13" fill="#65635c">${vals[li]}/${n}</text>`;
+  });
+  svg += `<text x="${gx + 140}" y="${y0 + ch + 52}" text-anchor="middle" font-size="17" font-weight="700" fill="#181816">${name}</text>`;
+});
+series.forEach(([name, col], si) => {
+  const lx = x0 + 3 * groupW + 70, ly = y0 + 40 + si * 40;
+  svg += `<rect x="${lx}" y="${ly - 14}" width="18" height="18" rx="5" fill="${col}"/>`;
+  svg += `<text x="${lx + 28}" y="${ly}" font-size="16" fill="#181816">${name}</text>`;
+});
+svg += `<text x="${x0 + 3 * groupW + 70}" y="${y0 + 200}" font-size="15" fill="#65635c">Overall coverage</text>`;
+svg += `<text x="${x0 + 3 * groupW + 70}" y="${y0 + 226}" font-size="15" fill="#181816">exact 15% · BM25 75% · bge-m3 75%</text>`;
+svg += `<text x="${x0 + 3 * groupW + 70}" y="${y0 + 262}" font-size="15" fill="#65635c">Wrong matches</text>`;
+svg += `<text x="${x0 + 3 * groupW + 70}" y="${y0 + 288}" font-size="15" fill="#0f5132" font-weight="700">0 for every variant</text>`;
+svg += `</svg>`;
+document.getElementById('chart').innerHTML = svg;
+</script>
+</body>
+</html>
