@@ -1,10 +1,16 @@
+Workflow: Distributors claim FMCG trade-scheme payouts by hand today, matching circulars, ERP exports, invoices and WhatsApp messages.<br>
+Input: WhatsApp texts in Hinglish and English, Hindi voice notes, PDF circulars and invoices, invoice photos and ERP ledger CSVs.<br>
+Action: Daava extracts typed fields, matches products to the catalogue, applies the scheme rules and prepares a claim for a named person to approve.<br>
+Proof: Every amount cites its evidence, and a blind 37-message test matched 75% with zero wrong matches ([results](apps/daava/evals/results/matching_ablation_holdout4_20261201_182213.json)).
+
 <p align="center">
   <img src="docs/assets/readme/hero.png" alt="Daava — from messy WhatsApp, voice notes and ledgers to a claim a person can approve" width="100%">
 </p>
 
 <p align="center">
   <b>Infer-a-Thon 2026 · Track 1: Agentic Businesses in India</b><br>
-  Self-hosted Superlinked SIE · deterministic money · human approval · $0 inference spend
+  Self-hosted Superlinked SIE · deterministic money · human approval · $0 inference spend<br>
+  <sub>Superlinked has permission to republish this project as an example.</sub>
 </p>
 
 <p align="center">
@@ -15,7 +21,8 @@
   <a href="#measured-results">Results</a> ·
   <a href="#quickstart">Quickstart</a> ·
   <a href="#what-already-exists">What already exists</a> ·
-  <a href="#honest-limitations">Limitations</a>
+  <a href="#honest-limitations">Limitations</a> ·
+  <a href="#license">License</a>
 </p>
 
 ---
@@ -245,5 +252,11 @@ What Daava adds on the distributor side:
 ├── scripts/              # check.sh quality gate, secret_scan.py
 └── starter_kit/          # base agent, telemetry, Indian-ID and mock utilities
 ```
+
+## License
+
+Released under the [MIT License](LICENSE).
+
+Superlinked has permission to republish this project as an example.
 
 More engineering detail: [apps/daava/README.md](apps/daava/README.md) · official brief: [OFFICIAL_PROBLEM_STATEMENTS.md](docs/competition/OFFICIAL_PROBLEM_STATEMENTS.md) · figure sources: [docs/assets/readme/src/](docs/assets/readme/src/) (`node docs/assets/readme/src/render.mjs`).
