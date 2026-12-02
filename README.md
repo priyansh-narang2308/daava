@@ -1,3 +1,8 @@
+Workflow: Distributor accountants recover FMCG trade-scheme payouts by hand from circulars, ERP exports, invoices and WhatsApp.
+Input: Hinglish and English WhatsApp texts, Hindi voice notes, PDFs, invoice photos and ERP ledger CSVs (synthetic).
+Action: Daava matches products, checks the scheme rules in code, asks when unsure, and prepares a claim for a named approver.
+Proof: Blind holdout-4: 75% coverage, 0 wrong matches (apps/daava/evals/results/matching_ablation_holdout4_20261201_182213.json).
+
 <p align="center">
   <img src="docs/assets/readme/hero.png" alt="Daava — from messy WhatsApp, voice notes and ledgers to a claim a person can approve" width="100%">
 </p>
@@ -8,14 +13,14 @@
 </p>
 
 <p align="center">
-  <a href="#-demo-video">Demo video</a> ·
-  <a href="#-architecture">Architecture</a> ·
-  <a href="#-how-one-message-flows">Workflow</a> ·
-  <a href="#-the-five-demo-cases">Demo cases</a> ·
-  <a href="#-measured-results">Results</a> ·
-  <a href="#-quickstart">Quickstart</a> ·
+  <a href="#demo-video">Demo video</a> ·
+  <a href="#architecture">Architecture</a> ·
+  <a href="#how-one-message-flows">Workflow</a> ·
+  <a href="#the-five-demo-cases">Demo cases</a> ·
+  <a href="#measured-results">Results</a> ·
+  <a href="#quickstart">Quickstart</a> ·
   <a href="#what-already-exists">What already exists</a> ·
-  <a href="#-honest-limitations">Limitations</a>
+  <a href="#honest-limitations">Limitations</a>
 </p>
 
 ---
@@ -26,16 +31,16 @@ FMCG brands run trade schemes that pay distributors per case sold: *"20–49 cas
 
 **Daava** reads all of it, matches what people actually wrote (*"crunchy bites bada pack, 60 peti"*) to the right catalogue SKU, checks the scheme rules in plain deterministic code, asks when something is unclear, and prepares a claim dossier that a named person approves. Models never do the arithmetic and never move money.
 
-## 🎬 Demo video
+## Demo video
 
 <p align="center">
   <img src="docs/assets/readme/thumbnail.png" alt="Daava demo video thumbnail" width="80%">
 </p>
 
 A 3:23 walkthrough of the running app on synthetic data: five real webhook replays, the matching and rule evidence, a clarification, a rule hold, a ₹45,000 senior approval and the audit chain.
-**▶ YouTube:** _link added after upload_
+**YouTube:** _link added after upload_
 
-## 🏗 Architecture
+## Architecture
 
 <p align="center">
   <img src="docs/assets/readme/architecture.png" alt="Daava system architecture: inputs, ingestion, local SIE perception, decide, act safely" width="100%">
@@ -58,7 +63,7 @@ A 3:23 walkthrough of the running app on synthetic data: five real webhook repla
 - **Abstain, don't guess.** Ambiguous products or tied schemes produce `NEEDS_CLARIFICATION` and a question, never a silent pick.
 - **Humans own the money.** Only a named approver can move a claim to `APPROVED` or `REJECTED`, and an approval is bound to the exact dossier version.
 
-## 🔁 How one message flows
+## How one message flows
 
 <p align="center">
   <img src="docs/assets/readme/workflow.png" alt="End-to-end flow of demo case 1 across the distributor, pipeline, local SIE, rules and approver lanes" width="100%">
@@ -72,7 +77,7 @@ A 3:23 walkthrough of the running app on synthetic data: five real webhook repla
 
 The state machine lives in [`models/claim.py`](apps/daava/backend/models/claim.py); illegal transitions raise, and `APPROVED` / `REJECTED` are reachable only by a human actor.
 
-## 📦 The five demo cases
+## The five demo cases
 
 <p align="center">
   <img src="docs/assets/readme/cases.png" alt="Five demo cases: Hinglish text, Hindi voice note, clarification, invoice PDF rule hold, ERP ledger senior approval" width="100%">
@@ -101,7 +106,7 @@ All fixtures are fictional (Kurkuri Foods / Narmada Trade Links, scheme `SCH-KF-
   </tr>
 </table>
 
-## 📊 Measured results
+## Measured results
 
 All numbers come from the recorded JSON artifacts below, on small **synthetic** splits with the local SIE server. They show the system behaves as designed on these sets; they are **not** a claim of general accuracy.
 
@@ -149,7 +154,7 @@ From [e2e_eval_test_live_20261202_001850.json](apps/daava/evals/results/e2e_eval
 | Planner | `qwen3.5:2b` (local Ollama) or scripted | — | [test_agent_live.py](apps/daava/backend/tests/live/test_agent_live.py) |
 | OCR | Tesseract (local CLI) | — | [ingestion/image.py](apps/daava/backend/ingestion/image.py) |
 
-## 🚀 Quickstart
+## Quickstart
 
 **Requirements:** Python 3.12, [`uv`](https://docs.astral.sh/uv/), and the self-hosted SIE server (`sie-server` 0.11.1). Tesseract is optional (image OCR). No API keys or paid services are needed.
 
@@ -183,7 +188,7 @@ cd apps/daava && uv run pytest -m live_local -v
 cd apps/daava && uv run python evals/run_evals.py --split test
 ```
 
-## 🔌 HTTP API
+## HTTP API
 
 | Endpoint | Method | Purpose |
 |---|---|---|
@@ -210,7 +215,7 @@ What Daava adds on the distributor side:
 3. Pre-submission slab calculation in `Decimal`, with rule holds and duplicate blocking before a claim reaches the principal.
 4. A two-stage fail-closed outbound guard and version-bound human approvals with a hash-chained audit log.
 
-## ⚠️ Honest limitations
+## Honest limitations
 
 - **Synthetic data only.** Every party, invoice, circular and message is fictional; the evaluation sets are small (25–39 messages). Results show designed behaviour on these sets, not production accuracy.
 - **Devanagari recall is conservative.** 4/8 blind Devanagari queries matched on holdout-4; the other 4 abstained (0 wrong).
@@ -220,7 +225,7 @@ What Daava adds on the distributor side:
 - **In-process worker.** The webhook queue is an in-process SQLite worker, suitable for a demo, not for horizontal scale.
 - **Known citation gap.** The R-102 slab citation quotes the first slab line of the circular rather than the applied slab line.
 
-## 🗂 Repository structure
+## Repository structure
 
 ```text
 .
