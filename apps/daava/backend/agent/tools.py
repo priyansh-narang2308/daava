@@ -191,7 +191,7 @@ def build_daava_tools(daava: Daava) -> ToolRegistry:
         party = daava.world.parties[party_id]
         scheme = daava.world.schemes[scheme_id]
         qty_arg = claimed_qty if claimed_qty > 0 else None
-        refs = [normalise_invoice_no(r) for r in (invoice_refs or [])]
+        refs = [normalise_invoice_no(str(r).split("#", 1)[0]) for r in (invoice_refs or [])]
         dec = evaluate_line(
             scheme,
             LineInput(party, sku_code, qty_arg, _parse_iso_date(received_on), refs),
@@ -251,7 +251,7 @@ def build_daava_tools(daava: Daava) -> ToolRegistry:
         scheme = daava.world.schemes[scheme_id]
         rec_date = _parse_iso_date(received_on)
         qty_arg = claimed_qty if claimed_qty > 0 else None
-        refs = [normalise_invoice_no(r) for r in (invoice_refs or [])]
+        refs = [normalise_invoice_no(str(r).split("#", 1)[0]) for r in (invoice_refs or [])]
         dec = evaluate_line(
             scheme,
             LineInput(party, sku_code, qty_arg, rec_date, refs),

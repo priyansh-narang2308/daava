@@ -42,7 +42,7 @@ def verify_totals_recomputed(world: World) -> Verifier:
                 qty_raw = inp.get("claimed_qty", 0)
                 qty = int(qty_raw) if qty_raw else None
                 rec = dt.date.fromisoformat(inp["received_on"]) if inp.get("received_on") else dt.date(2026, 12, 2)
-                refs = [normalise_invoice_no(r) for r in (inp.get("invoice_refs") or [])]
+                refs = [normalise_invoice_no(str(r).split("#", 1)[0]) for r in (inp.get("invoice_refs") or [])]
                 dec = evaluate_line(
                     scheme,
                     LineInput(party, sku_code, qty, rec, refs),
