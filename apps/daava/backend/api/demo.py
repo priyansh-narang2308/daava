@@ -64,7 +64,7 @@ class LocalFixtureMedia:
         name = url.rsplit("/", 1)[-1]
         if not name or name in (".", ".."):
             raise ValueError(f"unsafe media filename in URL: {url!r}")
-        for folder in ("invoices", "audio"):
+        for folder in ("invoices", "audio", "images"):
             base_dir = (self.data_dir / folder).resolve()
             candidate = (base_dir / name).resolve()
             if candidate.parent == base_dir and candidate.is_file():

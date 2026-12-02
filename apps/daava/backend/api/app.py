@@ -31,6 +31,7 @@ from ..agent.planner import run_agent_claim
 from ..config import get_settings
 from ..engine.pipeline import Daava
 from ..extraction.circular import extract_circular
+from ..ingestion.image import InvalidImageError, MAX_IMAGE_BYTES, OcrUnavailableError, extract_image_text
 from ..ingestion.ledger_csv import parse_ledger_csv
 from ..ingestion.pdf import InvalidPdfError, MAX_PDF_BYTES, NoTextLayer, ingest_pdf
 from ..ingestion.world import load_world
@@ -406,6 +407,28 @@ def build_app(
             },
             status_code=status_code,
         )
+
+    @app.post("/claims/ocr")
+    async def ocr_image_endpoint(request: Request):
+        """Run local Tesseract OCR on uploaded claim/invoice image bytes (DAAVA-042)."""
+        raw = await request.body()
+        if len(raw) > MAX_IMAGE_BYTES:
+            raise HTTPException(413, f"Image exceeds {MAX_IMAGE_BYTES} byte limit")
+        try:
+            res = extract_image_text(raw)
+        except InvalidImageError as exc:
+            raise HTTPException(400, str(exc)) from exc
+        except OcrUnavailableError as exc:
+            raise HTTPException(503, str(exc)) from exc
+        return {
+            "ok": bool(res.text),
+            "engine": res.engine,
+            "image_format": res.image_format,
+            "sha256": res.sha256,
+            "text": res.text,
+            "invoices": [{"invoice_no": inv, "quote": q} for inv, q in res.invoices],
+            "quantities": list(res.quantities),
+        }
 
     @app.post("/agent/plan")
     def agent_plan_endpoint(body: AgentPlanBody):

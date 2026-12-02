@@ -21,6 +21,7 @@ import time
 from dataclasses import dataclass, field
 from typing import Protocol
 
+from ..ingestion.image import InvalidImageError, OcrUnavailableError, extract_image_text
 from ..ingestion.pdf import NoTextLayer, find_invoice_numbers, pdf_pages
 from ..ingestion.voice import resolve_voice
 from ..ingestion.world import World
@@ -234,6 +235,22 @@ class Daava:
             found = find_invoice_numbers(pdf_text)
             invoice_refs += [r for r, _ in found]
             steps.append({"step": "pdf", "invoices": [r for r, _ in found]})
+        elif msg.format is MessageFormat.IMAGE:
+            if msg.media_expired(msg.received_at) or not (self.media and msg.raw.media_url):
+                return self._ask(msg, lang, "media", steps)
+            try:
+                img_bytes = self.media.fetch(msg.raw.media_url)
+                ocr = extract_image_text(img_bytes)
+            except (InvalidImageError, OcrUnavailableError, FileNotFoundError, TimeoutError, ValueError, OSError, RuntimeError):
+                return self._ask(msg, lang, "media", steps)
+            if not ocr.text and not text:
+                return self._ask(msg, lang, "media", steps)
+            attachment = (f"{msg.raw.doc_id}:ocr", ocr.text)
+            text = f"{text}\n{ocr.text}".strip() if text else ocr.text
+            lang = detect_language(text)
+            invoice_refs += [r for r, _ in ocr.invoices]
+            steps.append({"step": "image_ocr", "engine": ocr.engine, "sha256": ocr.sha256,
+                          "invoices": [r for r, _ in ocr.invoices]})
 
         # SIE GLiNER: candidate spans for shop and product
         spans = self.sie.extract(text, GLINER_LABELS) if text else []
