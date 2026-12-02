@@ -36,11 +36,11 @@ FMCG brands run trade schemes that pay distributors per case sold: *"20–49 cas
 ## Demo video
 
 <p align="center">
-  <img src="docs/assets/readme/thumbnail.png" alt="Daava demo video thumbnail" width="80%">
+  <a href="https://youtu.be/Iigh-QZqiE8"><img src="docs/assets/readme/thumbnail.png" alt="Watch the Daava demo video on YouTube" width="80%"></a>
 </p>
 
 A 3:23 walkthrough of the running app on synthetic data: five real webhook replays, the matching and rule evidence, a clarification, a rule hold, a ₹45,000 senior approval and the audit chain.
-**YouTube:** _link added after upload_
+**Watch on YouTube:** https://youtu.be/Iigh-QZqiE8
 
 ## Architecture
 
