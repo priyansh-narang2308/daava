@@ -103,7 +103,9 @@ SCHEME_TRUTH = {
         "valid_from": "Validity: 01 Nov 2026", "valid_to": "to 30 Nov 2026, both days inclusive",
         "regions": "retailers in Madhya Pradesh", "retailer_classes": "general trade retailers",
         "eligible_skus": "Eligible SKUs: KF-CB-200, KF-CB-075, KF-CW-060.",
-        "slabs": "20-49 cases: Rs 15 per case", "payout_basis": "All cases are paid at the rate of the slab reached.",
+        "slabs": ["20-49 cases: Rs 15 per case", "50-99 cases: Rs 20 per case",
+                  "100 cases and above: Rs 25 per case"],
+        "payout_basis": "All cases are paid at the rate of the slab reached.",
     },
 }
 

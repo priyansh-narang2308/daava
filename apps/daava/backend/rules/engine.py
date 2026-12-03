@@ -6,6 +6,8 @@ Money is Decimal (models.money); rounding happens once per line via round_paise.
 """
 from __future__ import annotations
 
+import re
+
 import datetime as dt
 from dataclasses import dataclass, field
 from enum import Enum
@@ -166,9 +168,19 @@ def r105_reconcile(claimed: int | None, counted: list[InvoiceLine], ledger: Ledg
     return RuleResult("R-105", Outcome.PASS, "R-105_PASS", params, ev), eligible, 0
 
 
+def _applied_slab_evidence(scheme, qty):
+    """Cite the slab line that was applied; fall back to every slab line if none matches."""
+    slab_ev = scheme.field_evidence["slabs"]
+    slab = scheme.slab_for(qty)
+    if slab is None:
+        return slab_ev
+    hit = tuple(e for e in slab_ev if re.match(rf"\s*{slab.min_qty}\b", e.quote))
+    return hit if len(hit) == 1 else slab_ev
+
+
 def r102_entitlement(scheme: Scheme, eligible: int, ledger: LedgerView) -> tuple[RuleResult, Money]:
-    ev = scheme.field_evidence["slabs"] + scheme.field_evidence["payout_basis"]
     cumulative = ledger.already_claimed_qty + eligible
+    ev = _applied_slab_evidence(scheme, cumulative) + scheme.field_evidence["payout_basis"]
     amount = Money(round_paise((gross(scheme, cumulative) - ledger.already_entitled).amount))
     params = {"qty": eligible, "cumulative_qty": cumulative, "rate": rate(scheme, cumulative),
               "basis": scheme.payout_basis.value, "already_entitled": ledger.already_entitled, "amount": amount,

@@ -54,7 +54,7 @@ A 3:23 walkthrough of the running app on synthetic data: five real webhook repla
 | **Perception (SIE)** | GLiNER span extraction, bge-m3 embeddings, Whisper transcription and gliguard safety classification on a **self-hosted** SIE server. Every call uses `remote="forbid"` and is checked for `served_by=local`. | [`sie/client.py`](apps/daava/backend/sie/client.py) |
 | **Matching** | Exact alias + bge-m3 cosine + pack-size cue. Abstains below `min_sim 0.78` or a top-2 margin of `0.145` and asks a targeted question in the sender's language. | [`matching/`](apps/daava/backend/matching/) |
 | **Rules** | `decimal.Decimal` engine: R-101 dates · R-102 slab rate · R-103 duplicates & prior credits · R-104 eligibility · R-105 ledger reconciliation. Each result cites its circular text and page. | [`rules/engine.py`](apps/daava/backend/rules/engine.py) |
-| **Act safely** | `ClaimDossier` JSON with EN / hi-Latn / hi-Deva explanations · two-stage fail-closed outbound guard · human approval gate (SENIOR at ≥ ₹25,000) · dry-run outbox. | [`engine/`](apps/daava/backend/engine/), [`messaging/`](apps/daava/backend/messaging/) |
+| **Act safely** | `ClaimDossier` JSON with EN / hi-Latn / hi-Deva explanations · two-stage fail-closed outbound guard · human approval gate (SENIOR at ≥ ₹25,000) · dry-run outbox by default, with an opt-in, human-triggered live WhatsApp send through Kapso. | [`engine/`](apps/daava/backend/engine/), [`messaging/`](apps/daava/backend/messaging/) |
 | **Audit** | SQLite store with a SHA-256 hash-chained audit log of every transition and its actor. | [`store/`](apps/daava/backend/store/) |
 
 ### Design principles
@@ -202,6 +202,7 @@ cd apps/daava && uv run python evals/run_evals.py --split test
 | `/circulars/extract`, `/ledger/import`, `/claims/ocr` | POST | Circular extraction + verifier, ledger CSV validation, local OCR |
 | `/agent/plan` | POST | Tool workflow under the scripted or local Ollama planner with 5 verifiers |
 | `/outbox`, `/activity`, `/audit` | GET | Dry-run / held messages, activity feed, audit-chain verification |
+| `/outbox/{id}/send-live` | POST | Human-triggered live send of one guard-passed message (off unless `DAAVA_LIVE_SEND=1` and the number is allow-listed) |
 | `/meta`, `/schemas` | GET | Runtime config and exported JSON Schemas |
 | `/demo/reset`, `/demo/replay`, `/demo/message` | POST | Synthetic demo controls (only when `DAAVA_ENV=development`) |
 
@@ -222,10 +223,9 @@ What Daava adds on the distributor side:
 - **Synthetic data only.** Every party, invoice, circular and message is fictional; the evaluation sets are small (25–39 messages). Results show designed behaviour on these sets, not production accuracy.
 - **Devanagari recall is conservative.** 4/8 blind Devanagari queries matched on holdout-4; the other 4 abstained (0 wrong).
 - **Guard false positive.** gliguard flagged one valid Hinglish clarification during the test split; the fail-closed policy held it rather than sending.
-- **Voice path.** Whisper transcription runs locally, but the demo replay uses the Kapso-provided transcript in the webhook payload. Synthetic TTS audio can mis-transcribe "पैंतीस" as "पैंटीस", which makes Daava ask for the quantity.
-- **No live messaging.** The outbox is dry-run by design; `live_send` raises `LiveSendDisabled`. The Kapso integration is exercised with signed mock payloads, not a production number.
+- **Voice path.** Whisper transcription runs locally and was verified on the demo voice note (`tests/live/test_voice_live.py`, 2026-12-03). The recorded demo replay still uses the Kapso-provided transcript. Synthetic TTS audio can mis-transcribe "पैंतीस" as "पैंटीस", which makes Daava ask for the quantity.
+- **Kapso: sandbox, verified live once.** On 2026-12-03 a real WhatsApp message from a team member's phone reached Daava through a Kapso **sandbox** number and webhook (HMAC verified), became claim C-0001 (₹1,200, `PENDING_APPROVAL`), was approved in the console, and the Hinglish reply was delivered back to the phone through Kapso's send API. This is one manual test on a sandbox number with a fictional shop, not a production deployment. Live sending is off by default and every live message is triggered by a person.
 - **In-process worker.** The webhook queue is an in-process SQLite worker, suitable for a demo, not for horizontal scale.
-- **Known citation gap.** The R-102 slab citation quotes the first slab line of the circular rather than the applied slab line.
 
 ## Repository structure
 
@@ -239,7 +239,7 @@ What Daava adds on the distributor side:
 │   │   ├── extraction/   # circular field extractor and grounded span verifier
 │   │   ├── ingestion/    # PDF spans, Whisper voice, Tesseract OCR, Decimal ledger CSV
 │   │   ├── matching/     # exact + BM25 + bge-m3 index, abstention, scheme resolver
-│   │   ├── messaging/    # two-stage guard, templates, dry-run outbox
+│   │   ├── messaging/    # two-stage guard, templates, dry-run outbox, opt-in live send
 │   │   ├── models/       # Money / Quantity, Scheme, ERP, claim state machine
 │   │   ├── rules/        # R-101…R-105 deterministic rule engine
 │   │   ├── store/        # SQLite persistence and hash-chained audit log

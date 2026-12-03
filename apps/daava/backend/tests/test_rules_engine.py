@@ -175,3 +175,23 @@ def test_not_eligible_sku_never_bought_is_no_entitlement_not_hold(world):
                       view(world, "R-05", "KF-MM-400"))
     assert d.excess_qty == 50 and "R-104_SKU_NOT_ELIGIBLE" in d.reason_codes
     assert claim_status([d]) is ClaimStatus.NO_ENTITLEMENT
+
+
+@pytest.mark.parametrize("party,sku,claimed,line", [
+    ("R-01", "KF-CB-200", 60, "50-99 cases"),
+    ("R-02", "KF-CB-200", 35, "20-49 cases"),
+    ("R-05", "KF-CB-200", None, "100"),
+])
+def test_r102_cites_applied_slab_line(world, party, sku, claimed, line):
+    scheme = world.schemes["SCH-KF-2026-11"]
+    d = evaluate_line(scheme, LineInput(world.parties[party], sku, claimed, RECEIVED), view(world, party, sku))
+    r102 = next(r for r in d.results if r.rule_id == "R-102")
+    slab_quotes = [e.quote for e in r102.evidence if e.quote in {q.quote for q in scheme.field_evidence["slabs"]}]
+    assert len(slab_quotes) == 1 and slab_quotes[0].strip().startswith(line)
+
+
+def test_test_phone_alias_maps_to_fictional_party(world, monkeypatch):
+    monkeypatch.setenv("DAAVA_TEST_PHONE_ALIASES", "+919999900001=R-01")
+    assert world.party_by_phone("919999900001").id == "R-01"
+    monkeypatch.delenv("DAAVA_TEST_PHONE_ALIASES")
+    assert world.party_by_phone("919999900001") is None

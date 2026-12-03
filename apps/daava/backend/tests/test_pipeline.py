@@ -77,6 +77,15 @@ def test_case1_text_to_pending_approval(client, daava):
     assert all(r["evidence"] for r in d["rules"] if r is not r103)
 
 
+
+def test_approval_notice_goes_to_sender_in_their_language(client, daava):
+    res = post(client, fake_kapso_event(CASE1, sender="919800000101")).json()["results"][0]
+    r = client.post(f"/claims/{res['claim_id']}/approve", json={"approver_id": "acc-1", "approval_id": "APR-7"}).json()
+    note = daava.outbox.sent[-1]
+    assert r["status"] == "APPROVED" and note.approval_id == "APR-7"
+    assert note.language.value == "hi-Latn" and "approve ho gaya" in note.text
+    assert note.to.phone == "919800000101"
+
 def test_case4_pdf_attachment_holds_with_circular_quote(client):
     res = post(client, pdf_event()).json()["results"][0]
     assert res["status"] == "ON_HOLD" and "30 Nov 2026" in res["reply"]
@@ -189,6 +198,57 @@ def test_unsafe_reply_is_held_not_sent(daava):
     assert out.status is OutboundStatus.BLOCKED and out in daava.outbox.held and out not in daava.outbox.sent
 
 
-def test_live_send_is_disabled():
+class FakeResp:
+    def __init__(self, code, data):
+        self.status_code, self._data, self.content = code, data, b"x"
+
+    def json(self):
+        return self._data
+
+
+def _sent_msg(client, daava):
+    post(client, fake_kapso_event(CASE1, sender="919800000101"))
+    return daava.outbox.sent[-1]
+
+
+LIVE = dict(base_url="https://api.kapso.ai", api_key="k-test", phone_number_id="597907523413541")
+
+
+@pytest.mark.parametrize("enabled,allow", [(False, {"919800000101"}), (True, set()), (True, {"910000000000"})])
+def test_live_send_gates_block(client, daava, enabled, allow):
+    msg = _sent_msg(client, daava)
     with pytest.raises(LiveSendDisabled):
-        live_send(None)
+        live_send(msg, enabled=enabled, allowlist=allow, post=lambda *a, **k: pytest.fail("no network"), **LIVE)
+
+
+def test_live_send_refuses_blocked_message(client, daava):
+    msg = _sent_msg(client, daava)
+    blocked = msg.model_copy(update={"status": OutboundStatus.BLOCKED})
+    with pytest.raises(LiveSendDisabled):
+        live_send(blocked, enabled=True, allowlist={"919800000101"}, post=lambda *a, **k: pytest.fail("x"), **LIVE)
+
+
+def test_live_send_request_shape(client, daava):
+    msg, calls = _sent_msg(client, daava), []
+
+    def fake_post(url, json, headers, timeout):
+        calls.append((url, json, headers))
+        return FakeResp(200, {"messages": [{"id": "wamid.TEST"}]})
+
+    r = live_send(msg, enabled=True, allowlist={"919800000101"}, post=fake_post, **LIVE)
+    url, body, headers = calls[0]
+    assert url == "https://api.kapso.ai/meta/whatsapp/v24.0/597907523413541/messages"
+    assert body == {"messaging_product": "whatsapp", "to": "919800000101", "type": "text", "text": {"body": msg.text}}
+    assert headers == {"X-API-Key": "k-test"} and r["wamid"] == "wamid.TEST"
+
+
+def test_send_live_endpoint_off_by_default_and_once_only(daava):
+    off = TestClient(build_app(daava, SECRET, clock=lambda: NOW))
+    msg = _sent_msg(off, daava)
+    assert off.post(f"/outbox/{msg.id}/send-live").status_code == 403
+    sent = []
+    on = TestClient(build_app(daava, SECRET, clock=lambda: NOW,
+                              live_sender=lambda m: sent.append(m.id) or {"wamid": "wamid.X", "status_code": 200}))
+    first, again = on.post(f"/outbox/{msg.id}/send-live").json(), on.post(f"/outbox/{msg.id}/send-live").json()
+    assert first["wamid"] == "wamid.X" and again["already_sent"] is True and sent == [msg.id]
+    assert on.post("/outbox/out-9999/send-live").status_code == 404

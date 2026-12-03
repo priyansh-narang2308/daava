@@ -81,3 +81,11 @@ def render(kind: str, lang: Language, **kw) -> str:
 
 def what(key: str, lang: Language) -> str:
     return WHAT[key][lang]
+
+
+# Fixed clarification texts: no user content, no amounts, no quantities. The outbound guard may let
+# these through when only the guard *model* objects (see guard.check); every deterministic rule still applies.
+FIXED_CLARIFICATIONS = frozenset(
+    render("ask_unknown", lang, what=WHAT[w][lang]) for w in WHAT for lang in Language
+    if lang in T["ask_unknown"]
+)

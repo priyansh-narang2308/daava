@@ -451,9 +451,13 @@ class Daava:
             party = self.world.parties[claim.party_id]
             dec = self.decisions[claim_id][0]
             scheme = self.world.schemes[claim.scheme_id]
-            text = replies.render("approved", Language.EN, scheme=scheme.title, amount=dec.amount,
+            # Answer the person who raised the claim, in their language (falls back to the shop's own number, English).
+            first = next((m for m in [*self.outbox.sent, *self.outbox.held] if m.claim_id == claim_id), None)
+            lang = first.language if first else Language.EN
+            to = first.to if first and first.to.phone else Sender(phone=party.phone, party_id=party.id)
+            text = replies.render("approved", lang, scheme=scheme.title, amount=dec.amount,
                                   qty=dec.eligible_qty, approval=approval_id)
-            reply = self._send(Sender(phone=party.phone, party_id=party.id), Language.EN, text, claim_id=claim_id,
+            reply = self._send(to, lang, text, claim_id=claim_id,
                                in_reply_to=None, amounts={dec.amount}, quantities={dec.eligible_qty},
                                commits_money=True, approval_id=approval_id, now=now)
             self.dossiers[claim_id]["status"] = claim.status.value

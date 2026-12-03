@@ -14,6 +14,8 @@ POST /demo/{reset,replay,message} - Repeatable demo controls (DAAVA_ENV=developm
 """
 from __future__ import annotations
 
+import functools
+
 from contextlib import asynccontextmanager
 import datetime as dt
 import json
@@ -36,7 +38,7 @@ from ..ingestion.ledger_csv import parse_ledger_csv
 from ..ingestion.pdf import InvalidPdfError, MAX_PDF_BYTES, NoTextLayer, ingest_pdf
 from ..ingestion.world import load_world
 from ..messaging.media import CompositeMediaStore, KapsoMediaClient
-from ..messaging.outbox import DryRunOutbox
+from ..messaging.outbox import DryRunOutbox, LiveSendDisabled, LiveSendFailed, live_send
 from ..models.claim import ClaimStatus
 from ..models.schemas import SCHEMA_MODELS
 from ..sie.client import FakeSIE, SIE
@@ -127,7 +129,9 @@ def build_app(
     env_name: str | None = None,
     demo_enabled: bool | None = None,
     async_webhooks: bool = False,
+    live_sender: Callable | None = None,
 ) -> FastAPI:
+    live_sent: dict[str, dict] = {}
     webhook_queue = WebhookQueue(daava, clock=clock)
 
     @asynccontextmanager
@@ -364,6 +368,29 @@ def build_app(
         return {"sent_dry_run": [_outbox_view(m) for m in daava.outbox.sent],
                 "held": [_outbox_view(m) for m in daava.outbox.held]}
 
+    @app.post("/outbox/{out_id}/send-live")
+    def send_live(out_id: str):
+        """Human-triggered: send ONE guard-passed outbox message to WhatsApp via Kapso. Off unless configured."""
+        if live_sender is None:
+            raise HTTPException(403, "live sending is not configured (DAAVA_LIVE_SEND=1 and an allow-list are required)")
+        if out_id in live_sent:
+            return {"out_id": out_id, "already_sent": True, **live_sent[out_id]}
+        msg = next((m for m in daava.outbox.sent if m.id == out_id), None)
+        if msg is None:
+            raise HTTPException(404, "no guard-passed outbox message with that id")
+        try:
+            result = live_sender(msg)
+        except LiveSendDisabled as exc:
+            raise HTTPException(403, str(exc)) from exc
+        except LiveSendFailed as exc:
+            raise HTTPException(502, str(exc)) from exc
+        live_sent[out_id] = {**result, "sent_at": clock().isoformat()}
+        return {"out_id": out_id, "already_sent": False, **live_sent[out_id]}
+
+    @app.get("/outbox/live")
+    def outbox_live():
+        return live_sent
+
     @app.get("/schemas")
     def schemas():
         return {name: model.model_json_schema() for name, model in SCHEMA_MODELS.items()}
@@ -501,4 +528,9 @@ def create_app() -> FastAPI:
     secret = settings.kapso_webhook_secret or ("demo-webhook-secret-not-real" if settings.env == "development" else "")
     store = DaavaStore.from_database_url(settings.database_url)
     daava = Daava(world, sie, outbox=DryRunOutbox(), media=media, store=store)
-    return build_app(daava, secret, env_name=settings.env, async_webhooks=True)
+    live_sender = None
+    if os.environ.get("DAAVA_LIVE_SEND") == "1":
+        allow = {p.strip().lstrip("+") for p in os.environ.get("DAAVA_LIVE_SEND_ALLOWLIST", "").split(",") if p.strip()}
+        live_sender = functools.partial(live_send, enabled=True, allowlist=allow, base_url=settings.kapso_base_url,
+                                        api_key=settings.kapso_api_key, phone_number_id=settings.kapso_phone_number_id)
+    return build_app(daava, secret, env_name=settings.env, async_webhooks=True, live_sender=live_sender)

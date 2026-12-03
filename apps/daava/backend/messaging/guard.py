@@ -21,6 +21,7 @@ from ..models.evidence import sha256_hex
 from ..models.message import GuardLabel, GuardVerdict
 from ..models.money import Money
 from ..sie.client import FakeSIE, MODELS, Perception
+from .replies import FIXED_CLARIFICATIONS
 
 GUARD_MODEL = "daava-guard-deterministic-v1"
 PROMISES = ["guarantee", "guaranteed", "will be paid", "payment done", "credited to your account", "pakka",
@@ -94,6 +95,12 @@ def check(
         )
 
     if not isinstance(cls.label, str) or cls.label.strip().lower() != "safe":
+        if text in FIXED_CLARIFICATIONS and not problems:
+            # Known false positive (seen live 2026-12-03): the model flagged our own fixed question.
+            # Allow only exact fixed templates with no deterministic problem; keep the model's verdict on record.
+            notes = (f"sie_guard_overridden_fixed_template: {cls.label!r} ({cls.score:.2f})",)
+            return GuardVerdict(label=GuardLabel.SAFE, checked_sha256=digest, model=model_id,
+                                served_by=cls.served_by, categories=notes, checked_at=now)
         problems.insert(0, f"sie_guard: {cls.label!r} ({cls.score:.2f})")
 
     return GuardVerdict(

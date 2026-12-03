@@ -75,3 +75,27 @@ def test_deterministic_checks_still_block_when_model_says_safe(bad_text):
     sie = StubGuardSIE(GuardClassification(label="safe", score=0.99, served_by="local"))
     v = guard.check(bad_text, amounts={Money("1200")}, quantities={60}, now=NOW, sie=sie, require_model=True)
     assert v.label is GuardLabel.UNSAFE
+
+
+SHOP_Q = "Maaf kijiye, message se kis dukaan ka claim hai samajh nahi aaya. Ek baar phir likh denge?"
+
+
+def test_fixed_clarification_passes_model_false_positive_but_keeps_record():
+    """Live 2026-12-03: gliguard scored this fixed question 'unsafe' (0.94)."""
+    sie = StubGuardSIE(GuardClassification(label="unsafe", score=0.94, served_by="local"))
+    v = guard.check(SHOP_Q, amounts=set(), quantities=set(), now=NOW, sie=sie, require_model=True)
+    assert v.label is GuardLabel.SAFE
+    assert v.categories and v.categories[0].startswith("sie_guard_overridden_fixed_template")
+
+
+@pytest.mark.parametrize("text", [SHOP_Q + " ", SHOP_Q.replace("Maaf", "Pakka"), "Claim ₹1,200.00 for 60 peti."])
+def test_override_never_applies_to_other_text(text):
+    sie = StubGuardSIE(GuardClassification(label="unsafe", score=0.94, served_by="local"))
+    v = guard.check(text, amounts={Money("1200")}, quantities={60}, now=NOW, sie=sie, require_model=True)
+    assert v.label is GuardLabel.UNSAFE
+
+
+def test_override_does_not_bypass_guard_errors():
+    v = guard.check(SHOP_Q, amounts=set(), quantities=set(), now=NOW, sie=StubGuardSIE(SIEError("down")),
+                    require_model=True)
+    assert v.label is GuardLabel.ERROR

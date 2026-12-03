@@ -141,7 +141,7 @@ def _eval_extraction(sie) -> dict:
     # Hallucination verifier check: planted ungrounded payout must flag NEEDS_REVIEW
     tampered_fields = dict(truth)
     tampered_fields["slabs"] = [{"min_qty": 20, "max_qty": 49, "payout_per_unit": "999"}]
-    tampered_quotes = {k: [v] if k == "slabs" else v for k, v in truth["evidence_quotes"].items()}
+    tampered_quotes = {k: ([v] if isinstance(v, str) else v[:1]) if k == "slabs" else v for k, v in truth["evidence_quotes"].items()}
     v_rej = verify_circular_extraction(tampered_fields, tampered_quotes, pdf_doc, "SCH-KF-2026-11")
     rep["hallucination_rejected"] = (v_rej.status == "NEEDS_REVIEW")
     return rep

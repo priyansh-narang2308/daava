@@ -39,5 +39,31 @@ class DryRunOutbox:
         return done
 
 
-def live_send(_msg: OutboundMessage) -> None:
-    raise LiveSendDisabled("live Kapso sending is not enabled (endpoint unverified; needs explicit approval)")
+def live_send(msg: OutboundMessage, *, enabled: bool, allowlist: set[str], base_url: str, api_key: str,
+              phone_number_id: str, post=None) -> dict:
+    """Send ONE guard-passed message through Kapso (WhatsApp Cloud API proxy). Never called automatically:
+    only from the human-triggered `POST /outbox/{id}/send-live`. Endpoint per
+    https://docs.kapso.ai/docs/whatsapp/send-messages/text (verified 2026-12-03)."""
+    phone = (msg.to.phone or "").lstrip("+")
+    if not enabled:
+        raise LiveSendDisabled("DAAVA_LIVE_SEND is not 1")
+    if msg.status is not OutboundStatus.SENT or msg.guard is None or msg.guard.label.value != "SAFE":
+        raise LiveSendDisabled("only guard-passed messages can be sent live")
+    if phone not in allowlist:
+        raise LiveSendDisabled("recipient is not on DAAVA_LIVE_SEND_ALLOWLIST")
+    if not (api_key and phone_number_id):
+        raise LiveSendDisabled("KAPSO_API_KEY / KAPSO_PHONE_NUMBER_ID not set")
+    url = f"{base_url.rstrip('/')}/meta/whatsapp/v24.0/{phone_number_id}/messages"
+    body = {"messaging_product": "whatsapp", "to": phone, "type": "text", "text": {"body": msg.text}}
+    if post is None:
+        import httpx
+        post = httpx.post
+    resp = post(url, json=body, headers={"X-API-Key": api_key}, timeout=20)
+    data = resp.json() if resp.content else {}
+    if resp.status_code >= 300:
+        raise LiveSendFailed(f"Kapso returned {resp.status_code}: {str(data)[:300]}")
+    return {"wamid": (data.get("messages") or [{}])[0].get("id"), "status_code": resp.status_code}
+
+
+class LiveSendFailed(RuntimeError):
+    pass
