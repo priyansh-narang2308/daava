@@ -262,3 +262,16 @@ def test_send_live_record_survives_restart(daava, tmp_path):
     first.post(f"/outbox/{msg.id}/send-live")
     again = TestClient(build_app(daava, SECRET, clock=lambda: NOW, live_sender=sender, live_log=log))
     assert again.post(f"/outbox/{msg.id}/send-live").json()["already_sent"] is True and sent == [msg.id]
+
+
+
+def test_live_record_does_not_carry_over_to_a_reused_id(daava, tmp_path):
+    log, sent = tmp_path / "live_sent.json", []
+    sender = lambda m: sent.append(m.text) or {"wamid": "wamid.Z", "status_code": 200}
+    c = TestClient(build_app(daava, SECRET, clock=lambda: NOW, live_sender=sender, live_log=log))
+    msg = _sent_msg(c, daava)
+    c.post(f"/outbox/{msg.id}/send-live")
+    daava.outbox.sent[-1] = msg.model_copy(update={"text": msg.text + " (different message)"})
+    c2 = TestClient(build_app(daava, SECRET, clock=lambda: NOW, live_sender=sender, live_log=log))
+    assert c2.get("/outbox/live").json() == {}
+    assert c2.post(f"/outbox/{msg.id}/send-live").json()["already_sent"] is False and len(sent) == 2

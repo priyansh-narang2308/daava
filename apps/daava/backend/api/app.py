@@ -38,6 +38,7 @@ from ..ingestion.ledger_csv import parse_ledger_csv
 from ..ingestion.pdf import InvalidPdfError, MAX_PDF_BYTES, NoTextLayer, ingest_pdf
 from ..ingestion.world import load_world
 from ..messaging.media import CompositeMediaStore, KapsoMediaClient
+from ..models.evidence import sha256_hex
 from ..messaging.outbox import DryRunOutbox, LiveSendDisabled, LiveSendFailed, live_send
 from ..models.claim import ClaimStatus
 from ..models.schemas import SCHEMA_MODELS
@@ -375,26 +376,33 @@ def build_app(
         """Human-triggered: send ONE guard-passed outbox message to WhatsApp via Kapso. Off unless configured."""
         if live_sender is None:
             raise HTTPException(403, "live sending is not configured (DAAVA_LIVE_SEND=1 and an allow-list are required)")
-        if out_id in live_sent:
-            return {"out_id": out_id, "already_sent": True, **live_sent[out_id]}
         msg = next((m for m in daava.outbox.sent if m.id == out_id), None)
         if msg is None:
             raise HTTPException(404, "no guard-passed outbox message with that id")
+        if _delivered(msg):
+            return {"out_id": out_id, "already_sent": True, **live_sent[out_id]}
         try:
             result = live_sender(msg)
         except LiveSendDisabled as exc:
             raise HTTPException(403, str(exc)) from exc
         except LiveSendFailed as exc:
             raise HTTPException(502, str(exc)) from exc
-        live_sent[out_id] = {**result, "sent_at": clock().isoformat()}
+        live_sent[out_id] = {**result, "sent_at": clock().isoformat(), "text_sha256": sha256_hex(msg.text),
+                             "to_sha256": sha256_hex(msg.to.phone or "")}
         if live_log is not None:
             live_log.parent.mkdir(parents=True, exist_ok=True)
             live_log.write_text(json.dumps(live_sent, indent=2))
         return {"out_id": out_id, "already_sent": False, **live_sent[out_id]}
 
+    def _delivered(msg) -> bool:
+        # Ids restart after a demo reset, so a record only counts for the exact same text and recipient.
+        rec = live_sent.get(msg.id)
+        return bool(rec) and rec.get("text_sha256") == sha256_hex(msg.text) \
+            and rec.get("to_sha256") == sha256_hex(msg.to.phone or "")
+
     @app.get("/outbox/live")
     def outbox_live():
-        return live_sent
+        return {m.id: live_sent[m.id] for m in daava.outbox.sent if _delivered(m)}
 
     @app.get("/schemas")
     def schemas():
