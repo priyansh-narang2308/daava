@@ -252,3 +252,13 @@ def test_send_live_endpoint_off_by_default_and_once_only(daava):
     first, again = on.post(f"/outbox/{msg.id}/send-live").json(), on.post(f"/outbox/{msg.id}/send-live").json()
     assert first["wamid"] == "wamid.X" and again["already_sent"] is True and sent == [msg.id]
     assert on.post("/outbox/out-9999/send-live").status_code == 404
+
+
+def test_send_live_record_survives_restart(daava, tmp_path):
+    log, sent = tmp_path / "live_sent.json", []
+    sender = lambda m: sent.append(m.id) or {"wamid": "wamid.Y", "status_code": 200}
+    first = TestClient(build_app(daava, SECRET, clock=lambda: NOW, live_sender=sender, live_log=log))
+    msg = _sent_msg(first, daava)
+    first.post(f"/outbox/{msg.id}/send-live")
+    again = TestClient(build_app(daava, SECRET, clock=lambda: NOW, live_sender=sender, live_log=log))
+    assert again.post(f"/outbox/{msg.id}/send-live").json()["already_sent"] is True and sent == [msg.id]

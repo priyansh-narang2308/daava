@@ -52,7 +52,7 @@ def split(rows: list[dict], frozen: dict[str, str] | None = None) -> dict[str, l
 
 def build() -> dict:
     files = {p.relative_to(DATA).as_posix(): sha(p) for p in sorted(DATA.rglob("*"))
-             if p.is_file() and p.name not in SKIP}
+             if p.is_file() and p.name not in SKIP and "runtime" not in p.relative_to(DATA).parts}
     rows = [json.loads(line) for line in (DATA / "messages" / "messages.jsonl").read_text(encoding="utf-8").splitlines()
             if line.strip()]
     frozen = None

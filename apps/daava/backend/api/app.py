@@ -130,8 +130,10 @@ def build_app(
     demo_enabled: bool | None = None,
     async_webhooks: bool = False,
     live_sender: Callable | None = None,
+    live_log: Path | None = None,
 ) -> FastAPI:
-    live_sent: dict[str, dict] = {}
+    # Record of messages already delivered live; persisted so a restart can never cause a second send.
+    live_sent: dict[str, dict] = json.loads(live_log.read_text()) if live_log and live_log.exists() else {}
     webhook_queue = WebhookQueue(daava, clock=clock)
 
     @asynccontextmanager
@@ -183,7 +185,7 @@ def build_app(
         return {
             "env": active_env,
             "demo_controls_enabled": allow_demo,
-            "live_send_enabled": False,
+            "live_send_enabled": live_sender is not None,
             "async_webhooks": async_webhooks,
             "sie_backend": sie_backend,
             "audit": audit_info,
@@ -385,6 +387,9 @@ def build_app(
         except LiveSendFailed as exc:
             raise HTTPException(502, str(exc)) from exc
         live_sent[out_id] = {**result, "sent_at": clock().isoformat()}
+        if live_log is not None:
+            live_log.parent.mkdir(parents=True, exist_ok=True)
+            live_log.write_text(json.dumps(live_sent, indent=2))
         return {"out_id": out_id, "already_sent": False, **live_sent[out_id]}
 
     @app.get("/outbox/live")
@@ -533,4 +538,5 @@ def create_app() -> FastAPI:
         allow = {p.strip().lstrip("+") for p in os.environ.get("DAAVA_LIVE_SEND_ALLOWLIST", "").split(",") if p.strip()}
         live_sender = functools.partial(live_send, enabled=True, allowlist=allow, base_url=settings.kapso_base_url,
                                         api_key=settings.kapso_api_key, phone_number_id=settings.kapso_phone_number_id)
-    return build_app(daava, secret, env_name=settings.env, async_webhooks=True, live_sender=live_sender)
+    return build_app(daava, secret, env_name=settings.env, async_webhooks=True, live_sender=live_sender,
+                     live_log=Path(settings.data_dir) / "runtime" / "live_sent.json")
