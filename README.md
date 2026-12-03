@@ -42,6 +42,14 @@ FMCG brands run trade schemes that pay distributors per case sold: *"20–49 cas
 A 3:23 walkthrough of the running app on synthetic data: five real webhook replays, the matching and rule evidence, a clarification, a rule hold, a ₹45,000 senior approval and the audit chain.
 **Watch on YouTube:** https://youtu.be/Iigh-QZqiE8
 
+### Verified live on WhatsApp
+
+<p align="center">
+  <img src="docs/assets/readme/live-whatsapp.png" alt="Real WhatsApp chat with the Kapso sandbox number: a Hinglish claim message and Daava's approved ₹1,200 reply" width="80%">
+</p>
+
+A real WhatsApp chat on 2026-12-03. A team member sent "crunchy bites bada pack 60 peti" to a Kapso **sandbox** number; Daava built the claim for the fictional Sharma Kirana Store, a person approved it in the console, and the Hinglish ₹1,200 reply arrived on the phone. One manual test, not a production deployment (see [Honest limitations](#honest-limitations)).
+
 ## Architecture
 
 <p align="center">
