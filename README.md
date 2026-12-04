@@ -170,6 +170,8 @@ From [e2e_eval_test_live_20261202_001850.json](apps/daava/evals/results/e2e_eval
 
 **1. Start the local SIE server** (127.0.0.1:8090, private model cache, disk-cache eviction off)
 
+On a fresh clone the script first installs `sie-server` 0.11.1 into `.sie-local/` (needs `uv` and Python 3.12). The first requests then download the models (several GB, bge-m3 alone is about 2 GB). If the app stops at startup with a model-load timeout, wait for the download to finish and start it again; later runs work offline from the cache.
+
 ```bash
 ./start_sie_local.sh
 ```
