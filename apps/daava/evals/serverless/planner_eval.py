@@ -76,7 +76,7 @@ def summarise(rows: list[dict]) -> dict:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--models", nargs="*", default=["Qwen/Qwen3.8-27B-FP8"])
+    ap.add_argument("--models", nargs="*", default=["deepseek-ai/DeepSeek-V4.1-Flash-1017"])
     ap.add_argument("--budget-usd", type=float, default=1.0)
     ap.add_argument("--split", default="dev", choices=["dev", "test"])
     ap.add_argument("--final-report", action="store_true")

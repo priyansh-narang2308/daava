@@ -69,7 +69,7 @@ def test_good_plan_passes_verifiers_and_meters_spend(daava):
     assert res["verifier_failures"] == []
     assert res["status"] == "PENDING_APPROVAL"
     assert Money(res["dossier"]["amount"]) == Money("600")
-    assert res["model"] == "sie-serverless:Qwen/Qwen3.8-27B-FP8"
+    assert res["model"] == "sie-serverless:deepseek-ai/DeepSeek-V4.1-Flash-1017"
     assert p.meter.spent_credits == 20 * 7  # 6 tool turns + the final note
     assert res["spend_usd"] == pytest.approx(140 / 100_000)
 

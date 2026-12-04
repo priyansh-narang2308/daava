@@ -2,7 +2,7 @@
 
 Same contract as `kit.llm.LocalPlanner`: the model only chooses tools and writes a short
 final note. Money, dates, matches and replies still come from deterministic tools and are
-checked by the 5 fail-closed verifiers. Every call is charged against a shared SpendMeter;
+checked by the 6 fail-closed verifiers. Every call is charged against a shared SpendMeter;
 when the budget is used up, or the service fails, the trace fails and the claim goes ON_HOLD.
 """
 from __future__ import annotations
@@ -16,7 +16,7 @@ from kit.tools import ToolRegistry
 
 from ..sie.spend import USD_PER_CREDIT, BudgetExhausted, SpendMeter
 
-DEFAULT_PLANNER_MODEL = "Qwen/Qwen3.8-27B-FP8"
+DEFAULT_PLANNER_MODEL = "deepseek-ai/DeepSeek-V4.1-Flash-1017"
 
 
 def _as_dict(resp: Any) -> dict:

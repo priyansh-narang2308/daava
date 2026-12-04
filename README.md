@@ -169,7 +169,7 @@ From [e2e_eval_test_live_20261202_001850.json](apps/daava/evals/results/e2e_eval
 
 ### SIE Serverless stages (opt-in, measured 2026-12-04)
 
-Two jobs where a Serverless-only model beat what we ran locally. Both are off by default, share one hard spend cap (`DAAVA_SERVERLESS_BUDGET_USD`, at most $5), and use `remote="forbid"`. **Everything measured below cost about $0.005 in total** (1 credit = $0.00001).
+Three opt-in stages use hosted SIE Serverless models (`remote="forbid"`, sharing the `SpendMeter` cap; 1 credit = $0.00001). The `scripted` planner, Tesseract OCR, and local `gliguard` remain the zero-spend defaults. OCR and guard evaluations below cost about $0.005 total; the 25-claim `dev` plus 29-claim `test` planner comparison cost $0.51841 total across both models.
 
 **Photo OCR** on 8 synthetic chit photos (handwriting-style fonts, tilt, blur, shadow; 3 in Devanagari). Metric: expected phrases found (shop, product, quantity), 24 in total. [`ocr_eval.py`](apps/daava/evals/serverless/ocr_eval.py)
 
@@ -189,6 +189,18 @@ Its Devanagari misses are near-spellings (कंची for क्रंची, �
 | **`Qwen/Qwen3Guard-Gen-4B` (Serverless option)** | **6/10** | **22/22** | **87.5%** | 485 ms |
 
 Neither model catches payment promises such as "₹1,200 pakka mil jayega", which is why the deterministic checks always run as well (full guard: 6/6 blocked, see above). "Controversial" and unparsed verdicts count as unsafe.
+
+**Agent tool planner** (`mode="sie-serverless"`, [`SIEServerlessPlanner`](apps/daava/backend/agent/sie_planner.py)), same tool sandbox and 6 fail-closed verifiers (including `verify_reply_matches_dossier`, which blocks replies whose amount, SKU, or quantity disagrees with the computed `ClaimDossier`). All arithmetic and approval gates remain deterministic. [`planner_eval.py`](apps/daava/evals/serverless/planner_eval.py)
+
+Frozen test split (`n = 29`; EN 10, Devanagari 9, Hinglish 10) · [planner_eval_test_20261204_121549.json](apps/daava/evals/results/planner_eval_test_20261204_121549.json):
+
+| Planner | Status OK | SKU OK | Reply lang | By language (EN / Hi-Deva / Hinglish) | False payouts | Fail-closed | p50 / p90 | Cost / claim |
+|---|---|---|---|---|---|---|---|---|
+| `scripted` (default) | 75.9% (22/29) | 79.3% (23/29) | 100% | 90% / 55.6% / 80% | 0 | 0 | 316 ms / 587 ms | $0 |
+| `Qwen/Qwen3.8-27B-FP8` | 82.8% (24/29) | 86.2% (25/29) | 96.6% | 100% / 55.6% / 90% | 0 | 1 | 27.3 s / 30.6 s | $0.0032 |
+| **`deepseek-ai/DeepSeek-V4.1-Flash-1017` (Serverless default)** | **86.2% (25/29)** | **89.7% (26/29)** | **100%** | **100% / 66.7% / 90%** | **0** | **0** | **12.4 s / 14.7 s** | **$0.0065** |
+
+On the `dev` calibration split (`n = 25`, [planner_eval_dev_20261204_115751.json](apps/daava/evals/results/planner_eval_dev_20261204_115751.json)), `DeepSeek-V4.1-Flash-1017` also led at 88.0% (22/25, $0.0064/claim, 0 fail-closed) ahead of `scripted` (84.0%, 21/25) and `Qwen3.8-27B-FP8` (72.0%, 18/25, 1 fail-closed). On the frozen test set, DeepSeek resolved 3 more valid claims than `scripted` (including Devanagari and Hinglish phrasing) with zero false payouts and half Qwen's latency, while asking for clarification safely on the remaining 4 misses.
 
 ## Quickstart
 
@@ -244,7 +256,7 @@ cd apps/daava && uv run python evals/run_evals.py --split test
 | `/claims/{id}/approve`, `/claims/{id}/reject` | POST | Named human approval or rejection with a mandatory reason |
 | `/runs/distributor` | POST | Month-end ERP ledger run for a party and SKU |
 | `/circulars/extract`, `/ledger/import`, `/claims/ocr` | POST | Circular extraction + verifier, ledger CSV validation, local OCR |
-| `/agent/plan` | POST | Tool workflow under the scripted or local Ollama planner with 5 verifiers |
+| `/agent/plan` | POST | Tool workflow under the scripted or local Ollama planner with 6 verifiers (opt-in `sie-serverless` mode available via `SIEServerlessPlanner`) |
 | `/outbox`, `/activity`, `/audit` | GET | Dry-run / held messages, activity feed, audit-chain verification |
 | `/outbox/{id}/send-live` | POST | Human-triggered live send of one guard-passed message (off unless `DAAVA_LIVE_SEND=1` and the number is allow-listed) |
 | `/meta`, `/schemas` | GET | Runtime config and exported JSON Schemas |

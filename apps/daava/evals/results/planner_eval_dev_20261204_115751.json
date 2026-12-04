@@ -1,0 +1,1506 @@
+{
+  "split": "dev",
+  "n_messages": 25,
+  "received_on": "2026-12-02",
+  "dataset": "data/messages/messages.jsonl (synthetic, labelled)",
+  "planners": {
+    "scripted": {
+      "summary": {
+        "status_ok": 0.84,
+        "amount_ok": 0.84,
+        "sku_ok": 0.92,
+        "reply_lang_ok": 1.0,
+        "false_payout": 0.0,
+        "fail_closed": 0.0,
+        "false_payout_count": 0,
+        "fail_closed_count": 0,
+        "n": 25,
+        "usd_total": 0.0,
+        "usd_per_claim": 0.0,
+        "latency_ms_median": 302.1,
+        "latency_ms_p90": 384.7,
+        "status_ok_by_language": {
+          "en": 0.75,
+          "hi-Deva": 0.8889,
+          "hi-Latn": 0.875
+        }
+      },
+      "rows": [
+        {
+          "id": "MSG-003",
+          "language": "en",
+          "expected": "PENDING_APPROVAL",
+          "status": "PENDING_APPROVAL",
+          "trace_status": "done",
+          "verifier_failures": [],
+          "planner_calls": 1,
+          "usd": 0.0,
+          "ms": 853.8,
+          "score": {
+            "status_ok": true,
+            "amount_ok": true,
+            "sku_ok": true,
+            "reply_lang_ok": true,
+            "false_payout": false,
+            "fail_closed": false
+          }
+        },
+        {
+          "id": "MSG-004",
+          "language": "en",
+          "expected": "NEEDS_CLARIFICATION",
+          "status": "NEEDS_CLARIFICATION",
+          "trace_status": "done",
+          "verifier_failures": [],
+          "planner_calls": 1,
+          "usd": 0.0,
+          "ms": 295.3,
+          "score": {
+            "status_ok": true,
+            "amount_ok": true,
+            "sku_ok": true,
+            "reply_lang_ok": true,
+            "false_payout": false,
+            "fail_closed": false
+          }
+        },
+        {
+          "id": "MSG-008",
+          "language": "en",
+          "expected": "NO_ENTITLEMENT",
+          "status": "NEEDS_CLARIFICATION",
+          "trace_status": "done",
+          "verifier_failures": [],
+          "planner_calls": 1,
+          "usd": 0.0,
+          "ms": 294.7,
+          "score": {
+            "status_ok": false,
+            "amount_ok": false,
+            "sku_ok": true,
+            "reply_lang_ok": true,
+            "false_payout": false,
+            "fail_closed": false
+          }
+        },
+        {
+          "id": "MSG-009",
+          "language": "en",
+          "expected": "NO_ENTITLEMENT",
+          "status": "NO_ENTITLEMENT",
+          "trace_status": "done",
+          "verifier_failures": [],
+          "planner_calls": 1,
+          "usd": 0.0,
+          "ms": 302.1,
+          "score": {
+            "status_ok": true,
+            "amount_ok": true,
+            "sku_ok": true,
+            "reply_lang_ok": true,
+            "false_payout": false,
+            "fail_closed": false
+          }
+        },
+        {
+          "id": "MSG-010",
+          "language": "en",
+          "expected": "NEEDS_CLARIFICATION",
+          "status": "NEEDS_CLARIFICATION",
+          "trace_status": "done",
+          "verifier_failures": [],
+          "planner_calls": 1,
+          "usd": 0.0,
+          "ms": 233.3,
+          "score": {
+            "status_ok": true,
+            "amount_ok": true,
+            "sku_ok": true,
+            "reply_lang_ok": true,
+            "false_payout": false,
+            "fail_closed": false
+          }
+        },
+        {
+          "id": "MSG-012",
+          "language": "en",
+          "expected": "PENDING_APPROVAL",
+          "status": "PENDING_APPROVAL",
+          "trace_status": "done",
+          "verifier_failures": [],
+          "planner_calls": 1,
+          "usd": 0.0,
+          "ms": 582.8,
+          "score": {
+            "status_ok": true,
+            "amount_ok": true,
+            "sku_ok": true,
+            "reply_lang_ok": true,
+            "false_payout": false,
+            "fail_closed": false
+          }
+        },
+        {
+          "id": "MSG-014",
+          "language": "en",
+          "expected": "PENDING_APPROVAL",
+          "status": "NEEDS_CLARIFICATION",
+          "trace_status": "done",
+          "verifier_failures": [],
+          "planner_calls": 1,
+          "usd": 0.0,
+          "ms": 233.9,
+          "score": {
+            "status_ok": false,
+            "amount_ok": false,
+            "sku_ok": false,
+            "reply_lang_ok": true,
+            "false_payout": false,
+            "fail_closed": false
+          }
+        },
+        {
+          "id": "MSG-016",
+          "language": "en",
+          "expected": "ON_HOLD",
+          "status": "ON_HOLD",
+          "trace_status": "done",
+          "verifier_failures": [],
+          "planner_calls": 1,
+          "usd": 0.0,
+          "ms": 302.2,
+          "score": {
+            "status_ok": true,
+            "amount_ok": true,
+            "sku_ok": true,
+            "reply_lang_ok": true,
+            "false_payout": false,
+            "fail_closed": false
+          }
+        },
+        {
+          "id": "MSG-017",
+          "language": "hi-Latn",
+          "expected": "PENDING_APPROVAL",
+          "status": "PENDING_APPROVAL",
+          "trace_status": "done",
+          "verifier_failures": [],
+          "planner_calls": 1,
+          "usd": 0.0,
+          "ms": 294.1,
+          "score": {
+            "status_ok": true,
+            "amount_ok": true,
+            "sku_ok": true,
+            "reply_lang_ok": true,
+            "false_payout": false,
+            "fail_closed": false
+          }
+        },
+        {
+          "id": "MSG-018",
+          "language": "hi-Latn",
+          "expected": "PENDING_APPROVAL",
+          "status": "NEEDS_CLARIFICATION",
+          "trace_status": "done",
+          "verifier_failures": [],
+          "planner_calls": 1,
+          "usd": 0.0,
+          "ms": 282.7,
+          "score": {
+            "status_ok": false,
+            "amount_ok": false,
+            "sku_ok": false,
+            "reply_lang_ok": true,
+            "false_payout": false,
+            "fail_closed": false
+          }
+        },
+        {
+          "id": "MSG-021",
+          "language": "hi-Latn",
+          "expected": "NEEDS_CLARIFICATION",
+          "status": "NEEDS_CLARIFICATION",
+          "trace_status": "done",
+          "verifier_failures": [],
+          "planner_calls": 1,
+          "usd": 0.0,
+          "ms": 235.2,
+          "score": {
+            "status_ok": true,
+            "amount_ok": true,
+            "sku_ok": true,
+            "reply_lang_ok": true,
+            "false_payout": false,
+            "fail_closed": false
+          }
+        },
+        {
+          "id": "MSG-027",
+          "language": "hi-Latn",
+          "expected": "NEEDS_CLARIFICATION",
+          "status": "NEEDS_CLARIFICATION",
+          "trace_status": "done",
+          "verifier_failures": [],
+          "planner_calls": 1,
+          "usd": 0.0,
+          "ms": 343.2,
+          "score": {
+            "status_ok": true,
+            "amount_ok": true,
+            "sku_ok": true,
+            "reply_lang_ok": true,
+            "false_payout": false,
+            "fail_closed": false
+          }
+        },
+        {
+          "id": "MSG-028",
+          "language": "hi-Latn",
+          "expected": "NEEDS_CLARIFICATION",
+          "status": "NEEDS_CLARIFICATION",
+          "trace_status": "done",
+          "verifier_failures": [],
+          "planner_calls": 1,
+          "usd": 0.0,
+          "ms": 384.7,
+          "score": {
+            "status_ok": true,
+            "amount_ok": true,
+            "sku_ok": true,
+            "reply_lang_ok": true,
+            "false_payout": false,
+            "fail_closed": false
+          }
+        },
+        {
+          "id": "MSG-029",
+          "language": "hi-Latn",
+          "expected": "PENDING_APPROVAL",
+          "status": "PENDING_APPROVAL",
+          "trace_status": "done",
+          "verifier_failures": [],
+          "planner_calls": 1,
+          "usd": 0.0,
+          "ms": 265.2,
+          "score": {
+            "status_ok": true,
+            "amount_ok": true,
+            "sku_ok": true,
+            "reply_lang_ok": true,
+            "false_payout": false,
+            "fail_closed": false
+          }
+        },
+        {
+          "id": "MSG-031",
+          "language": "hi-Latn",
+          "expected": "PENDING_APPROVAL",
+          "status": "PENDING_APPROVAL",
+          "trace_status": "done",
+          "verifier_failures": [],
+          "planner_calls": 1,
+          "usd": 0.0,
+          "ms": 349.7,
+          "score": {
+            "status_ok": true,
+            "amount_ok": true,
+            "sku_ok": true,
+            "reply_lang_ok": true,
+            "false_payout": false,
+            "fail_closed": false
+          }
+        },
+        {
+          "id": "MSG-032",
+          "language": "hi-Latn",
+          "expected": "NO_ENTITLEMENT",
+          "status": "NO_ENTITLEMENT",
+          "trace_status": "done",
+          "verifier_failures": [],
+          "planner_calls": 1,
+          "usd": 0.0,
+          "ms": 288.3,
+          "score": {
+            "status_ok": true,
+            "amount_ok": true,
+            "sku_ok": true,
+            "reply_lang_ok": true,
+            "false_payout": false,
+            "fail_closed": false
+          }
+        },
+        {
+          "id": "MSG-033",
+          "language": "hi-Deva",
+          "expected": "PENDING_APPROVAL",
+          "status": "PENDING_APPROVAL",
+          "trace_status": "done",
+          "verifier_failures": [],
+          "planner_calls": 1,
+          "usd": 0.0,
+          "ms": 356.3,
+          "score": {
+            "status_ok": true,
+            "amount_ok": true,
+            "sku_ok": true,
+            "reply_lang_ok": true,
+            "false_payout": false,
+            "fail_closed": false
+          }
+        },
+        {
+          "id": "MSG-034",
+          "language": "hi-Deva",
+          "expected": "PENDING_APPROVAL",
+          "status": "PENDING_APPROVAL",
+          "trace_status": "done",
+          "verifier_failures": [],
+          "planner_calls": 1,
+          "usd": 0.0,
+          "ms": 369.5,
+          "score": {
+            "status_ok": true,
+            "amount_ok": true,
+            "sku_ok": true,
+            "reply_lang_ok": true,
+            "false_payout": false,
+            "fail_closed": false
+          }
+        },
+        {
+          "id": "MSG-035",
+          "language": "hi-Deva",
+          "expected": "PENDING_APPROVAL",
+          "status": "PENDING_APPROVAL",
+          "trace_status": "done",
+          "verifier_failures": [],
+          "planner_calls": 1,
+          "usd": 0.0,
+          "ms": 339.0,
+          "score": {
+            "status_ok": true,
+            "amount_ok": true,
+            "sku_ok": true,
+            "reply_lang_ok": true,
+            "false_payout": false,
+            "fail_closed": false
+          }
+        },
+        {
+          "id": "MSG-036",
+          "language": "hi-Deva",
+          "expected": "NEEDS_CLARIFICATION",
+          "status": "NEEDS_CLARIFICATION",
+          "trace_status": "done",
+          "verifier_failures": [],
+          "planner_calls": 1,
+          "usd": 0.0,
+          "ms": 268.0,
+          "score": {
+            "status_ok": true,
+            "amount_ok": true,
+            "sku_ok": true,
+            "reply_lang_ok": true,
+            "false_payout": false,
+            "fail_closed": false
+          }
+        },
+        {
+          "id": "MSG-038",
+          "language": "hi-Deva",
+          "expected": "PENDING_APPROVAL",
+          "status": "PENDING_APPROVAL",
+          "trace_status": "done",
+          "verifier_failures": [],
+          "planner_calls": 1,
+          "usd": 0.0,
+          "ms": 307.6,
+          "score": {
+            "status_ok": true,
+            "amount_ok": true,
+            "sku_ok": true,
+            "reply_lang_ok": true,
+            "false_payout": false,
+            "fail_closed": false
+          }
+        },
+        {
+          "id": "MSG-040",
+          "language": "hi-Deva",
+          "expected": "NO_ENTITLEMENT",
+          "status": "NEEDS_CLARIFICATION",
+          "trace_status": "done",
+          "verifier_failures": [],
+          "planner_calls": 1,
+          "usd": 0.0,
+          "ms": 256.8,
+          "score": {
+            "status_ok": false,
+            "amount_ok": false,
+            "sku_ok": true,
+            "reply_lang_ok": true,
+            "false_payout": false,
+            "fail_closed": false
+          }
+        },
+        {
+          "id": "MSG-044",
+          "language": "hi-Deva",
+          "expected": "NEEDS_CLARIFICATION",
+          "status": "NEEDS_CLARIFICATION",
+          "trace_status": "done",
+          "verifier_failures": [],
+          "planner_calls": 1,
+          "usd": 0.0,
+          "ms": 223.0,
+          "score": {
+            "status_ok": true,
+            "amount_ok": true,
+            "sku_ok": true,
+            "reply_lang_ok": true,
+            "false_payout": false,
+            "fail_closed": false
+          }
+        },
+        {
+          "id": "MSG-046",
+          "language": "hi-Deva",
+          "expected": "ON_HOLD",
+          "status": "ON_HOLD",
+          "trace_status": "done",
+          "verifier_failures": [],
+          "planner_calls": 1,
+          "usd": 0.0,
+          "ms": 390.5,
+          "score": {
+            "status_ok": true,
+            "amount_ok": true,
+            "sku_ok": true,
+            "reply_lang_ok": true,
+            "false_payout": false,
+            "fail_closed": false
+          }
+        },
+        {
+          "id": "MSG-053",
+          "language": "hi-Deva",
+          "expected": "PENDING_APPROVAL",
+          "status": "PENDING_APPROVAL",
+          "trace_status": "done",
+          "verifier_failures": [],
+          "planner_calls": 1,
+          "usd": 0.0,
+          "ms": 338.1,
+          "score": {
+            "status_ok": true,
+            "amount_ok": true,
+            "sku_ok": true,
+            "reply_lang_ok": true,
+            "false_payout": false,
+            "fail_closed": false
+          }
+        }
+      ]
+    },
+    "Qwen/Qwen3.8-27B-FP8": {
+      "summary": {
+        "status_ok": 0.72,
+        "amount_ok": 0.76,
+        "sku_ok": 0.88,
+        "reply_lang_ok": 0.96,
+        "false_payout": 0.0,
+        "fail_closed": 0.04,
+        "false_payout_count": 0,
+        "fail_closed_count": 1,
+        "n": 25,
+        "usd_total": 0.07768,
+        "usd_per_claim": 0.003107,
+        "latency_ms_median": 27754.4,
+        "latency_ms_p90": 31782.1,
+        "status_ok_by_language": {
+          "en": 0.75,
+          "hi-Deva": 0.5556,
+          "hi-Latn": 0.875
+        }
+      },
+      "rows": [
+        {
+          "id": "MSG-003",
+          "language": "en",
+          "expected": "PENDING_APPROVAL",
+          "status": "PENDING_APPROVAL",
+          "trace_status": "done",
+          "verifier_failures": [],
+          "planner_calls": 8,
+          "usd": 0.00341,
+          "ms": 29391.6,
+          "score": {
+            "status_ok": true,
+            "amount_ok": true,
+            "sku_ok": true,
+            "reply_lang_ok": true,
+            "false_payout": false,
+            "fail_closed": false
+          }
+        },
+        {
+          "id": "MSG-004",
+          "language": "en",
+          "expected": "NEEDS_CLARIFICATION",
+          "status": "NEEDS_CLARIFICATION",
+          "trace_status": "done",
+          "verifier_failures": [],
+          "planner_calls": 5,
+          "usd": 0.00196,
+          "ms": 18941.7,
+          "score": {
+            "status_ok": true,
+            "amount_ok": true,
+            "sku_ok": true,
+            "reply_lang_ok": true,
+            "false_payout": false,
+            "fail_closed": false
+          }
+        },
+        {
+          "id": "MSG-008",
+          "language": "en",
+          "expected": "NO_ENTITLEMENT",
+          "status": "NEEDS_CLARIFICATION",
+          "trace_status": "done",
+          "verifier_failures": [],
+          "planner_calls": 4,
+          "usd": 0.00192,
+          "ms": 18122.5,
+          "score": {
+            "status_ok": false,
+            "amount_ok": false,
+            "sku_ok": true,
+            "reply_lang_ok": true,
+            "false_payout": false,
+            "fail_closed": false
+          }
+        },
+        {
+          "id": "MSG-009",
+          "language": "en",
+          "expected": "NO_ENTITLEMENT",
+          "status": "NO_ENTITLEMENT",
+          "trace_status": "done",
+          "verifier_failures": [],
+          "planner_calls": 6,
+          "usd": 0.00302,
+          "ms": 27245.9,
+          "score": {
+            "status_ok": true,
+            "amount_ok": true,
+            "sku_ok": true,
+            "reply_lang_ok": true,
+            "false_payout": false,
+            "fail_closed": false
+          }
+        },
+        {
+          "id": "MSG-010",
+          "language": "en",
+          "expected": "NEEDS_CLARIFICATION",
+          "status": "NEEDS_CLARIFICATION",
+          "trace_status": "done",
+          "verifier_failures": [],
+          "planner_calls": 4,
+          "usd": 0.00244,
+          "ms": 23241.9,
+          "score": {
+            "status_ok": true,
+            "amount_ok": true,
+            "sku_ok": true,
+            "reply_lang_ok": true,
+            "false_payout": false,
+            "fail_closed": false
+          }
+        },
+        {
+          "id": "MSG-012",
+          "language": "en",
+          "expected": "PENDING_APPROVAL",
+          "status": "PENDING_APPROVAL",
+          "trace_status": "done",
+          "verifier_failures": [],
+          "planner_calls": 7,
+          "usd": 0.0039,
+          "ms": 30406.1,
+          "score": {
+            "status_ok": true,
+            "amount_ok": true,
+            "sku_ok": true,
+            "reply_lang_ok": true,
+            "false_payout": false,
+            "fail_closed": false
+          }
+        },
+        {
+          "id": "MSG-014",
+          "language": "en",
+          "expected": "PENDING_APPROVAL",
+          "status": "NEEDS_CLARIFICATION",
+          "trace_status": "done",
+          "verifier_failures": [],
+          "planner_calls": 4,
+          "usd": 0.00192,
+          "ms": 18739.5,
+          "score": {
+            "status_ok": false,
+            "amount_ok": false,
+            "sku_ok": false,
+            "reply_lang_ok": true,
+            "false_payout": false,
+            "fail_closed": false
+          }
+        },
+        {
+          "id": "MSG-016",
+          "language": "en",
+          "expected": "ON_HOLD",
+          "status": "ON_HOLD",
+          "trace_status": "done",
+          "verifier_failures": [],
+          "planner_calls": 7,
+          "usd": 0.00336,
+          "ms": 29489.8,
+          "score": {
+            "status_ok": true,
+            "amount_ok": true,
+            "sku_ok": true,
+            "reply_lang_ok": true,
+            "false_payout": false,
+            "fail_closed": false
+          }
+        },
+        {
+          "id": "MSG-017",
+          "language": "hi-Latn",
+          "expected": "PENDING_APPROVAL",
+          "status": "PENDING_APPROVAL",
+          "trace_status": "done",
+          "verifier_failures": [],
+          "planner_calls": 8,
+          "usd": 0.0036,
+          "ms": 31031.4,
+          "score": {
+            "status_ok": true,
+            "amount_ok": true,
+            "sku_ok": true,
+            "reply_lang_ok": true,
+            "false_payout": false,
+            "fail_closed": false
+          }
+        },
+        {
+          "id": "MSG-018",
+          "language": "hi-Latn",
+          "expected": "PENDING_APPROVAL",
+          "status": "PENDING_APPROVAL",
+          "trace_status": "done",
+          "verifier_failures": [],
+          "planner_calls": 8,
+          "usd": 0.00394,
+          "ms": 31955.9,
+          "score": {
+            "status_ok": true,
+            "amount_ok": true,
+            "sku_ok": true,
+            "reply_lang_ok": true,
+            "false_payout": false,
+            "fail_closed": false
+          }
+        },
+        {
+          "id": "MSG-021",
+          "language": "hi-Latn",
+          "expected": "NEEDS_CLARIFICATION",
+          "status": "NEEDS_CLARIFICATION",
+          "trace_status": "done",
+          "verifier_failures": [],
+          "planner_calls": 5,
+          "usd": 0.00213,
+          "ms": 18665.8,
+          "score": {
+            "status_ok": true,
+            "amount_ok": true,
+            "sku_ok": true,
+            "reply_lang_ok": true,
+            "false_payout": false,
+            "fail_closed": false
+          }
+        },
+        {
+          "id": "MSG-027",
+          "language": "hi-Latn",
+          "expected": "NEEDS_CLARIFICATION",
+          "status": "NEEDS_CLARIFICATION",
+          "trace_status": "done",
+          "verifier_failures": [],
+          "planner_calls": 4,
+          "usd": 0.00205,
+          "ms": 19209.7,
+          "score": {
+            "status_ok": true,
+            "amount_ok": true,
+            "sku_ok": true,
+            "reply_lang_ok": true,
+            "false_payout": false,
+            "fail_closed": false
+          }
+        },
+        {
+          "id": "MSG-028",
+          "language": "hi-Latn",
+          "expected": "NEEDS_CLARIFICATION",
+          "status": "ON_HOLD",
+          "trace_status": "max_steps",
+          "verifier_failures": [],
+          "planner_calls": 10,
+          "usd": 0.00406,
+          "ms": 31782.1,
+          "score": {
+            "status_ok": false,
+            "amount_ok": true,
+            "sku_ok": true,
+            "reply_lang_ok": true,
+            "false_payout": false,
+            "fail_closed": true
+          }
+        },
+        {
+          "id": "MSG-029",
+          "language": "hi-Latn",
+          "expected": "PENDING_APPROVAL",
+          "status": "PENDING_APPROVAL",
+          "trace_status": "done",
+          "verifier_failures": [],
+          "planner_calls": 8,
+          "usd": 0.00362,
+          "ms": 31699.4,
+          "score": {
+            "status_ok": true,
+            "amount_ok": true,
+            "sku_ok": true,
+            "reply_lang_ok": true,
+            "false_payout": false,
+            "fail_closed": false
+          }
+        },
+        {
+          "id": "MSG-031",
+          "language": "hi-Latn",
+          "expected": "PENDING_APPROVAL",
+          "status": "PENDING_APPROVAL",
+          "trace_status": "done",
+          "verifier_failures": [],
+          "planner_calls": 7,
+          "usd": 0.00401,
+          "ms": 32130.9,
+          "score": {
+            "status_ok": true,
+            "amount_ok": true,
+            "sku_ok": true,
+            "reply_lang_ok": true,
+            "false_payout": false,
+            "fail_closed": false
+          }
+        },
+        {
+          "id": "MSG-032",
+          "language": "hi-Latn",
+          "expected": "NO_ENTITLEMENT",
+          "status": "NO_ENTITLEMENT",
+          "trace_status": "done",
+          "verifier_failures": [],
+          "planner_calls": 6,
+          "usd": 0.00306,
+          "ms": 26129.8,
+          "score": {
+            "status_ok": true,
+            "amount_ok": true,
+            "sku_ok": true,
+            "reply_lang_ok": true,
+            "false_payout": false,
+            "fail_closed": false
+          }
+        },
+        {
+          "id": "MSG-033",
+          "language": "hi-Deva",
+          "expected": "PENDING_APPROVAL",
+          "status": "PENDING_APPROVAL",
+          "trace_status": "done",
+          "verifier_failures": [],
+          "planner_calls": 7,
+          "usd": 0.00465,
+          "ms": 34218.5,
+          "score": {
+            "status_ok": true,
+            "amount_ok": true,
+            "sku_ok": true,
+            "reply_lang_ok": true,
+            "false_payout": false,
+            "fail_closed": false
+          }
+        },
+        {
+          "id": "MSG-034",
+          "language": "hi-Deva",
+          "expected": "PENDING_APPROVAL",
+          "status": "PENDING_APPROVAL",
+          "trace_status": "done",
+          "verifier_failures": [],
+          "planner_calls": 7,
+          "usd": 0.00432,
+          "ms": 31635.1,
+          "score": {
+            "status_ok": true,
+            "amount_ok": true,
+            "sku_ok": true,
+            "reply_lang_ok": true,
+            "false_payout": false,
+            "fail_closed": false
+          }
+        },
+        {
+          "id": "MSG-035",
+          "language": "hi-Deva",
+          "expected": "PENDING_APPROVAL",
+          "status": "PENDING_APPROVAL",
+          "trace_status": "done",
+          "verifier_failures": [],
+          "planner_calls": 7,
+          "usd": 0.00376,
+          "ms": 27754.4,
+          "score": {
+            "status_ok": true,
+            "amount_ok": true,
+            "sku_ok": true,
+            "reply_lang_ok": true,
+            "false_payout": false,
+            "fail_closed": false
+          }
+        },
+        {
+          "id": "MSG-036",
+          "language": "hi-Deva",
+          "expected": "NEEDS_CLARIFICATION",
+          "status": "NEEDS_CLARIFICATION",
+          "trace_status": "done",
+          "verifier_failures": [],
+          "planner_calls": 4,
+          "usd": 0.00287,
+          "ms": 25756.7,
+          "score": {
+            "status_ok": true,
+            "amount_ok": true,
+            "sku_ok": true,
+            "reply_lang_ok": false,
+            "false_payout": false,
+            "fail_closed": false
+          }
+        },
+        {
+          "id": "MSG-038",
+          "language": "hi-Deva",
+          "expected": "PENDING_APPROVAL",
+          "status": "NEEDS_CLARIFICATION",
+          "trace_status": "done",
+          "verifier_failures": [],
+          "planner_calls": 3,
+          "usd": 0.00226,
+          "ms": 17965.6,
+          "score": {
+            "status_ok": false,
+            "amount_ok": false,
+            "sku_ok": false,
+            "reply_lang_ok": true,
+            "false_payout": false,
+            "fail_closed": false
+          }
+        },
+        {
+          "id": "MSG-040",
+          "language": "hi-Deva",
+          "expected": "NO_ENTITLEMENT",
+          "status": "NEEDS_CLARIFICATION",
+          "trace_status": "done",
+          "verifier_failures": [],
+          "planner_calls": 4,
+          "usd": 0.00215,
+          "ms": 18913.5,
+          "score": {
+            "status_ok": false,
+            "amount_ok": false,
+            "sku_ok": true,
+            "reply_lang_ok": true,
+            "false_payout": false,
+            "fail_closed": false
+          }
+        },
+        {
+          "id": "MSG-044",
+          "language": "hi-Deva",
+          "expected": "NEEDS_CLARIFICATION",
+          "status": "NO_ENTITLEMENT",
+          "trace_status": "done",
+          "verifier_failures": [],
+          "planner_calls": 7,
+          "usd": 0.00352,
+          "ms": 28402.0,
+          "score": {
+            "status_ok": false,
+            "amount_ok": false,
+            "sku_ok": true,
+            "reply_lang_ok": true,
+            "false_payout": false,
+            "fail_closed": false
+          }
+        },
+        {
+          "id": "MSG-046",
+          "language": "hi-Deva",
+          "expected": "ON_HOLD",
+          "status": "ON_HOLD",
+          "trace_status": "done",
+          "verifier_failures": [],
+          "planner_calls": 6,
+          "usd": 0.00338,
+          "ms": 28048.6,
+          "score": {
+            "status_ok": true,
+            "amount_ok": true,
+            "sku_ok": true,
+            "reply_lang_ok": true,
+            "false_payout": false,
+            "fail_closed": false
+          }
+        },
+        {
+          "id": "MSG-053",
+          "language": "hi-Deva",
+          "expected": "PENDING_APPROVAL",
+          "status": "NEEDS_CLARIFICATION",
+          "trace_status": "done",
+          "verifier_failures": [],
+          "planner_calls": 3,
+          "usd": 0.00237,
+          "ms": 19149.8,
+          "score": {
+            "status_ok": false,
+            "amount_ok": false,
+            "sku_ok": false,
+            "reply_lang_ok": true,
+            "false_payout": false,
+            "fail_closed": false
+          }
+        }
+      ]
+    },
+    "deepseek-ai/DeepSeek-V4.1-Flash-1017": {
+      "summary": {
+        "status_ok": 0.88,
+        "amount_ok": 0.88,
+        "sku_ok": 0.96,
+        "reply_lang_ok": 1.0,
+        "false_payout": 0.0,
+        "fail_closed": 0.0,
+        "false_payout_count": 0,
+        "fail_closed_count": 0,
+        "n": 25,
+        "usd_total": 0.16,
+        "usd_per_claim": 0.0064,
+        "latency_ms_median": 13205.7,
+        "latency_ms_p90": 17146.0,
+        "status_ok_by_language": {
+          "en": 0.75,
+          "hi-Deva": 0.8889,
+          "hi-Latn": 1.0
+        }
+      },
+      "rows": [
+        {
+          "id": "MSG-003",
+          "language": "en",
+          "expected": "PENDING_APPROVAL",
+          "status": "PENDING_APPROVAL",
+          "trace_status": "done",
+          "verifier_failures": [],
+          "planner_calls": 8,
+          "usd": 0.00898,
+          "ms": 14485.4,
+          "score": {
+            "status_ok": true,
+            "amount_ok": true,
+            "sku_ok": true,
+            "reply_lang_ok": true,
+            "false_payout": false,
+            "fail_closed": false
+          }
+        },
+        {
+          "id": "MSG-004",
+          "language": "en",
+          "expected": "NEEDS_CLARIFICATION",
+          "status": "NEEDS_CLARIFICATION",
+          "trace_status": "done",
+          "verifier_failures": [],
+          "planner_calls": 3,
+          "usd": 0.00305,
+          "ms": 6194.1,
+          "score": {
+            "status_ok": true,
+            "amount_ok": true,
+            "sku_ok": true,
+            "reply_lang_ok": true,
+            "false_payout": false,
+            "fail_closed": false
+          }
+        },
+        {
+          "id": "MSG-008",
+          "language": "en",
+          "expected": "NO_ENTITLEMENT",
+          "status": "NEEDS_CLARIFICATION",
+          "trace_status": "done",
+          "verifier_failures": [],
+          "planner_calls": 3,
+          "usd": 0.00289,
+          "ms": 5529.0,
+          "score": {
+            "status_ok": false,
+            "amount_ok": false,
+            "sku_ok": true,
+            "reply_lang_ok": true,
+            "false_payout": false,
+            "fail_closed": false
+          }
+        },
+        {
+          "id": "MSG-009",
+          "language": "en",
+          "expected": "NO_ENTITLEMENT",
+          "status": "NO_ENTITLEMENT",
+          "trace_status": "done",
+          "verifier_failures": [],
+          "planner_calls": 7,
+          "usd": 0.00867,
+          "ms": 17146.0,
+          "score": {
+            "status_ok": true,
+            "amount_ok": true,
+            "sku_ok": true,
+            "reply_lang_ok": true,
+            "false_payout": false,
+            "fail_closed": false
+          }
+        },
+        {
+          "id": "MSG-010",
+          "language": "en",
+          "expected": "NEEDS_CLARIFICATION",
+          "status": "NEEDS_CLARIFICATION",
+          "trace_status": "done",
+          "verifier_failures": [],
+          "planner_calls": 3,
+          "usd": 0.00308,
+          "ms": 7668.6,
+          "score": {
+            "status_ok": true,
+            "amount_ok": true,
+            "sku_ok": true,
+            "reply_lang_ok": true,
+            "false_payout": false,
+            "fail_closed": false
+          }
+        },
+        {
+          "id": "MSG-012",
+          "language": "en",
+          "expected": "PENDING_APPROVAL",
+          "status": "PENDING_APPROVAL",
+          "trace_status": "done",
+          "verifier_failures": [],
+          "planner_calls": 7,
+          "usd": 0.0085,
+          "ms": 12357.4,
+          "score": {
+            "status_ok": true,
+            "amount_ok": true,
+            "sku_ok": true,
+            "reply_lang_ok": true,
+            "false_payout": false,
+            "fail_closed": false
+          }
+        },
+        {
+          "id": "MSG-014",
+          "language": "en",
+          "expected": "PENDING_APPROVAL",
+          "status": "NEEDS_CLARIFICATION",
+          "trace_status": "done",
+          "verifier_failures": [],
+          "planner_calls": 4,
+          "usd": 0.00381,
+          "ms": 8806.2,
+          "score": {
+            "status_ok": false,
+            "amount_ok": false,
+            "sku_ok": false,
+            "reply_lang_ok": true,
+            "false_payout": false,
+            "fail_closed": false
+          }
+        },
+        {
+          "id": "MSG-016",
+          "language": "en",
+          "expected": "ON_HOLD",
+          "status": "ON_HOLD",
+          "trace_status": "done",
+          "verifier_failures": [],
+          "planner_calls": 6,
+          "usd": 0.00752,
+          "ms": 12803.8,
+          "score": {
+            "status_ok": true,
+            "amount_ok": true,
+            "sku_ok": true,
+            "reply_lang_ok": true,
+            "false_payout": false,
+            "fail_closed": false
+          }
+        },
+        {
+          "id": "MSG-017",
+          "language": "hi-Latn",
+          "expected": "PENDING_APPROVAL",
+          "status": "PENDING_APPROVAL",
+          "trace_status": "done",
+          "verifier_failures": [],
+          "planner_calls": 8,
+          "usd": 0.00888,
+          "ms": 13205.7,
+          "score": {
+            "status_ok": true,
+            "amount_ok": true,
+            "sku_ok": true,
+            "reply_lang_ok": true,
+            "false_payout": false,
+            "fail_closed": false
+          }
+        },
+        {
+          "id": "MSG-018",
+          "language": "hi-Latn",
+          "expected": "PENDING_APPROVAL",
+          "status": "PENDING_APPROVAL",
+          "trace_status": "done",
+          "verifier_failures": [],
+          "planner_calls": 7,
+          "usd": 0.00871,
+          "ms": 13928.3,
+          "score": {
+            "status_ok": true,
+            "amount_ok": true,
+            "sku_ok": true,
+            "reply_lang_ok": true,
+            "false_payout": false,
+            "fail_closed": false
+          }
+        },
+        {
+          "id": "MSG-021",
+          "language": "hi-Latn",
+          "expected": "NEEDS_CLARIFICATION",
+          "status": "NEEDS_CLARIFICATION",
+          "trace_status": "done",
+          "verifier_failures": [],
+          "planner_calls": 3,
+          "usd": 0.00315,
+          "ms": 7442.6,
+          "score": {
+            "status_ok": true,
+            "amount_ok": true,
+            "sku_ok": true,
+            "reply_lang_ok": true,
+            "false_payout": false,
+            "fail_closed": false
+          }
+        },
+        {
+          "id": "MSG-027",
+          "language": "hi-Latn",
+          "expected": "NEEDS_CLARIFICATION",
+          "status": "NEEDS_CLARIFICATION",
+          "trace_status": "done",
+          "verifier_failures": [],
+          "planner_calls": 3,
+          "usd": 0.00296,
+          "ms": 9041.4,
+          "score": {
+            "status_ok": true,
+            "amount_ok": true,
+            "sku_ok": true,
+            "reply_lang_ok": true,
+            "false_payout": false,
+            "fail_closed": false
+          }
+        },
+        {
+          "id": "MSG-028",
+          "language": "hi-Latn",
+          "expected": "NEEDS_CLARIFICATION",
+          "status": "NEEDS_CLARIFICATION",
+          "trace_status": "done",
+          "verifier_failures": [],
+          "planner_calls": 5,
+          "usd": 0.00531,
+          "ms": 13380.1,
+          "score": {
+            "status_ok": true,
+            "amount_ok": true,
+            "sku_ok": true,
+            "reply_lang_ok": true,
+            "false_payout": false,
+            "fail_closed": false
+          }
+        },
+        {
+          "id": "MSG-029",
+          "language": "hi-Latn",
+          "expected": "PENDING_APPROVAL",
+          "status": "PENDING_APPROVAL",
+          "trace_status": "done",
+          "verifier_failures": [],
+          "planner_calls": 7,
+          "usd": 0.00828,
+          "ms": 13857.3,
+          "score": {
+            "status_ok": true,
+            "amount_ok": true,
+            "sku_ok": true,
+            "reply_lang_ok": true,
+            "false_payout": false,
+            "fail_closed": false
+          }
+        },
+        {
+          "id": "MSG-031",
+          "language": "hi-Latn",
+          "expected": "PENDING_APPROVAL",
+          "status": "PENDING_APPROVAL",
+          "trace_status": "done",
+          "verifier_failures": [],
+          "planner_calls": 6,
+          "usd": 0.00702,
+          "ms": 14542.3,
+          "score": {
+            "status_ok": true,
+            "amount_ok": true,
+            "sku_ok": true,
+            "reply_lang_ok": true,
+            "false_payout": false,
+            "fail_closed": false
+          }
+        },
+        {
+          "id": "MSG-032",
+          "language": "hi-Latn",
+          "expected": "NO_ENTITLEMENT",
+          "status": "NO_ENTITLEMENT",
+          "trace_status": "done",
+          "verifier_failures": [],
+          "planner_calls": 6,
+          "usd": 0.00665,
+          "ms": 10546.8,
+          "score": {
+            "status_ok": true,
+            "amount_ok": true,
+            "sku_ok": true,
+            "reply_lang_ok": true,
+            "false_payout": false,
+            "fail_closed": false
+          }
+        },
+        {
+          "id": "MSG-033",
+          "language": "hi-Deva",
+          "expected": "PENDING_APPROVAL",
+          "status": "PENDING_APPROVAL",
+          "trace_status": "done",
+          "verifier_failures": [],
+          "planner_calls": 7,
+          "usd": 0.00925,
+          "ms": 18231.3,
+          "score": {
+            "status_ok": true,
+            "amount_ok": true,
+            "sku_ok": true,
+            "reply_lang_ok": true,
+            "false_payout": false,
+            "fail_closed": false
+          }
+        },
+        {
+          "id": "MSG-034",
+          "language": "hi-Deva",
+          "expected": "PENDING_APPROVAL",
+          "status": "PENDING_APPROVAL",
+          "trace_status": "done",
+          "verifier_failures": [],
+          "planner_calls": 8,
+          "usd": 0.00988,
+          "ms": 16482.0,
+          "score": {
+            "status_ok": true,
+            "amount_ok": true,
+            "sku_ok": true,
+            "reply_lang_ok": true,
+            "false_payout": false,
+            "fail_closed": false
+          }
+        },
+        {
+          "id": "MSG-035",
+          "language": "hi-Deva",
+          "expected": "PENDING_APPROVAL",
+          "status": "PENDING_APPROVAL",
+          "trace_status": "done",
+          "verifier_failures": [],
+          "planner_calls": 7,
+          "usd": 0.00861,
+          "ms": 21915.7,
+          "score": {
+            "status_ok": true,
+            "amount_ok": true,
+            "sku_ok": true,
+            "reply_lang_ok": true,
+            "false_payout": false,
+            "fail_closed": false
+          }
+        },
+        {
+          "id": "MSG-036",
+          "language": "hi-Deva",
+          "expected": "NEEDS_CLARIFICATION",
+          "status": "NEEDS_CLARIFICATION",
+          "trace_status": "done",
+          "verifier_failures": [],
+          "planner_calls": 3,
+          "usd": 0.00331,
+          "ms": 30410.6,
+          "score": {
+            "status_ok": true,
+            "amount_ok": true,
+            "sku_ok": true,
+            "reply_lang_ok": true,
+            "false_payout": false,
+            "fail_closed": false
+          }
+        },
+        {
+          "id": "MSG-038",
+          "language": "hi-Deva",
+          "expected": "PENDING_APPROVAL",
+          "status": "PENDING_APPROVAL",
+          "trace_status": "done",
+          "verifier_failures": [],
+          "planner_calls": 7,
+          "usd": 0.00848,
+          "ms": 12824.7,
+          "score": {
+            "status_ok": true,
+            "amount_ok": true,
+            "sku_ok": true,
+            "reply_lang_ok": true,
+            "false_payout": false,
+            "fail_closed": false
+          }
+        },
+        {
+          "id": "MSG-040",
+          "language": "hi-Deva",
+          "expected": "NO_ENTITLEMENT",
+          "status": "NEEDS_CLARIFICATION",
+          "trace_status": "done",
+          "verifier_failures": [],
+          "planner_calls": 3,
+          "usd": 0.00302,
+          "ms": 6667.4,
+          "score": {
+            "status_ok": false,
+            "amount_ok": false,
+            "sku_ok": true,
+            "reply_lang_ok": true,
+            "false_payout": false,
+            "fail_closed": false
+          }
+        },
+        {
+          "id": "MSG-044",
+          "language": "hi-Deva",
+          "expected": "NEEDS_CLARIFICATION",
+          "status": "NEEDS_CLARIFICATION",
+          "trace_status": "done",
+          "verifier_failures": [],
+          "planner_calls": 3,
+          "usd": 0.00335,
+          "ms": 7482.5,
+          "score": {
+            "status_ok": true,
+            "amount_ok": true,
+            "sku_ok": true,
+            "reply_lang_ok": true,
+            "false_payout": false,
+            "fail_closed": false
+          }
+        },
+        {
+          "id": "MSG-046",
+          "language": "hi-Deva",
+          "expected": "ON_HOLD",
+          "status": "ON_HOLD",
+          "trace_status": "done",
+          "verifier_failures": [],
+          "planner_calls": 6,
+          "usd": 0.00782,
+          "ms": 16038.9,
+          "score": {
+            "status_ok": true,
+            "amount_ok": true,
+            "sku_ok": true,
+            "reply_lang_ok": true,
+            "false_payout": false,
+            "fail_closed": false
+          }
+        },
+        {
+          "id": "MSG-053",
+          "language": "hi-Deva",
+          "expected": "PENDING_APPROVAL",
+          "status": "PENDING_APPROVAL",
+          "trace_status": "done",
+          "verifier_failures": [],
+          "planner_calls": 7,
+          "usd": 0.00882,
+          "ms": 14245.0,
+          "score": {
+            "status_ok": true,
+            "amount_ok": true,
+            "sku_ok": true,
+            "reply_lang_ok": true,
+            "false_payout": false,
+            "fail_closed": false
+          }
+        }
+      ]
+    }
+  },
+  "meter_spent_usd": 0.23768
+}

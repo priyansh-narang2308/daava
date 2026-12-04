@@ -1,7 +1,7 @@
 """Local Ollama + deterministic Scripted planner orchestration for Daava (DAAVA-054).
 
 The LLM selects tools and composes the final response; all numbers, dates, slab rules,
-and reply templates come deterministically from tools and pass 5 fail-closed verifiers.
+and reply templates come deterministically from tools and pass 6 fail-closed verifiers.
 If verification fails after repair, the run escalates to ON_HOLD instead of returning done.
 """
 from __future__ import annotations
@@ -187,7 +187,7 @@ def run_agent_claim(
     save_trace: bool = False,
     serverless_planner: Any = None,
 ) -> dict[str, Any]:
-    """Execute one inbound claim through tools + planner + 5 fail-closed verifiers."""
+    """Execute one inbound claim through tools + planner + 6 fail-closed verifiers."""
     agent = build_daava_agent(
         daava,
         mode=mode,
