@@ -1,0 +1,40 @@
+{
+  "image": "data/images/chit_verma_crunchy.jpg",
+  "bytes": 54162,
+  "runs": [
+    {
+      "engine": "tesseract-local",
+      "text": "Verma Provision Store\n\nIndore\n\nKurkuri winter scheme claim\n\nCrunchy Bites chhota pack\n\n40 peti\n\nNov !7 wala maal\n\n",
+      "latency_s": 0.216,
+      "credits_debited": 0,
+      "found": {
+        "verma provision store": true,
+        "crunchy bites chhota pack": true,
+        "40 peti": true
+      }
+    },
+    {
+      "engine": "sie-serverless:zai-org/GLM-OCR",
+      "text": "Verma Provision Store\n\nIndore\n\nKurkuri winter scheme claim\n\nCrunchy Bites chhota pack\n\n40 peti\n\nNov 17 wala maal",
+      "latency_s": 0.546,
+      "credits_debited": 25,
+      "found": {
+        "verma provision store": true,
+        "crunchy bites chhota pack": true,
+        "40 peti": true
+      }
+    },
+    {
+      "engine": "sie-serverless:lightonai/LightOnOCR-3-4B",
+      "text": "Verma Provision Store\n\nIndore\n\nKurkuri winter scheme claim\n\nCrunchy Bites chhota pack\n\n40 peti\n\nNov 17 wala maal",
+      "latency_s": 97.38,
+      "credits_debited": 19,
+      "found": {
+        "verma provision store": true,
+        "crunchy bites chhota pack": true,
+        "40 peti": true
+      }
+    }
+  ],
+  "at": "2026-12-04T05:24:11.695776+00:00"
+}

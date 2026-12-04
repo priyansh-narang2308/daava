@@ -49,7 +49,15 @@ DEMO_CASES: list[tuple[str, str, str, str]] = [
         "pdf",
         "Please file the Kurkuri winter scheme claim for 50 cases of Crunchy Bites 75g, invoice attached.",
     ),
+    (
+        "6 Photo of handwritten chit",
+        "919800000103",
+        "image",
+        "Bhaiya, scheme claim ka parcha bhej raha hoon.",
+    ),
 ]
+
+DEMO_IMAGE = "chit_verma_crunchy.jpg"
 
 
 class LocalFixtureMedia:
@@ -76,6 +84,21 @@ def build_demo_event(seq: int, phone: str, kind: str, text: str,
                      *, media_filename: str = "NTL-26-27-1290.pdf") -> dict:
     """Create a Kapso-shaped webhook payload for a synthetic demo input."""
     msg_id = f"wamid.DEMO{seq:03d}"
+    if kind == "image":
+        msg = {
+            "id": msg_id,
+            "from": phone,
+            "type": "image",
+            "kapso": {
+                "has_media": True,
+                "content": text,
+                "media_data": {"content_type": "image/jpeg", "filename": DEMO_IMAGE, "url": f"mock://media/{DEMO_IMAGE}"},
+            },
+        }
+        return {
+            "type": "whatsapp.message.received",
+            "data": {"message": msg, "conversation": {"id": f"conv-{phone[-3:]}"}},
+        }
     if kind == "pdf":
         msg = {
             "id": msg_id,
@@ -101,7 +124,7 @@ def build_demo_event(seq: int, phone: str, kind: str, text: str,
 
 
 def replay_demo_cases(daava: Daava, *, clock: Callable[[], dt.datetime] = lambda: DEMO_NOW) -> list[dict]:
-    """Reset runtime state and replay all 5 canonical synthetic demo cases deterministically."""
+    """Reset runtime state and replay all canonical synthetic demo cases (5 + the photo case) deterministically."""
     daava.reset()
     results: list[dict] = []
     for idx, (label, phone, kind, text) in enumerate(DEMO_CASES, 1):

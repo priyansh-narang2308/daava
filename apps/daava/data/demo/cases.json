@@ -133,6 +133,38 @@
           "conversation": {"id": "conv-104"}
         }
       }
+    },
+    {
+      "id": "demo-case-6",
+      "demo_bullet": "D1",
+      "description": "Verma Provision Store sends a photo of a handwritten Hinglish chit: 40 cases Crunchy Bites 75g (SIE OCR, Tesseract fallback)",
+      "party_id": "R-03",
+      "sku_code": "KF-CB-075",
+      "claimed_qty": 40,
+      "expected_language": "hi-Latn",
+      "expected_status": "PENDING_APPROVAL",
+      "payload": {
+        "type": "whatsapp.message.received",
+        "data": {
+          "message": {
+            "id": "wamid.DEMO006",
+            "from": "919800000103",
+            "type": "image",
+            "kapso": {
+              "has_media": true,
+              "content": "Bhaiya, scheme claim ka parcha bhej raha hoon.",
+              "media_data": {
+                "content_type": "image/jpeg",
+                "filename": "chit_verma_crunchy.jpg",
+                "url": "mock://media/chit_verma_crunchy.jpg"
+              }
+            }
+          },
+          "conversation": {
+            "id": "conv-103"
+          }
+        }
+      }
     }
   ],
   "distributor_run": {

@@ -1,0 +1,93 @@
+{
+  "note": "Synthetic rendered chits, fictional shops. Not real handwriting.",
+  "items": [
+    {
+      "id": "c1",
+      "file": "c1.jpg",
+      "language": "hi-Latn",
+      "font": "chalk",
+      "expect": [
+        "Sharma Kirana Store",
+        "crunchy bites bada pack",
+        "60 peti"
+      ]
+    },
+    {
+      "id": "c2",
+      "file": "c2.jpg",
+      "language": "hi-Latn",
+      "font": "marker",
+      "expect": [
+        "Gupta General Store",
+        "choco wafer chhota",
+        "25 peti"
+      ]
+    },
+    {
+      "id": "c3",
+      "file": "c3.jpg",
+      "language": "hi-Latn",
+      "font": "snell",
+      "expect": [
+        "Agarwal Traders",
+        "masala munch namkeen",
+        "30 peti"
+      ]
+    },
+    {
+      "id": "c4",
+      "file": "c4.jpg",
+      "language": "en",
+      "font": "note",
+      "expect": [
+        "Jain Super Bazaar",
+        "Crunchy Bites 75g",
+        "45 cases"
+      ]
+    },
+    {
+      "id": "c5",
+      "file": "c5.jpg",
+      "language": "hi-Deva",
+      "font": "deva",
+      "expect": [
+        "गुप्ता जी की दुकान",
+        "क्रंची बाइट्स बड़ा पैक",
+        "35 पेटी"
+      ]
+    },
+    {
+      "id": "c6",
+      "file": "c6.jpg",
+      "language": "hi-Deva",
+      "font": "deva2",
+      "expect": [
+        "शर्मा किराना",
+        "चॉको वेफर",
+        "20 पेटी"
+      ]
+    },
+    {
+      "id": "c7",
+      "file": "c7.jpg",
+      "language": "hi-Deva",
+      "font": "deva3",
+      "expect": [
+        "वर्मा प्रोविज़न स्टोर",
+        "मसाला मंच नमकीन",
+        "50 पेटी"
+      ]
+    },
+    {
+      "id": "c8",
+      "file": "c8.jpg",
+      "language": "mixed",
+      "font": "bradley",
+      "expect": [
+        "Verma Provision",
+        "crunchy bites chhota pack",
+        "40 peti"
+      ]
+    }
+  ]
+}

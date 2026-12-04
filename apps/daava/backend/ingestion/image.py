@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import tempfile
@@ -99,13 +100,21 @@ def extract_image_text(
         err = (proc.stderr or "").strip() or f"exit code {proc.returncode}"
         raise OcrUnavailableError(f"tesseract failed: {err}")
 
-    text = (proc.stdout or "").strip()
-    invoices = tuple(find_invoice_numbers(text))
-    quantities = tuple(q.cases for q in find_quantities(text))
+    return ocr_result((proc.stdout or "").strip(), data, engine="tesseract-local")
+
+
+_MARKDOWN = re.compile(r"(\*\*|__|\*|`|^#{1,6}\s+|^>\s+|^[-+]\s+)", re.MULTILINE)
+
+
+def ocr_result(text: str, data: bytes, *, engine: str) -> ImageOcrResult:
+    """Build an `ImageOcrResult` from OCR text (any engine); strips Markdown emphasis that VLM OCR adds."""
+    fmt = detect_image_format(data)
+    text = _MARKDOWN.sub("", text or "").strip()
     return ImageOcrResult(
         text=text,
-        sha256=digest,
+        sha256=sha256_hex(data),
         image_format=fmt,
-        invoices=invoices,
-        quantities=quantities,
+        invoices=tuple(find_invoice_numbers(text)),
+        quantities=tuple(q.cases for q in find_quantities(text)),
+        engine=engine,
     )

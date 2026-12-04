@@ -19,9 +19,9 @@ import itertools
 import threading
 import time
 from dataclasses import dataclass, field
-from typing import Protocol
+from typing import Callable, Protocol
 
-from ..ingestion.image import InvalidImageError, OcrUnavailableError, extract_image_text
+from ..ingestion.image import ImageOcrResult, InvalidImageError, OcrUnavailableError, extract_image_text
 from ..ingestion.pdf import NoTextLayer, find_invoice_numbers, pdf_pages
 from ..ingestion.voice import resolve_voice
 from ..ingestion.world import World
@@ -80,8 +80,11 @@ class Daava:
     def __init__(self, world: World, sie: Perception, *, policy: Policy | None = None,
                  outbox: DryRunOutbox | None = None, media: MediaStore | None = None,
                  senior_at: Money = SENIOR_APPROVAL_INR, use_rerank: bool = False,
-                 store: DaavaStore | None = None):
+                 store: DaavaStore | None = None, ocr: Callable[[bytes], ImageOcrResult] | None = None,
+                 guard_model: Perception | None = None):
         self.world, self.sie, self.policy = world, sie, policy or Policy()
+        self.ocr = ocr  # optional photo OCR engine (SIE Serverless); local Tesseract is the fallback
+        self.guard_model = guard_model  # optional guard model (SIE Serverless Qwen3Guard); default: self.sie gliguard
         self.outbox = outbox or DryRunOutbox()
         self.media = media
         self.senior_at = senior_at
@@ -240,7 +243,7 @@ class Daava:
                 return self._ask(msg, lang, "media", steps)
             try:
                 img_bytes = self.media.fetch(msg.raw.media_url)
-                ocr = extract_image_text(img_bytes)
+                ocr = self._read_photo(img_bytes, steps)
             except (InvalidImageError, OcrUnavailableError, FileNotFoundError, TimeoutError, ValueError, OSError, RuntimeError):
                 return self._ask(msg, lang, "media", steps)
             if not ocr.text and not text:
@@ -285,6 +288,15 @@ class Daava:
             return self._ask(msg, lang, "quantity", steps)
         return self._evaluate(msg, text, lang, party_id, party_how, sku, sku_decision, qty, tuple(invoice_refs),
                               attachment, steps, voice_prov=voice_prov)
+
+    def _read_photo(self, data: bytes, steps: list[dict]) -> ImageOcrResult:
+        """SIE OCR when configured; local Tesseract if it is off, fails or its budget is used up."""
+        if self.ocr is not None:
+            try:
+                return self.ocr(data)
+            except (OcrUnavailableError, InvalidImageError) as e:
+                steps.append({"step": "image_ocr_fallback", "reason": str(e)[:160]})
+        return extract_image_text(data)
 
     def _answer(self, msg: InboundMessage, text: str, steps: list[dict]) -> Result:
         p = self.pending[msg.sender.phone]
@@ -544,7 +556,7 @@ class Daava:
         out = OutboundMessage(id=f"out-{next(self._out_ids):04d}", to=to, language=lang, text=text, claim_id=claim_id,
                               in_reply_to=in_reply_to, commits_money=commits_money, approval_id=approval_id)
         verdict = guard.check(text, amounts={a for a in amounts if a}, quantities={q for q in quantities if q},
-                              now=now, sie=self.sie, require_model=True)
+                              now=now, sie=self.guard_model or self.sie, require_model=True)
         out = out.with_guard(verdict)
         if out.sendable:
             out = out.mark_sendable()

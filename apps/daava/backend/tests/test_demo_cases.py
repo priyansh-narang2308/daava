@@ -12,6 +12,7 @@ from fastapi.testclient import TestClient
 from apps.daava.backend.api.app import build_app
 from apps.daava.backend.api.demo import LocalFixtureMedia
 from apps.daava.backend.engine.pipeline import Daava
+from apps.daava.backend.ingestion.image import ocr_result
 from apps.daava.backend.ingestion.world import load_world
 from apps.daava.backend.models.message import GuardLabel, OutboundStatus
 from apps.daava.backend.models.schemas import ClaimDossier
@@ -21,6 +22,14 @@ from apps.daava.backend.sie.client import FakeSIE
 DATA = Path(__file__).resolve().parents[2] / "data"
 DEMO_SPEC = json.loads((DATA / "demo" / "cases.json").read_text(encoding="utf-8"))
 SECRET = "demo-cases-test-secret"
+# Text LightOnOCR-3-4B returned for data/images/chit_verma_crunchy.jpg on SIE Serverless
+# (evals/results/ocr_probe_20261204_105552.json); replayed offline so the test needs no network.
+RECORDED_CHIT_OCR = ("Verma Provision Store\n\nIndore\n\nKurkuri winter scheme claim\n\n"
+                     "Crunchy Bites chhota pack\n\n40 peti\n\nNov 17 wala maal")
+
+
+def _recorded_ocr(data: bytes):
+    return ocr_result(RECORDED_CHIT_OCR, data, engine="sie-serverless:recorded")
 
 
 def _signed_headers(raw: bytes, key: str) -> dict[str, str]:
@@ -37,7 +46,7 @@ def test_five_demo_cases_end_to_end_match_rule_engine_and_contracts():
     scheme = world.schemes[DEMO_SPEC["scheme_id"]]
     as_of = dt.datetime.fromisoformat(DEMO_SPEC["as_of"])
 
-    daava = Daava(world, FakeSIE(), media=LocalFixtureMedia(DATA))
+    daava = Daava(world, FakeSIE(), media=LocalFixtureMedia(DATA), ocr=_recorded_ocr)
     app = build_app(daava, SECRET, clock=lambda: as_of, env_name="development", async_webhooks=False)
     client = TestClient(app)
 
@@ -78,7 +87,7 @@ def test_five_demo_cases_end_to_end_match_rule_engine_and_contracts():
                 assert any(r["code"] == code for r in dossier["rules"])
 
     # Format & language coverage (D1: >=3 input formats + ERP CSV + >=2 languages)
-    assert {"text", "audio", "document"}.issubset(formats_seen)
+    assert {"text", "audio", "document", "image"}.issubset(formats_seen)
     assert {"en", "hi-Latn", "hi-Deva"}.issubset(languages_seen)
 
     # Case 5: distributor ERP ledger run -> SENIOR approval gate

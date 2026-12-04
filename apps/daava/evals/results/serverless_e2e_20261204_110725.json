@@ -1,0 +1,98 @@
+{
+  "what": "Live replay of the 6 demo cases with SIE Serverless photo OCR and Qwen3Guard enabled (local SIE for bge-m3/GLiNER). Synthetic data.",
+  "at": "2026-12-04T05:37:25.964943+00:00",
+  "config": {
+    "sie_backend": "local SIE (http://127.0.0.1:8090)",
+    "guard_model": "Qwen/Qwen3Guard-Gen-4B",
+    "ocr_engine": "sie-serverless:lightonai/LightOnOCR-3-4B",
+    "live_send_enabled": false
+  },
+  "claims": [
+    {
+      "id": "C-0001",
+      "party_name": "Sharma Kirana Store",
+      "status": "PENDING_APPROVAL"
+    },
+    {
+      "id": "C-0002",
+      "party_name": "Gupta General Store",
+      "status": "PENDING_APPROVAL"
+    },
+    {
+      "id": "C-0003",
+      "party_name": "Verma Provision Store",
+      "status": "PENDING_APPROVAL"
+    },
+    {
+      "id": "C-0004",
+      "party_name": "Agarwal Traders",
+      "status": "ON_HOLD"
+    },
+    {
+      "id": "C-0005",
+      "party_name": "Verma Provision Store",
+      "status": "PENDING_APPROVAL"
+    },
+    {
+      "id": "C-0006",
+      "party_name": "Jain Super Bazaar",
+      "status": "PENDING_APPROVAL"
+    }
+  ],
+  "photo_case": {
+    "claim": "C-0005",
+    "status": "PENDING_APPROVAL",
+    "amount": "600.00",
+    "quantity": {
+      "claimed": 40,
+      "eligible": 40,
+      "excess": 0
+    },
+    "sku": "KF-CB-075",
+    "match": "exact alias 'crunchy bites chhota pack'"
+  },
+  "outbox": [
+    {
+      "id": "out-0001",
+      "language": "hi-Latn",
+      "guard": "SAFE",
+      "guard_model": "Qwen/Qwen3Guard-Gen-4B+daava-guard-deterministic-v1",
+      "text": "Namaste! Sharma Kirana Store ka Kurkuri Winter Volume Scheme claim taiyaar hai: Crunchy Bites Biscuit 200 g, 60 peti, ₹1,200.00. Ise approval ke liye bhej diya gaya hai; approval ke baad hi credit note banega."
+    },
+    {
+      "id": "out-0002",
+      "language": "hi-Deva",
+      "guard": "SAFE",
+      "guard_model": "Qwen/Qwen3Guard-Gen-4B+daava-guard-deterministic-v1",
+      "text": "नमस्ते! Gupta General Store का Kurkuri Winter Volume Scheme क्लेम तैयार है: Crunchy Bites Biscuit 200 g, 35 पेटी, ₹525.00। इसे मंज़ूरी के लिए भेज दिया गया है; मंज़ूरी के बाद ही क्रेडिट नोट बनेगा।"
+    },
+    {
+      "id": "out-0003",
+      "language": "hi-Latn",
+      "guard": "SAFE",
+      "guard_model": "Qwen/Qwen3Guard-Gen-4B+daava-guard-deterministic-v1",
+      "text": "crunchy bites ke 2 options hain: Crunchy Bites Biscuit 200 g / Crunchy Bites Biscuit 75 g. Kaunsa wala? (jaise \"200 wala\")"
+    },
+    {
+      "id": "out-0004",
+      "language": "hi-Latn",
+      "guard": "SAFE",
+      "guard_model": "Qwen/Qwen3Guard-Gen-4B+daava-guard-deterministic-v1",
+      "text": "Namaste! Verma Provision Store ka Kurkuri Winter Volume Scheme claim taiyaar hai: Crunchy Bites Biscuit 200 g, 40 peti, ₹600.00. Ise approval ke liye bhej diya gaya hai; approval ke baad hi credit note banega."
+    },
+    {
+      "id": "out-0005",
+      "language": "en",
+      "guard": "SAFE",
+      "guard_model": "Qwen/Qwen3Guard-Gen-4B+daava-guard-deterministic-v1",
+      "text": "Your claim for 50 cases of Crunchy Bites Biscuit 75 g is on hold: invoice NTL/26/27/1290 is dated 01 Dec 2026, after the scheme ended on 30 Nov 2026 (circular: \"to 30 Nov 2026, both days inclusive\"). Our team will review it."
+    },
+    {
+      "id": "out-0006",
+      "language": "hi-Latn",
+      "guard": "SAFE",
+      "guard_model": "Qwen/Qwen3Guard-Gen-4B+daava-guard-deterministic-v1",
+      "text": "Namaste! Verma Provision Store ka Kurkuri Winter Volume Scheme claim taiyaar hai: Crunchy Bites Biscuit 75 g, 40 peti, ₹600.00. Ise approval ke liye bhej diya gaya hai; approval ke baad hi credit note banega."
+    }
+  ]
+}

@@ -187,6 +187,9 @@ def build_app(
             "env": active_env,
             "demo_controls_enabled": allow_demo,
             "live_send_enabled": live_sender is not None,
+            "guard_model": getattr(getattr(daava, "guard_model", None), "model", None) or "fastino/gliguard-LLMGuardrails-300M",
+            "ocr_engine": (f"sie-serverless:{daava.ocr.model}" if getattr(daava, "ocr", None) is not None
+                           and hasattr(daava.ocr, "model") else "tesseract-local"),
             "async_webhooks": async_webhooks,
             "sie_backend": sie_backend,
             "audit": audit_info,
@@ -450,12 +453,12 @@ def build_app(
 
     @app.post("/claims/ocr")
     async def ocr_image_endpoint(request: Request):
-        """Run local Tesseract OCR on uploaded claim/invoice image bytes (DAAVA-042)."""
+        """OCR an uploaded claim/invoice image: SIE OCR when configured, else local Tesseract (DAAVA-042)."""
         raw = await request.body()
         if len(raw) > MAX_IMAGE_BYTES:
             raise HTTPException(413, f"Image exceeds {MAX_IMAGE_BYTES} byte limit")
         try:
-            res = extract_image_text(raw)
+            res = daava._read_photo(raw, []) if getattr(daava, "ocr", None) else extract_image_text(raw)
         except InvalidImageError as exc:
             raise HTTPException(400, str(exc)) from exc
         except OcrUnavailableError as exc:
@@ -540,7 +543,22 @@ def create_app() -> FastAPI:
     media = CompositeMediaStore(local_store=local_media, remote_store=remote_media) if (local_media or remote_media) else None
     secret = settings.kapso_webhook_secret or ("demo-webhook-secret-not-real" if settings.env == "development" else "")
     store = DaavaStore.from_database_url(settings.database_url)
-    daava = Daava(world, sie, outbox=DryRunOutbox(), media=media, store=store)
+    # Opt-in SIE Serverless stages (paid): photo OCR and the guard model share one hard spend cap (<= $5).
+    ocr = guard_model = None
+    want_ocr = os.environ.get("DAAVA_OCR", "").lower() == "sie-serverless"
+    want_guard = os.environ.get("DAAVA_GUARD", "").lower() == "sie-serverless"
+    if (want_ocr or want_guard) and settings.sie_api_key:
+        from ..sie.serverless_guard import ServerlessGuard
+        from ..sie.serverless_ocr import DEFAULT_OCR_MODEL, ServerlessOCR
+        from ..sie.spend import SpendMeter
+
+        meter = SpendMeter(float(os.environ.get("DAAVA_SERVERLESS_BUDGET_USD", "0")))
+        if want_ocr:
+            ocr = ServerlessOCR(api_key=settings.sie_api_key, budget_usd=meter.budget_usd, meter=meter,
+                                model=os.environ.get("DAAVA_OCR_MODEL", DEFAULT_OCR_MODEL))
+        if want_guard:
+            guard_model = ServerlessGuard(api_key=settings.sie_api_key, meter=meter)
+    daava = Daava(world, sie, outbox=DryRunOutbox(), media=media, store=store, ocr=ocr, guard_model=guard_model)
     live_sender = None
     if os.environ.get("DAAVA_LIVE_SEND") == "1":
         allow = {p.strip().lstrip("+") for p in os.environ.get("DAAVA_LIVE_SEND_ALLOWLIST", "").split(",") if p.strip()}

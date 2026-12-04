@@ -1,0 +1,288 @@
+{
+  "set": "data/images/ocr_set (8 synthetic rendered chits, not real handwriting)",
+  "model": "lightonai/LightOnOCR-3-4B",
+  "credits_debited_total": 92,
+  "usd_total": 0.00092,
+  "summary": {
+    "tesseract": {
+      "all": {
+        "found": 7,
+        "total": 24,
+        "recall": 0.292
+      },
+      "en": {
+        "found": 0,
+        "total": 3,
+        "recall": 0.0
+      },
+      "hi-Deva": {
+        "found": 0,
+        "total": 9,
+        "recall": 0.0
+      },
+      "hi-Latn": {
+        "found": 5,
+        "total": 9,
+        "recall": 0.556
+      },
+      "mixed": {
+        "found": 2,
+        "total": 3,
+        "recall": 0.667
+      }
+    },
+    "sie_ocr": {
+      "all": {
+        "found": 21,
+        "total": 24,
+        "recall": 0.875
+      },
+      "en": {
+        "found": 3,
+        "total": 3,
+        "recall": 1.0
+      },
+      "hi-Deva": {
+        "found": 6,
+        "total": 9,
+        "recall": 0.667
+      },
+      "hi-Latn": {
+        "found": 9,
+        "total": 9,
+        "recall": 1.0
+      },
+      "mixed": {
+        "found": 3,
+        "total": 3,
+        "recall": 1.0
+      }
+    }
+  },
+  "rows": [
+    {
+      "id": "c1",
+      "language": "hi-Latn",
+      "expect": [
+        "Sharma Kirana Store",
+        "crunchy bites bada pack",
+        "60 peti"
+      ],
+      "tesseract": {
+        "text": "Sharma Kirana Store\n\ncrunchy bites bada pack\n\n60 peti\n\nhov ka claim\n\n",
+        "found": [
+          true,
+          true,
+          true
+        ],
+        "latency_s": 0.11
+      },
+      "sie_ocr": {
+        "text": "Sharma Kirana Store\n\ncrunchy bites bada pack\n\n60 peti\n\nnov ka claim",
+        "found": [
+          true,
+          true,
+          true
+        ],
+        "latency_s": 1.686,
+        "credits_debited": 11
+      }
+    },
+    {
+      "id": "c2",
+      "language": "hi-Latn",
+      "expect": [
+        "Gupta General Store",
+        "choco wafer chhota",
+        "25 peti"
+      ],
+      "tesseract": {
+        "text": "Gupta General Store\n\nchoco water chhota\n\n25 peti\n\nscheme wala\n\n",
+        "found": [
+          true,
+          false,
+          true
+        ],
+        "latency_s": 0.097
+      },
+      "sie_ocr": {
+        "text": "Gupta General Store\n\nchoco wafer chhota\n\n25 peti\n\nscheme wala",
+        "found": [
+          true,
+          true,
+          true
+        ],
+        "latency_s": 2.36,
+        "credits_debited": 12
+      }
+    },
+    {
+      "id": "c3",
+      "language": "hi-Latn",
+      "expect": [
+        "Agarwal Traders",
+        "masala munch namkeen",
+        "30 peti"
+      ],
+      "tesseract": {
+        "text": ". Wgawdl Lraders\n\npusadla futtch RUN CCN\n\nfore pelt\n\n",
+        "found": [
+          false,
+          false,
+          false
+        ],
+        "latency_s": 0.112
+      },
+      "sie_ocr": {
+        "text": "*Agarwal Traders*\n\n*masala munch namkeen*\n\n*30 peti*",
+        "found": [
+          true,
+          true,
+          true
+        ],
+        "latency_s": 0.881,
+        "credits_debited": 10
+      }
+    },
+    {
+      "id": "c4",
+      "language": "en",
+      "expect": [
+        "Jain Super Bazaar",
+        "Crunchy Bites 75g",
+        "45 cases"
+      ],
+      "tesseract": {
+        "text": "ain OQunor Razaa\nJain Super bazaat\n\nCrunchy Bites 759\n\n45 cages\n\ntnvoice NTL/ 96-27/\\I8O\n",
+        "found": [
+          false,
+          false,
+          false
+        ],
+        "latency_s": 0.104
+      },
+      "sie_ocr": {
+        "text": "Jain Super Bazaar\n\nCrunchy Bites 75g\n\n45 cases\n\nInvoice NTL/26-27/1180",
+        "found": [
+          true,
+          true,
+          true
+        ],
+        "latency_s": 0.742,
+        "credits_debited": 13
+      }
+    },
+    {
+      "id": "c5",
+      "language": "hi-Deva",
+      "expect": [
+        "गुप्ता जी की दुकान",
+        "क्रंची बाइट्स बड़ा पैक",
+        "35 पेटी"
+      ],
+      "tesseract": {
+        "text": "",
+        "found": [
+          false,
+          false,
+          false
+        ],
+        "latency_s": 0.085
+      },
+      "sie_ocr": {
+        "text": "गुप्ता जी की दुकान\n\nकंची बाइट्स बड़ा पैक\n\n35 पेटी",
+        "found": [
+          true,
+          false,
+          true
+        ],
+        "latency_s": 0.734,
+        "credits_debited": 12
+      }
+    },
+    {
+      "id": "c6",
+      "language": "hi-Deva",
+      "expect": [
+        "शर्मा किराना",
+        "चॉको वेफर",
+        "20 पेटी"
+      ],
+      "tesseract": {
+        "text": "ada 1 eA\n\n",
+        "found": [
+          false,
+          false,
+          false
+        ],
+        "latency_s": 0.099
+      },
+      "sie_ocr": {
+        "text": "शर्मा किराना\n\nचाँको वेफर\n\n20 पेटी\n\nनवंबर का क्लेम",
+        "found": [
+          true,
+          false,
+          true
+        ],
+        "latency_s": 0.719,
+        "credits_debited": 13
+      }
+    },
+    {
+      "id": "c7",
+      "language": "hi-Deva",
+      "expect": [
+        "वर्मा प्रोविज़न स्टोर",
+        "मसाला मंच नमकीन",
+        "50 पेटी"
+      ],
+      "tesseract": {
+        "text": "Tt Sa eae\n\n50 Ft\n\n",
+        "found": [
+          false,
+          false,
+          false
+        ],
+        "latency_s": 0.1
+      },
+      "sie_ocr": {
+        "text": "वर्मी प्रोविज़्जन स्टोर\n\nमसाला मंच नमकीन\n\n50 पेटी",
+        "found": [
+          false,
+          true,
+          true
+        ],
+        "latency_s": 0.82,
+        "credits_debited": 12
+      }
+    },
+    {
+      "id": "c8",
+      "language": "mixed",
+      "expect": [
+        "Verma Provision",
+        "crunchy bites chhota pack",
+        "40 peti"
+      ],
+      "tesseract": {
+        "text": "Verma Provislow\n\ncrunchy bites chhota pack\n\n40 peti\n\n",
+        "found": [
+          false,
+          true,
+          true
+        ],
+        "latency_s": 0.11
+      },
+      "sie_ocr": {
+        "text": "Verma Provision\n\ncrunchy bites chhota pack\n\n40 peti",
+        "found": [
+          true,
+          true,
+          true
+        ],
+        "latency_s": 0.604,
+        "credits_debited": 9
+      }
+    }
+  ]
+}

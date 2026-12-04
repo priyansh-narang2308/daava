@@ -29,11 +29,11 @@ def test_create_app_factory_boots_with_sqlite_and_all_routes(tmp_path, monkeypat
             assert client.get("/schemas").status_code == 200
             assert client.post("/demo/replay").status_code == 200
             claims_count = len(client.get("/claims").json())
-            assert claims_count == 5
+            assert claims_count == 6  # 5 canonical cases + the handwritten-chit photo case
 
         # Boot a fresh instance against the same SQLite DB: claims and audit chain persist cleanly
         with TestClient(create_app()) as client2:
-            assert len(client2.get("/claims").json()) == 5
+            assert len(client2.get("/claims").json()) == 6
             audit = client2.get("/audit").json()
             assert audit["verified"] is True
             assert audit["count"] > 0

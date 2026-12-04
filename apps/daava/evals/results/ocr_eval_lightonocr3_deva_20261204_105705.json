@@ -1,0 +1,41 @@
+{
+  "model": "lightonai/LightOnOCR-3-4B",
+  "subset": "hi-Deva chits c5-c7",
+  "credits_debited_total": 37,
+  "usd_total": 0.00037,
+  "rows": [
+    {
+      "id": "c5",
+      "text": "गुप्ता जी की दुकान\n\nकंची बाइट्स बड़ा पैक\n\n35 पेटी",
+      "found": [
+        true,
+        false,
+        true
+      ],
+      "latency_s": 1.61,
+      "credits_debited": 12
+    },
+    {
+      "id": "c6",
+      "text": "शर्मा किराना\n\nचाँको वेफर\n\n20 पेटी\n\nनवंबर का क्लेम",
+      "found": [
+        true,
+        false,
+        true
+      ],
+      "latency_s": 0.65,
+      "credits_debited": 13
+    },
+    {
+      "id": "c7",
+      "text": "वर्मी प्रोविज़न स्टोर\n\nमसाला मंच नमकीन\n\n50 पेटी",
+      "found": [
+        false,
+        true,
+        true
+      ],
+      "latency_s": 0.82,
+      "credits_debited": 12
+    }
+  ]
+}
