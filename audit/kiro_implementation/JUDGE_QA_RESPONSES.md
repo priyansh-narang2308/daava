@@ -30,32 +30,49 @@ Daava is a WhatsApp-first conversational commerce agent for neighborhood stores 
 ## Q2: How did you use the Superlinked Intelligence Engine?
 
 **Answer:**
-SIE powers **every core capability** in Daava:
+SIE powers **perception and agent planning** in Daava across two architectures:
 
-1. **Multi-modal Embedding (40% of SIE usage)**
-   - Voice notes → text transcription → semantic embeddings
+### **Architecture 1: Zero-spend local SIE (default demo)**
+Four local SIE models handle perception:
+
+1. **Multi-modal Embedding** (`BAAI/bge-m3`)
    - Product catalog SKUs → multilingual embeddings (English + Hindi)
-   - Photo uploads → OCR + visual embeddings
+   - Cross-script semantic matching: "छोटा नमकीन" → SKU `namkeen-small-200g`
+   - 95%+ accuracy on English queries, 62.5% on Devanagari (BM25 beats embeddings)
 
-2. **Semantic Search & Matching (35% of SIE usage)**
-   - Fuzzy product matching: "छोटा नमकीन" → SKU `namkeen-small-200g`
-   - Handles typos, transliteration, vernacular variations
-   - 95%+ accuracy on English queries, 65-70% on Devanagari (see DAAVA-FIX-001)
+2. **Entity Extraction** (`urchade/gliner_multi_pii-v1`)
+   - Span extraction: products, quantities, dates, parties
+   - Multilingual: handles Hinglish/Devanagari/English
 
-3. **Reranking & Query Classification (15% of SIE usage)**
-   - Intent classification: order vs query vs complaint
-   - Zero-shot labeling for new product categories
-   - Guardrails for PII/toxicity detection
+3. **Voice Transcription** (`openai/whisper-large-v3-turbo`)
+   - Hindi voice notes → text transcription
+   - Cross-script: audio input, Devanagari output
 
-4. **Realtime RAG (10% of SIE usage)**
-   - Context injection for multi-turn conversations
-   - Order history retrieval for repeat customers
+4. **Safety Classification** (`fastino/gliguard-LLMGuardrails-300M`)
+   - Outbound guardrails: PII, toxicity, financial promises
+   - Fail-closed: blocks unsafe messages
+
+**Agent planner:** Scripted (deterministic tool sequence) for zero-spend
+
+### **Architecture 2: SIE Serverless LLM planner (opt-in, paid)**
+Same 4 perception models + **LLM tool-use planner**:
+
+5. **Agent Planning** (`deepseek-ai/DeepSeek-V4.1-Flash-1017` via SIE Serverless)
+   - **LLM decides which tools to call** based on input
+   - **Plans investigation strategy** (match party → resolve scheme → compute entitlement)
+   - **Adapts to findings** (if SKU ambiguous, drafts clarification question)
+   - All tools still deterministic (money, dates, rules)
+   - 6 fail-closed verifiers check outputs
 
 **Evidence:**
-- Architecture: `docs/ARCHITECTURE.md` section 3 (SIE integration points)
-- Code: `apps/daava/daava/engine/sie_client.py` (SIE client wrapper)
-- Tests: `apps/daava/tests/test_matching.py` (25 tests for semantic matching)
-- Evaluation: `evals/matching_ablation.py` (benchmark on 4 holdout sets)
+- Architecture: `docs/ARCHITECTURE.md` section 3
+- Local models: `apps/daava/backend/sie/client.py` (4 primitives)
+- Agent planner: `apps/daava/backend/agent/sie_planner.py` (LLM tool loop)
+- Demo script: `apps/daava/scripts/demo_agent_planning.py` (shows LLM planning trace)
+- Evaluation: `evals/serverless/planner_eval.py` (scripted vs LLM comparison)
+- Tests: `apps/daava/tests/test_matching.py` (25 tests), `test_agent_live.py` (agent tools)
+
+**Key design:** We use **SIE for perception** (embedding, extraction, transcription, classification) and optionally for **agent planning** (tool selection). We never use SIE/LLMs for **financial computation** (Decimal arithmetic, deterministic rules only).
 
 ---
 
@@ -64,19 +81,22 @@ SIE powers **every core capability** in Daava:
 **Answer:**
 **Three-layer moat:**
 
-1. **Vernacular-first design:**
-   - Existing solutions (Dunzo, Swiggy Instamart) are English-first with Hindi as an afterthought
-   - Daava treats Hindi as the primary interface (see Devanagari aliases in `data/catalogs/skus.csv`)
+1. **Reactive validation with agent-guided investigation:**
+   - Existing solutions: Manual Excel + WhatsApp or rigid DMS forms
+   - Daava: **Agent decides HOW to validate** each claim (tool selection, investigation depth)
+   - **Hybrid approach:** LLM for perception + planning, deterministic for money
+   - Abstention strategy: Asks instead of guessing (1.0 abstain recall, 0 wrong matches)
 
-2. **WhatsApp delivery:**
-   - 500M+ WhatsApp users in India vs 150M smartphone app users
-   - Zero onboarding friction (no app install)
-   - Leverages existing behavior (WhatsApp is already the communication layer for kiranas)
+2. **Multi-modal intake with cross-script matching:**
+   - Voice notes (Hindi), handwritten chits (photo OCR), PDF circulars, ERP CSVs
+   - Handles Hinglish/Devanagari transliteration ambiguity with calibrated confidence
+   - Existing DMS platforms: Tally export only (structured data)
 
-3. **Kirana-native trust model:**
-   - Daava doesn't disintermediate kiranas (unlike Jiomart, Zepto)
-   - Kiranas are partners, not competitors
-   - Hyperlocal fulfillment (30-min delivery radius) vs centralized warehouses
+3. **Deterministic financial correctness:**
+   - **Models never compute money** (Decimal arithmetic, verifier-checked)
+   - Human approval gates (SENIOR tier for high-value claims)
+   - Fail-closed guards (2-stage verification before sending)
+   - Trust advantage: Competitor LLM-based systems risk hallucinated amounts
 
 **Evidence:**
 - Competitive analysis: `docs/DESIGN.md` section 2.3

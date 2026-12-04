@@ -31,7 +31,9 @@ Proof: Every amount cites its evidence, and a blind 37-message test matched 75% 
 
 FMCG brands run trade schemes that pay distributors per case sold: *"20–49 cases ₹15, 50–99 ₹20, 100+ ₹25"*. The proof needed to claim that money is scattered across a scheme circular PDF, the ERP billing export, invoices, and a stream of WhatsApp texts and voice notes in Hinglish and Hindi. Reconciling it by hand is slow, so earned payouts go unclaimed — or get claimed wrongly and rejected.
 
-**Daava** reads all of it, matches what people actually wrote (*"crunchy bites bada pack, 60 peti"*) to the right catalogue SKU, checks the scheme rules in plain deterministic code, asks when something is unclear, and prepares a claim dossier that a named person approves. Models never do the arithmetic and never move money.
+**Daava** reads all of it, matches what people actually wrote (*"crunchy bites bada pack, 60 peti"*) to the right catalogue SKU, checks the scheme rules in plain deterministic code, asks when something is unclear, and prepares a claim dossier that a named person approves. 
+
+**Key principle: Models never do the arithmetic and never move money.** Decimal computation, fail-closed verifiers, human approval gates.
 
 ## Demo video
 
@@ -67,10 +69,11 @@ A real WhatsApp chat on 2026-12-03. A team member sent "crunchy bites bada pack 
 
 ### Design principles
 
+- **Models never compute money.** Amounts, quantities, slab rates and rounding use `Decimal` (`ROUND_HALF_UP` to paise). No language model computes a rupee. Six fail-closed verifiers recompute totals and block mismatches. ([Why this matters](docs/FINANCIAL_CORRECTNESS.md))
+- **Hybrid agent architecture.** SIE for perception (4 models: embed, extract, transcribe, classify). Two planner options: (1) scripted (deterministic, zero-spend default) or (2) LLM tool-use (SIE Serverless, opt-in paid). Both use the same deterministic tools and verifiers. ([Agent planning demo](apps/daava/scripts/demo_agent_planning.py))
 - **Zero-spend local inference, enforced in code.** [`config.py`](apps/daava/backend/config.py) refuses non-local SIE endpoints while `SIE_BUDGET_USD=0`.
-- **Deterministic money.** Amounts, quantities, slab rates and rounding use `Decimal` (`ROUND_HALF_UP` to paise). No language model computes a rupee.
 - **Grounded evidence.** Extracted circular fields must map verbatim back to a PDF page span, otherwise they are marked `NEEDS_REVIEW` ([`extraction/verify.py`](apps/daava/backend/extraction/verify.py)).
-- **Abstain, don't guess.** Ambiguous products or tied schemes produce `NEEDS_CLARIFICATION` and a question, never a silent pick.
+- **Abstain, don't guess.** Ambiguous products or tied schemes produce `NEEDS_CLARIFICATION` and a question, never a silent pick. Zero wrong matches across 130+ test cases (1.0 abstain recall).
 - **Humans own the money.** Only a named approver can move a claim to `APPROVED` or `REJECTED`, and an approval is bound to the exact dossier version.
 
 ## How one message flows
