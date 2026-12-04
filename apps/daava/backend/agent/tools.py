@@ -19,7 +19,7 @@ from ..matching.scheme import resolve_scheme
 from ..messaging import guard, replies
 from ..models.claim import Claim, ClaimLine, ClaimStatus
 from ..models.erp import normalise_invoice_no
-from ..models.evidence import EvidenceRef, sha256_hex
+from ..models.evidence import sha256_hex
 from ..models.message import Language
 from ..models.money import Money
 from ..models.schemas import ClaimDossier
@@ -292,6 +292,7 @@ def build_daava_tools(daava: Daava) -> ToolRegistry:
         qty: int = 0,
         amount: str = "0",
         codes: str = "",
+        options: str = "",
     ) -> dict[str, Any]:
         """Render a templated reply in the sender's language and run the fail-closed outbound guard.
 
@@ -304,6 +305,7 @@ def build_daava_tools(daava: Daava) -> ToolRegistry:
             qty: Case quantity authorized in the dossier.
             amount: INR decimal string authorized in the dossier.
             codes: Reason codes comma string if held/ineligible.
+            options: For 'ask_product': comma-separated candidate SKU codes from match_sku.
         """
         language = Language(lang) if lang in {x.value for x in Language} else Language.EN
         party_name = daava.world.parties[party_id].name if party_id in daava.world.parties else "Retailer"
@@ -317,9 +319,22 @@ def build_daava_tools(daava: Daava) -> ToolRegistry:
             text = replies.render("hold_other", language, sku=sku_name, codes=codes or "REVIEW")
         elif kind == "no_entitlement":
             text = replies.render("no_entitlement", language, scheme=scheme_title, codes=codes or "NOT_ELIGIBLE")
-        else:
+        elif kind == "ask_product":
+            raw = options or codes.split(":", 1)[-1]
+            cand = [c.strip() for c in raw.split(",") if c.strip() in daava.world.skus]
+            if len(cand) < 2:
+                raise ValueError("ask_product needs at least two candidate SKU codes from match_sku in `options`")
+            names = [daava.world.skus[c].name for c in cand]
+            digit = next((w for w in names[0].split() if w.isdigit()), "1")
+            text = replies.render("ask_product", language, phrase=replies.what("product", language), n=len(names),
+                                  options=" / ".join(names),
+                                  example=digit + (" wala" if language is not Language.EN else " g"))
+            amt_money, qty = Money(0), 0
+        elif kind == "pending":
             text = replies.render("pending", language, party=party_name, scheme=scheme_title,
                                   sku=sku_name, qty=qty, amount=amt_money)
+        else:
+            raise ValueError(f"unknown reply kind {kind!r}")
 
         verdict = guard.check(
             text,

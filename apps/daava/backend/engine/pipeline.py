@@ -348,10 +348,10 @@ class Daava:
             claim_date=claim_date,
         )
 
-    def _ledger_view(self, party_id: str, sku: str) -> LedgerView:
+    def _ledger_view(self, party_id: str, sku: str, exclude: frozenset[str] = frozenset()) -> LedgerView:
         live, qty, entitled = {}, 0, Money(0)
         for cid, claim in self.claims.items():
-            if claim.status not in LIVE_STATUSES or claim.party_id != party_id:
+            if cid in exclude or claim.status not in LIVE_STATUSES or claim.party_id != party_id:
                 continue
             for line, dec in zip(claim.lines, self.decisions.get(cid, [])):
                 if line.sku_code != sku:

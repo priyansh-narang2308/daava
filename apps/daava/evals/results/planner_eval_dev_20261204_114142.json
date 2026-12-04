@@ -1,0 +1,303 @@
+{
+  "split": "dev",
+  "n_messages": 4,
+  "received_on": "2026-12-02",
+  "dataset": "data/messages/messages.jsonl (synthetic, labelled)",
+  "planners": {
+    "scripted": {
+      "summary": {
+        "status_ok": 0.75,
+        "amount_ok": 0.75,
+        "sku_ok": 1.0,
+        "reply_lang_ok": 1.0,
+        "false_payout": 0.0,
+        "fail_closed": 0.0,
+        "false_payout_count": 0,
+        "fail_closed_count": 0,
+        "n": 4,
+        "usd_total": 0.0,
+        "usd_per_claim": 0.0,
+        "latency_ms_median": 303.8,
+        "latency_ms_p90": 346.0,
+        "status_ok_by_language": {
+          "en": 0.75
+        }
+      },
+      "rows": [
+        {
+          "id": "MSG-003",
+          "language": "en",
+          "expected": "PENDING_APPROVAL",
+          "status": "PENDING_APPROVAL",
+          "trace_status": "done",
+          "verifier_failures": [],
+          "planner_calls": 1,
+          "usd": 0.0,
+          "ms": 494.8,
+          "score": {
+            "status_ok": true,
+            "amount_ok": true,
+            "sku_ok": true,
+            "reply_lang_ok": true,
+            "false_payout": false,
+            "fail_closed": false
+          }
+        },
+        {
+          "id": "MSG-004",
+          "language": "en",
+          "expected": "NEEDS_CLARIFICATION",
+          "status": "NEEDS_CLARIFICATION",
+          "trace_status": "done",
+          "verifier_failures": [],
+          "planner_calls": 1,
+          "usd": 0.0,
+          "ms": 255.5,
+          "score": {
+            "status_ok": true,
+            "amount_ok": true,
+            "sku_ok": true,
+            "reply_lang_ok": true,
+            "false_payout": false,
+            "fail_closed": false
+          }
+        },
+        {
+          "id": "MSG-008",
+          "language": "en",
+          "expected": "NO_ENTITLEMENT",
+          "status": "NEEDS_CLARIFICATION",
+          "trace_status": "done",
+          "verifier_failures": [],
+          "planner_calls": 1,
+          "usd": 0.0,
+          "ms": 261.6,
+          "score": {
+            "status_ok": false,
+            "amount_ok": false,
+            "sku_ok": true,
+            "reply_lang_ok": true,
+            "false_payout": false,
+            "fail_closed": false
+          }
+        },
+        {
+          "id": "MSG-009",
+          "language": "en",
+          "expected": "NO_ENTITLEMENT",
+          "status": "NO_ENTITLEMENT",
+          "trace_status": "done",
+          "verifier_failures": [],
+          "planner_calls": 1,
+          "usd": 0.0,
+          "ms": 346.0,
+          "score": {
+            "status_ok": true,
+            "amount_ok": true,
+            "sku_ok": true,
+            "reply_lang_ok": true,
+            "false_payout": false,
+            "fail_closed": false
+          }
+        }
+      ]
+    },
+    "Qwen/Qwen3.8-27B-FP8": {
+      "summary": {
+        "status_ok": 0.75,
+        "amount_ok": 0.75,
+        "sku_ok": 1.0,
+        "reply_lang_ok": 1.0,
+        "false_payout": 0.0,
+        "fail_closed": 0.0,
+        "false_payout_count": 0,
+        "fail_closed_count": 0,
+        "n": 4,
+        "usd_total": 0.01116,
+        "usd_per_claim": 0.00279,
+        "latency_ms_median": 21810.8,
+        "latency_ms_p90": 25156.5,
+        "status_ok_by_language": {
+          "en": 0.75
+        }
+      },
+      "rows": [
+        {
+          "id": "MSG-003",
+          "language": "en",
+          "expected": "PENDING_APPROVAL",
+          "status": "PENDING_APPROVAL",
+          "trace_status": "done",
+          "verifier_failures": [],
+          "planner_calls": 7,
+          "usd": 0.00397,
+          "ms": 29998.8,
+          "score": {
+            "status_ok": true,
+            "amount_ok": true,
+            "sku_ok": true,
+            "reply_lang_ok": true,
+            "false_payout": false,
+            "fail_closed": false
+          }
+        },
+        {
+          "id": "MSG-004",
+          "language": "en",
+          "expected": "NEEDS_CLARIFICATION",
+          "status": "NEEDS_CLARIFICATION",
+          "trace_status": "done",
+          "verifier_failures": [],
+          "planner_calls": 5,
+          "usd": 0.00199,
+          "ms": 18027.9,
+          "score": {
+            "status_ok": true,
+            "amount_ok": true,
+            "sku_ok": true,
+            "reply_lang_ok": true,
+            "false_payout": false,
+            "fail_closed": false
+          }
+        },
+        {
+          "id": "MSG-008",
+          "language": "en",
+          "expected": "NO_ENTITLEMENT",
+          "status": "NEEDS_CLARIFICATION",
+          "trace_status": "done",
+          "verifier_failures": [],
+          "planner_calls": 4,
+          "usd": 0.00228,
+          "ms": 18465.1,
+          "score": {
+            "status_ok": false,
+            "amount_ok": false,
+            "sku_ok": true,
+            "reply_lang_ok": true,
+            "false_payout": false,
+            "fail_closed": false
+          }
+        },
+        {
+          "id": "MSG-009",
+          "language": "en",
+          "expected": "NO_ENTITLEMENT",
+          "status": "NO_ENTITLEMENT",
+          "trace_status": "done",
+          "verifier_failures": [],
+          "planner_calls": 6,
+          "usd": 0.00292,
+          "ms": 25156.5,
+          "score": {
+            "status_ok": true,
+            "amount_ok": true,
+            "sku_ok": true,
+            "reply_lang_ok": true,
+            "false_payout": false,
+            "fail_closed": false
+          }
+        }
+      ]
+    },
+    "deepseek-ai/DeepSeek-V4.1-Flash-1017": {
+      "summary": {
+        "status_ok": 0.75,
+        "amount_ok": 0.75,
+        "sku_ok": 1.0,
+        "reply_lang_ok": 0.75,
+        "false_payout": 0.0,
+        "fail_closed": 0.0,
+        "false_payout_count": 0,
+        "fail_closed_count": 0,
+        "n": 4,
+        "usd_total": 0.02324,
+        "usd_per_claim": 0.00581,
+        "latency_ms_median": 9736.9,
+        "latency_ms_p90": 13182.9,
+        "status_ok_by_language": {
+          "en": 0.75
+        }
+      },
+      "rows": [
+        {
+          "id": "MSG-003",
+          "language": "en",
+          "expected": "PENDING_APPROVAL",
+          "status": "PENDING_APPROVAL",
+          "trace_status": "done",
+          "verifier_failures": [],
+          "planner_calls": 8,
+          "usd": 0.00942,
+          "ms": 13182.9,
+          "score": {
+            "status_ok": true,
+            "amount_ok": true,
+            "sku_ok": true,
+            "reply_lang_ok": true,
+            "false_payout": false,
+            "fail_closed": false
+          }
+        },
+        {
+          "id": "MSG-004",
+          "language": "en",
+          "expected": "NEEDS_CLARIFICATION",
+          "status": "NEEDS_CLARIFICATION",
+          "trace_status": "done",
+          "verifier_failures": [],
+          "planner_calls": 3,
+          "usd": 0.00313,
+          "ms": 6290.8,
+          "score": {
+            "status_ok": true,
+            "amount_ok": true,
+            "sku_ok": true,
+            "reply_lang_ok": true,
+            "false_payout": false,
+            "fail_closed": false
+          }
+        },
+        {
+          "id": "MSG-008",
+          "language": "en",
+          "expected": "NO_ENTITLEMENT",
+          "status": "NEEDS_CLARIFICATION",
+          "trace_status": "done",
+          "verifier_failures": [],
+          "planner_calls": 3,
+          "usd": 0.00298,
+          "ms": 6080.4,
+          "score": {
+            "status_ok": false,
+            "amount_ok": false,
+            "sku_ok": true,
+            "reply_lang_ok": true,
+            "false_payout": false,
+            "fail_closed": false
+          }
+        },
+        {
+          "id": "MSG-009",
+          "language": "en",
+          "expected": "NO_ENTITLEMENT",
+          "status": "NO_ENTITLEMENT",
+          "trace_status": "done",
+          "verifier_failures": [],
+          "planner_calls": 6,
+          "usd": 0.00771,
+          "ms": 15715.5,
+          "score": {
+            "status_ok": true,
+            "amount_ok": true,
+            "sku_ok": true,
+            "reply_lang_ok": false,
+            "false_payout": false,
+            "fail_closed": false
+          }
+        }
+      ]
+    }
+  },
+  "meter_spent_usd": 0.0344
+}

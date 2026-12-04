@@ -7,7 +7,6 @@ reply-language mismatch, missing guard verdict, or unapproved money commitments.
 from __future__ import annotations
 
 import datetime as dt
-import json
 from typing import Any, Callable
 
 from kit.telemetry import Trace
@@ -32,39 +31,50 @@ def _tool_steps(trace: Trace, name: str) -> list[tuple[dict[str, Any], dict[str,
 def verify_totals_recomputed(
     world: World,
     *,
-    ledger_for: Callable[[str, str], LedgerView] | None = None,
+    ledger_for: Callable[..., LedgerView] | None = None,
 ) -> Verifier:
     """Independently recompute `evaluate_line` totals for any entitlement or dossier tool step."""
     def _check(trace: Trace) -> tuple[bool, str]:
-        for name in ("compute_entitlement", "build_claim_dossier"):
-            for inp, out in _tool_steps(trace, name):
-                party_id = out["party"]["id"] if "party" in out else out["party_id"]
-                sku_code = out["sku"]["code"] if "sku" in out else out["sku_code"]
-                scheme_id = out["scheme"]["id"] if "scheme" in out else out["scheme_id"]
-                party = world.parties[party_id]
-                scheme = world.schemes[scheme_id]
-                qty_raw = inp.get("claimed_qty", 0)
-                qty = int(qty_raw) if qty_raw else None
-                rec = dt.date.fromisoformat(inp["received_on"]) if inp.get("received_on") else dt.date(2026, 12, 2)
-                refs = [normalise_invoice_no(str(r).split("#", 1)[0]) for r in (inp.get("invoice_refs") or [])]
-                lv = (
-                    ledger_for(party_id, sku_code)
-                    if ledger_for is not None
-                    else LedgerView(
-                        tuple(world.lines_for(party_id, sku_code)),
-                        credited=frozenset(world.credited_keys()),
-                        line_evidence=world.line_evidence,
-                    )
+        # Check each step against the ledger as it stood then: a claim this run filed later
+        # (request_approval) must not count as "already claimed" for the steps before it.
+        tool_steps = [
+            (i, s) for i, s in enumerate(trace.steps)
+            if s.kind == "tool" and s.ok and isinstance(s.output, dict)
+        ]
+        filed = [(i, s.output.get("claim_id")) for i, s in tool_steps
+                 if s.name == "request_approval" and s.output.get("claim_id")]
+        for idx, step in tool_steps:
+            name, inp, out = step.name, step.input or {}, step.output
+            if name not in ("compute_entitlement", "build_claim_dossier"):
+                continue
+            later = frozenset(cid for j, cid in filed if j > idx)
+            party_id = out["party"]["id"] if "party" in out else out["party_id"]
+            sku_code = out["sku"]["code"] if "sku" in out else out["sku_code"]
+            scheme_id = out["scheme"]["id"] if "scheme" in out else out["scheme_id"]
+            party = world.parties[party_id]
+            scheme = world.schemes[scheme_id]
+            qty_raw = inp.get("claimed_qty", 0)
+            qty = int(qty_raw) if qty_raw else None
+            rec = dt.date.fromisoformat(inp["received_on"]) if inp.get("received_on") else dt.date(2026, 12, 2)
+            refs = [normalise_invoice_no(str(r).split("#", 1)[0]) for r in (inp.get("invoice_refs") or [])]
+            lv = (
+                (ledger_for(party_id, sku_code, exclude=later) if later else ledger_for(party_id, sku_code))
+                if ledger_for is not None
+                else LedgerView(
+                    tuple(world.lines_for(party_id, sku_code)),
+                    credited=frozenset(world.credited_keys()),
+                    line_evidence=world.line_evidence,
                 )
-                dec = evaluate_line(scheme, LineInput(party, sku_code, qty, rec, refs), lv)
-                if Money(out["amount"]) != dec.amount or Money(out["held_amount"]) != dec.held_amount:
-                    return False, (
-                        f"{name} total mismatch: tool reported {out['amount']}/{out['held_amount']} "
-                        f"vs rule engine {dec.amount.amount}/{dec.held_amount.amount}"
-                    )
-                expected_status = claim_status([dec]).value
-                if out["status"] != expected_status:
-                    return False, f"{name} status {out['status']} != {expected_status}"
+            )
+            dec = evaluate_line(scheme, LineInput(party, sku_code, qty, rec, refs), lv)
+            if Money(out["amount"]) != dec.amount or Money(out["held_amount"]) != dec.held_amount:
+                return False, (
+                    f"{name} total mismatch: tool reported {out['amount']}/{out['held_amount']} "
+                    f"vs rule engine {dec.amount.amount}/{dec.held_amount.amount}"
+                )
+            expected_status = claim_status([dec]).value
+            if out["status"] != expected_status:
+                return False, f"{name} status {out['status']} != {expected_status}"
         return True, "totals recomputed match deterministic rule engine"
 
     _check.__name__ = "verify_totals_recomputed"
@@ -125,10 +135,38 @@ def verify_outbound_guard(trace: Trace) -> tuple[bool, str]:
     return True, f"all {len(drafts)} drafted replies passed outbound guard"
 
 
+def verify_reply_matches_dossier(trace: Trace) -> tuple[bool, str]:
+    """A 'claim ready' reply must quote exactly the verified dossier's SKU, quantity and amount.
+
+    `draft_reply` takes amount/qty as arguments, so an LLM planner could pass numbers that
+    the outbound guard would then treat as authorised. This pins them to an engine-built
+    PENDING_APPROVAL dossier that came earlier in the same run.
+    """
+    pending = [(inp, out) for inp, out in _tool_steps(trace, "draft_reply") if out.get("kind") == "pending"]
+    if not pending:
+        return True, "no claim-ready reply to check"
+    dossiers = [out for _, out in _tool_steps(trace, "build_claim_dossier")
+                if out.get("status") == ClaimStatus.PENDING_APPROVAL.value]
+    for inp, _ in pending:
+        ok = any(
+            d["sku"]["code"] == inp.get("sku_code")
+            and d["party"]["id"] == inp.get("party_id")
+            and Money(d["amount"]) == Money(str(inp.get("amount") or "0"))
+            and int(d["quantity"]["eligible"]) == int(inp.get("qty") or 0)
+            for d in dossiers
+        )
+        if not ok:
+            return False, (
+                f"claim-ready reply ({inp.get('sku_code')}, {inp.get('qty')} cases, {inp.get('amount')}) "
+                "does not match any PENDING_APPROVAL dossier in this run"
+            )
+    return True, f"all {len(pending)} claim-ready replies match a verified dossier"
+
+
 def all_verifiers(
     world: World,
     *,
-    ledger_for: Callable[[str, str], LedgerView] | None = None,
+    ledger_for: Callable[..., LedgerView] | None = None,
 ) -> list[Verifier]:
     return [
         verify_totals_recomputed(world, ledger_for=ledger_for),
@@ -136,4 +174,5 @@ def all_verifiers(
         verify_reply_language,
         verify_human_approval_gate,
         verify_outbound_guard,
+        verify_reply_matches_dossier,
     ]

@@ -7,7 +7,6 @@ If verification fails after repair, the run escalates to ON_HOLD instead of retu
 from __future__ import annotations
 
 import datetime as dt
-import json
 from typing import Any
 
 from kit.agent import Agent
@@ -159,8 +158,9 @@ def build_daava_agent(
     model: str = "qwen3.5:2b",
     sender_phone: str = "",
     received_on: str = "2026-12-02",
+    serverless_planner: Any = None,
 ) -> Agent:
-    """Create a configured `kit.agent.Agent` using `scripted` or `local` (Ollama) planner."""
+    """Create a `kit.agent.Agent` with a `scripted`, `local` (Ollama) or `sie-serverless` planner."""
     reg = build_daava_tools(daava)
     verifiers = all_verifiers(daava.world, ledger_for=daava._ledger_view)  # noqa: SLF001
     if mode == "scripted":
@@ -169,7 +169,11 @@ def build_daava_agent(
     if mode == "local":
         planner = LocalPlanner(model=model, think=False, timeout_s=120)
         return Agent(SYSTEM_PROMPT, reg, planner=planner, verifiers=verifiers, repair_rounds=1, max_steps=10)
-    raise ValueError(f"unsupported planner mode: {mode!r}; expected 'scripted' or 'local'")
+    if mode == "sie-serverless":
+        if serverless_planner is None:
+            raise ValueError("mode 'sie-serverless' needs a configured SIEServerlessPlanner")
+        return Agent(SYSTEM_PROMPT, reg, planner=serverless_planner, verifiers=verifiers, repair_rounds=1, max_steps=10)
+    raise ValueError(f"unsupported planner mode: {mode!r}; expected 'scripted', 'local' or 'sie-serverless'")
 
 
 def run_agent_claim(
@@ -181,6 +185,7 @@ def run_agent_claim(
     mode: str = "scripted",
     model: str = "qwen3.5:2b",
     save_trace: bool = False,
+    serverless_planner: Any = None,
 ) -> dict[str, Any]:
     """Execute one inbound claim through tools + planner + 5 fail-closed verifiers."""
     agent = build_daava_agent(
@@ -189,6 +194,7 @@ def run_agent_claim(
         model=model,
         sender_phone=sender_phone,
         received_on=received_on,
+        serverless_planner=serverless_planner,
     )
     task = text if mode == "scripted" else (
         f"Process WhatsApp claim (sender_phone={sender_phone or 'unknown'}, received_on={received_on}): {text}\n"
@@ -224,7 +230,11 @@ def run_agent_claim(
         "status": final_status,
         "trace_status": trace.status,
         "mode": mode,
-        "model": "scripted" if mode == "scripted" else f"local:{model}",
+        "model": (
+            "scripted" if mode == "scripted"
+            else f"sie-serverless:{serverless_planner.model}" if mode == "sie-serverless"
+            else f"local:{model}"
+        ),
         "spend_usd": trace.usd,
         "dossier": dossier,
         "reply": reply,
