@@ -50,3 +50,4 @@ presentation/
 # Live-send delivery record (runtime, may hold tester numbers indirectly)
 apps/daava/data/runtime/
 audit/kiro_review/
+audit/kiro_implementation/
